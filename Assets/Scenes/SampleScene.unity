@@ -2643,6 +2643,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2768,6 +2769,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75525e4741929934e9e572e141e221df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  construction: {fileID: 762512679}
+  pointer: {fileID: 762512682}
+  terrain: {fileID: 618975373}
+  minimumSize: 2
+  maximumSize: 15
+  zoomSensitivity: 0.15
+  dragThreshold: 6
 --- !u!1 &521936885
 GameObject:
   m_ObjectHideFlags: 0
@@ -3703,6 +3723,7 @@ GameObject:
   - component: {fileID: 762512680}
   - component: {fileID: 762512681}
   - component: {fileID: 762512679}
+  - component: {fileID: 762512682}
   m_Layer: 0
   m_Name: TurretConstruction
   m_TagString: Untagged
@@ -3771,6 +3792,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5992fcb8790a57b41813b757bd3df480, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CClone
+--- !u!114 &762512682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 762512678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f6b972880e06a84594788f7f99e773c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPointerInput
 --- !u!1 &765009107
 GameObject:
   m_ObjectHideFlags: 0

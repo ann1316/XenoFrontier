@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using SpartaPlanet.Economy;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace SpartaPlanet.Combat
@@ -14,7 +12,7 @@ namespace SpartaPlanet.Combat
         public CurrencyType currency=CurrencyType.Iron;
         [Min(1)] public int cost=20;
     }
-    [RequireComponent(typeof(CClone)),DisallowMultipleComponent]
+    [RequireComponent(typeof(CClone),typeof(CPointerInput)),DisallowMultipleComponent]
     public sealed class TurretConstruction : MonoBehaviour
     {
         [SerializeField] private CurrencyManager wallet;
@@ -27,15 +25,16 @@ namespace SpartaPlanet.Combat
         [SerializeField,Min(.1f)] private float gridSize=.5f;
         private CClone cloning;
         private int pending=-1;
-        private readonly List<RaycastResult> uiHits=new List<RaycastResult>();
+        private CPointerInput pointer;
         public BaseTurret Selected {get;private set;}
         public string Message {get;private set;}="Choose a turret, then click the ground.";
         public event Action Changed;
         public bool CanAct => station && !station.IsDestroyed;
+        public bool IsBuilding=>pending>=0;
         public TurretPlan Plan(int index)=>plans[index];
         public int PlanCount=>plans.Length;
-        private void Awake()=>cloning=GetComponent<CClone>();
-        private void Start(){Select(FindAnyObjectByType<BaseTurret>());if(preview)preview.enabled=false;}
+        private void Awake(){cloning=GetComponent<CClone>();pointer=GetComponent<CPointerInput>();}
+        private void Start(){Select(null);if(preview)preview.enabled=false;}
         public void Say(string value){Message=value;Changed?.Invoke();}
         public void BeginBuild(int index)
         {
@@ -43,7 +42,7 @@ namespace SpartaPlanet.Combat
             if(!wallet.CanAfford(plans[index].currency,plans[index].cost)){Say("Not enough resources.");return;}
             pending=index;Say("Click green ground to build. Right-click / Esc cancels.");
         }
-        public void Cancel(){pending=-1;if(preview)preview.enabled=false;Say("Build cancelled.");}
+        public void Cancel(){pending=-1;if(preview)preview.enabled=false;Select(null);Say("Selection cleared. Drag empty ground to pan.");}
         public void Select(BaseTurret turret){Selected=turret;Changed?.Invoke();}
         private Vector2 Snap(Vector2 position)=>new Vector2(Mathf.Round(position.x/gridSize)*gridSize,Mathf.Round(position.y/gridSize)*gridSize);
         public bool CanPlace(int index,Vector2 position,out string reason)
@@ -70,19 +69,16 @@ namespace SpartaPlanet.Combat
             built=cloning.Create(plan.prefab,new Vector3(position.x,position.y,0),Quaternion.identity);
             built.Initialize(station);Select(built);Say(plan.kind+" turret built.");return true;
         }
-        private bool OverUI(Vector2 screen)
-        {
-            if(!EventSystem.current)return false;
-            uiHits.Clear();EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=screen},uiHits);return uiHits.Count>0;
-        }
         private void Update()
         {
             if(selection){selection.enabled=Selected; if(Selected)selection.transform.position=Selected.transform.position;}
             if(!CanAct){if(preview)preview.enabled=false;return;}
             if(Mouse.current==null || !worldCamera)return;
             if(Mouse.current.rightButton.wasPressedThisFrame || (Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame)){Cancel();return;}
-            Vector2 screen=Mouse.current.position.ReadValue(); bool over=OverUI(screen);
-            Vector2 point=worldCamera.ScreenToWorldPoint(new Vector3(screen.x,screen.y,-worldCamera.transform.position.z));
+            Vector2 screen=Mouse.current.position.ReadValue();
+            if(!pointer.IsInsideView(worldCamera,screen))return;
+            bool over=pointer.IsOverUI(screen);
+            Vector2 point=pointer.GroundPoint(worldCamera,screen);
             if(pending>=0)
             {
                 point=Snap(point);bool valid=CanPlace(pending,point,out _);
@@ -97,7 +93,7 @@ namespace SpartaPlanet.Combat
                 float distance=Vector2.Distance(point,turret.transform.position);
                 if(distance<best){nearest=turret;best=distance;}
             }
-            if(nearest)Select(nearest);
+            Select(nearest);
         }
     }
 }
