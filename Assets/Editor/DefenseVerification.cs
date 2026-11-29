@@ -37,7 +37,7 @@ namespace SpartaPlanet.Combat.Editor
             catch(Exception e){Finish(false,e.ToString());}
         }
         private static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
-        private static Monster Prefab(string name)=>AssetDatabase.LoadAssetAtPath<Monster>(DefenseSetup.Root+"/Prefabs/Monster_"+name+".prefab");
+        private static Monster Prefab(string name)=>AssetDatabase.LoadAssetAtPath<Monster>(SpartaPlanet.Editor.CurrencySetup.MonsterPath(name));
         private Monster Spawn(string name,Vector2 offset)
         {
             var m=beacon.GetComponent<CClone>().Create(Prefab(name),station.transform.position+(Vector3)offset,Quaternion.identity);m.Initialize(station);return m;
@@ -94,7 +94,7 @@ namespace SpartaPlanet.Combat.Editor
             var normal=Spawn("Normal",new Vector2(3,0));var heavy=Spawn("Heavy",new Vector2(4,1));
             Check(heavy.MaxHP>normal.MaxHP&&heavy.MoveSpeed<normal.MoveSpeed,"Heavy must be tougher and slower.");
             Check(turret.FindNearest()==normal,"Turret must choose nearest target.");
-            var bulletPrefab=AssetDatabase.LoadAssetAtPath<TurretBullet>(DefenseSetup.Root+"/Prefabs/TurretBullet.prefab");
+            var bulletPrefab=AssetDatabase.LoadAssetAtPath<TurretBullet>(SpartaPlanet.Editor.CurrencySetup.PrefabPath("TurretBullet"));
             var bullet=turret.GetComponent<CClone>().Create(bulletPrefab,turret.transform.position,Quaternion.identity);
             bullet.Launch(normal,10,10,station);
             Check(normal.CurrentHP==30,"Damage must not be applied before bullet arrives.");
