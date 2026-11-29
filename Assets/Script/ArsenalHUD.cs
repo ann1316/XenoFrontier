@@ -6,8 +6,8 @@ namespace SpartaPlanet.Combat
 {
     public sealed class ArsenalHUD : MonoBehaviour
     {
-        [SerializeField] private TurretConstruction construction;
-        [SerializeField] private WeaponInventory inventory;
+        [SerializeField] private TurretConstructionManager construction;
+        [SerializeField] private WeaponInventoryManager inventory;
         [SerializeField] private CurrencyManager wallet;
         [SerializeField] private Button[] buildButtons;
         [SerializeField] private Button[] slotButtons;
@@ -22,7 +22,7 @@ namespace SpartaPlanet.Combat
             for(int i=0;i<slotButtons.Length;i++){int index=i;slotButtons[i].onClick.AddListener(()=>{selectedSlot=index;Refresh();});}
             for(int i=0;i<weaponButtons.Length;i++){int index=i;weaponButtons[i].onClick.AddListener(()=>{selectedKind=(WeaponKind)index;Refresh();});}
             previousGrade.onClick.AddListener(()=>{grade=Mathf.Max(1,grade-1);Refresh();});
-            nextGrade.onClick.AddListener(()=>{grade=Mathf.Min(WeaponInventory.MaxGrade,grade+1);Refresh();});
+            nextGrade.onClick.AddListener(()=>{grade=Mathf.Min(WeaponInventoryManager.MaxGrade,grade+1);Refresh();});
             equipButton.onClick.AddListener(()=>{
                 bool ok=construction.CanAct && construction.Selected && inventory.TryEquip(construction.Selected.Equipment,selectedSlot,selectedKind,grade);
                 construction.Say(ok?"Weapon equipped. Effects from all 3 slots add up.":"Cannot equip: check stock and turret type.");Refresh();
@@ -50,17 +50,17 @@ namespace SpartaPlanet.Combat
             for(int i=0;i<slotButtons.Length;i++)
             {
                 var slot=turret?turret.Equipment.Get(i):null;
-                SetText(slotButtons[i],(selectedSlot==i?"> ":"")+(i+1)+"  "+(slot!=null && slot.equipped ? WeaponInventory.Name(slot.kind)+" G"+slot.grade : "Empty"));
+                SetText(slotButtons[i],(selectedSlot==i?"> ":"")+(i+1)+"  "+(slot!=null && slot.equipped ? WeaponInventoryManager.Name(slot.kind)+" G"+slot.grade : "Empty"));
                 slotButtons[i].interactable=active && turret;
             }
-            gradeLabel.text="GRADE "+grade+" / "+WeaponInventory.MaxGrade;
-            for(int i=0;i<weaponButtons.Length;i++)SetText(weaponButtons[i],(selectedKind==(WeaponKind)i?"> ":"")+WeaponInventory.Name((WeaponKind)i)+"  x"+inventory.Count((WeaponKind)i,grade));
-            effectLabel.text=WeaponInventory.Effect(selectedKind,grade)+(selectedKind==WeaponKind.BlastLens?"\nExplosive turrets only":"\nStacks across all three slots");
+            gradeLabel.text="GRADE "+grade+" / "+WeaponInventoryManager.MaxGrade;
+            for(int i=0;i<weaponButtons.Length;i++)SetText(weaponButtons[i],(selectedKind==(WeaponKind)i?"> ":"")+WeaponInventoryManager.Name((WeaponKind)i)+"  x"+inventory.Count((WeaponKind)i,grade));
+            effectLabel.text=WeaponInventoryManager.Effect(selectedKind,grade)+(selectedKind==WeaponKind.BlastLens?"\nExplosive turrets only":"\nStacks across all three slots");
             equipButton.interactable=active && turret && turret.Equipment.Accepts(selectedKind) && inventory.Count(selectedKind,grade)>0;
             removeButton.interactable=active && turret && turret.Equipment.Get(selectedSlot).equipped;
             mergeButton.interactable=active && inventory.CanMerge(selectedKind,grade);
-            SetText(mergeButton,grade==WeaponInventory.MaxGrade ? "MAX GRADE" : "MERGE "+inventory.MergeCount+" -> 1  /  G"+(grade+1));
-            previousGrade.interactable=grade>1;nextGrade.interactable=grade<WeaponInventory.MaxGrade;
+            SetText(mergeButton,grade==WeaponInventoryManager.MaxGrade ? "MAX GRADE" : "MERGE "+inventory.MergeCount+" -> 1  /  G"+(grade+1));
+            previousGrade.interactable=grade>1;nextGrade.interactable=grade<WeaponInventoryManager.MaxGrade;
             messageLabel.text=active?construction.Message:"BASE DESTROYED";
         }
     }

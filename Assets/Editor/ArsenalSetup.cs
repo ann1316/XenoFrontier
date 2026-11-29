@@ -73,12 +73,12 @@ namespace SpartaPlanet.Editor
         {
             var scene=SceneManager.GetActiveScene();
             if(scene.path!="Assets/Scenes/SampleScene.unity")throw new InvalidOperationException("Open SampleScene.");
-            if(UnityEngine.Object.FindAnyObjectByType<TurretConstruction>())throw new InvalidOperationException("Arsenal already installed; nothing overwritten.");
+            if(UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>())throw new InvalidOperationException("Arsenal already installed; nothing overwritten.");
             var station=UnityEngine.Object.FindAnyObjectByType<DefenseBase>();var wallet=UnityEngine.Object.FindAnyObjectByType<CurrencyManager>();
             var baseTurret=UnityEngine.Object.FindAnyObjectByType<BaseTurret>();var terrain=GameObject.Find("Terrain")?.GetComponent<SpriteRenderer>();
             if(!station || !wallet || !baseTurret || !terrain)throw new InvalidOperationException("Base, wallet, turret and Terrain are required.");
             Directory.CreateDirectory(Output);EditorSceneManager.SaveScene(scene,Output+"/Before-LiveScene.unity",true);
-            var inventoryGO=new GameObject("WeaponInventory");Undo.RegisterCreatedObjectUndo(inventoryGO,"Add inventory");var inventory=inventoryGO.AddComponent<WeaponInventory>();
+            var inventoryGO=new GameObject("WeaponInventoryManager");Undo.RegisterCreatedObjectUndo(inventoryGO,"Add inventory");var inventory=inventoryGO.AddComponent<WeaponInventoryManager>();
             Add<CWeaponSlot>(baseTurret.gameObject);
             Footprint(station.gameObject,Mathf.Max(.8f,station.GetComponent<SpriteRenderer>()?.bounds.extents.x ?? .8f));
             foreach(var collector in UnityEngine.Object.FindObjectsByType<ResourceCollector>())Footprint(collector.gameObject,.6f);
@@ -115,7 +115,7 @@ namespace SpartaPlanet.Editor
                 s.FindProperty("baseDamage").intValue=i==1?15:10;s.ApplyModifiedPropertiesWithoutUndo();
                 prefabs[i]=PrefabUtility.SaveAsPrefabAsset(go,"Assets/Prefabs/Turret/Turret_"+kind+".prefab").GetComponent<BaseTurret>();UnityEngine.Object.DestroyImmediate(go);
             }
-            var managerGO=new GameObject("TurretConstruction");Undo.RegisterCreatedObjectUndo(managerGO,"Add construction");var construction=managerGO.AddComponent<TurretConstruction>();
+            var managerGO=new GameObject("TurretConstructionManager");Undo.RegisterCreatedObjectUndo(managerGO,"Add construction");var construction=managerGO.AddComponent<TurretConstructionManager>();
             var preview=Sprite("BuildPreview",managerGO.transform,"Circle",Vector3.zero,Vector3.one*1.2f,new Color(.2f,1,.3f,.4f),13);preview.enabled=false;
             var selection=Sprite("SelectedTurret",managerGO.transform,"Circle",Vector3.zero,Vector3.one*1.35f,new Color(1,1,.3f,.5f),14);selection.enabled=false;
             var config=new SerializedObject(construction);
@@ -150,7 +150,7 @@ namespace SpartaPlanet.Editor
             var colors=button.colors;colors.highlightedColor=new Color(.6f,.9f,1);colors.disabledColor=new Color(.4f,.4f,.4f,.6f);button.colors=colors;
             Label("Label",rect,8,0,w-16,h,text);return button;
         }
-        private static void BuildUI(TurretConstruction construction,WeaponInventory inventory,CurrencyManager wallet)
+        private static void BuildUI(TurretConstructionManager construction,WeaponInventoryManager inventory,CurrencyManager wallet)
         {
             var go=new GameObject("ArsenalCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));Undo.RegisterCreatedObjectUndo(go,"Add arsenal UI");
             go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;go.GetComponent<Canvas>().sortingOrder=25;
@@ -170,7 +170,7 @@ namespace SpartaPlanet.Editor
             s.FindProperty("gradeLabel").objectReferenceValue=Label("Grade",panel,70,321,140,27,"GRADE 1 / 5");
             s.FindProperty("nextGrade").objectReferenceValue=Button("NextGrade",panel,224,321,40,27,">");
             buttons=s.FindProperty("weaponButtons");buttons.arraySize=3;
-            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Weapon"+i,panel,16,357+i*33,248,29,WeaponInventory.Name((WeaponKind)i)+"  x0");
+            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Weapon"+i,panel,16,357+i*33,248,29,WeaponInventoryManager.Name((WeaponKind)i)+"  x0");
             s.FindProperty("effectLabel").objectReferenceValue=Label("Effect",panel,16,458,248,40,"Select a weapon",12);
             s.FindProperty("equipButton").objectReferenceValue=Button("Equip",panel,16,504,120,30,"EQUIP");
             s.FindProperty("removeButton").objectReferenceValue=Button("Unequip",panel,144,504,120,30,"UNEQUIP");

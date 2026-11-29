@@ -13,7 +13,7 @@ namespace SpartaPlanet.Combat
         [Min(1)] public int cost=20;
     }
     [RequireComponent(typeof(CClone),typeof(CPointerInput)),DisallowMultipleComponent]
-    public sealed class TurretConstruction : MonoBehaviour
+    public sealed class TurretConstructionManager : MonoBehaviour
     {
         [SerializeField] private CurrencyManager wallet;
         [SerializeField] private DefenseBase station;

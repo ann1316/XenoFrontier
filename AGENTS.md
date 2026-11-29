@@ -8,3 +8,6 @@
 - 공통 컴포넌트를 도입할 때 RequireComponent, 기존 씬 및 프리팹 연결, 검증 코드까지 함께 갱신한다.
 - 기존 Assets/Script, Editor, Prefabs, Sprites, Materials, Scenes 구조를 재사용한다. 작업별 최상위 묶음 폴더를 불필요하게 추가하지 않는다.
 - Android 빌드 테스트는 사용자 요청에 따라 제외한다.
+
+- 매니저 클래스와 파일은 역할을 나타내는 이름 + Manager 형식으로 통일하고 Assets/Script/Manager에 배치한다. 클래스명과 파일명을 일치시킨다(예: CurrencyManager, WeaponInventoryManager, TurretConstructionManager). 새 매니저 추가 시에도 이 규약을 적용한다.
+- 매니저 이름이나 경로 변경 시 기존 .meta GUID를 보존하고 런타임 코드, Editor 도구, 씬·프리팹 참조를 함께 갱신한다.

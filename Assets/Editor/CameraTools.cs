@@ -34,7 +34,7 @@ namespace SpartaPlanet.Editor
         [MenuItem("Tools/SpartaPlanet/Set Up Camera Controls")]
         public static void Setup()
         {
-            var scene=SceneManager.GetActiveScene();var camera=Camera.main;var build=UnityEngine.Object.FindAnyObjectByType<TurretConstruction>();
+            var scene=SceneManager.GetActiveScene();var camera=Camera.main;var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();
             var terrain=GameObject.Find("Terrain")?.GetComponent<SpriteRenderer>();
             if(!scene.IsValid() || !camera || !camera.orthographic || !build || !terrain)throw new InvalidOperationException("Open the game scene with its orthographic camera, construction manager and Terrain.");
             if(camera.GetComponent<CameraController>())throw new InvalidOperationException("Camera controls already configured; no overwrite performed.");
@@ -69,7 +69,7 @@ namespace SpartaPlanet.Editor
         private IEnumerator Run()
         {
             yield return null;
-            var camera=Camera.main;var control=camera.GetComponent<CameraController>();var build=UnityEngine.Object.FindAnyObjectByType<TurretConstruction>();
+            var camera=Camera.main;var control=camera.GetComponent<CameraController>();var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();
             var pointer=build.GetComponent<CPointerInput>();var terrain=GameObject.Find("Terrain").GetComponent<SpriteRenderer>();
             Check(control && pointer && !build.Selected,"Missing controls or initial selection is not empty.");
             control.enabled=false;build.enabled=false;

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent,RequireComponent(typeof(Camera))]
 public sealed class CameraController : MonoBehaviour
 {
-    [SerializeField] private TurretConstruction construction;
+    [SerializeField] private TurretConstructionManager construction;
     [SerializeField] private CPointerInput pointer;
     [SerializeField] private SpriteRenderer terrain;
     [SerializeField,Min(.1f)] private float minimumSize=2f;

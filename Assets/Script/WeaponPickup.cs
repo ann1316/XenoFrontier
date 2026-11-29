@@ -7,7 +7,7 @@ namespace SpartaPlanet.Combat
     {
         [SerializeField] private SpriteRenderer icon;
         [SerializeField,Min(.1f)] private float autoCollectDelay=.8f;
-        private WeaponInventory inventory;
+        private WeaponInventoryManager inventory;
         private WeaponKind kind;
         private int grade;
         private float elapsed;
@@ -15,8 +15,8 @@ namespace SpartaPlanet.Combat
         private CTransform movement;
         private void Awake()=>movement=GetComponent<CTransform>();
         private void FixedUpdate()=>movement.Rotate(90);
-        public void Initialize(WeaponKind value,int tier,WeaponInventory owner)
-        {kind=value;grade=tier;inventory=owner;if(icon)icon.color=WeaponInventory.ColorOf(value);}
+        public void Initialize(WeaponKind value,int tier,WeaponInventoryManager owner)
+        {kind=value;grade=tier;inventory=owner;if(icon)icon.color=WeaponInventoryManager.ColorOf(value);}
         private void Update()
         {
             if(collected)return;

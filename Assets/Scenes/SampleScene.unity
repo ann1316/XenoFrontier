@@ -3725,7 +3725,7 @@ GameObject:
   - component: {fileID: 762512679}
   - component: {fileID: 762512682}
   m_Layer: 0
-  m_Name: TurretConstruction
+  m_Name: TurretConstructionManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3742,7 +3742,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8905574935753fd45bd24081474bed4c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.TurretConstruction
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.TurretConstructionManager
   wallet: {fileID: 1906719503}
   station: {fileID: 122413478}
   terrain: {fileID: 618975373}
@@ -7057,7 +7057,7 @@ GameObject:
   - component: {fileID: 1748918832}
   - component: {fileID: 1748918831}
   m_Layer: 0
-  m_Name: WeaponInventory
+  m_Name: WeaponInventoryManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7074,7 +7074,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c12306fc3d2e6642975119bf232db34, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.WeaponInventory
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.WeaponInventoryManager
   mergeCount: 3
   items: []
 --- !u!4 &1748918832

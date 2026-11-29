@@ -48,7 +48,7 @@ namespace SpartaPlanet.Editor
         }
         private static void Clear()
         {foreach(var m in Monster.Active.ToArray())if(m)UnityEngine.Object.Destroy(m.gameObject);foreach(var b in UnityEngine.Object.FindObjectsByType<TurretBullet>())UnityEngine.Object.Destroy(b.gameObject);}
-        private static Vector2 Free(TurretConstruction build,int index)
+        private static Vector2 Free(TurretConstructionManager build,int index)
         {
             var area=GameObject.Find("Terrain").GetComponent<SpriteRenderer>().bounds;
             for(float y=area.min.y+1;y<area.max.y-1;y+=.5f)
@@ -58,7 +58,7 @@ namespace SpartaPlanet.Editor
         }
         private IEnumerator Run()
         {
-            var build=UnityEngine.Object.FindAnyObjectByType<TurretConstruction>();var inventory=WeaponInventory.Instance;var wallet=CurrencyManager.Instance;
+            var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();var inventory=WeaponInventoryManager.Instance;var wallet=CurrencyManager.Instance;
             station=UnityEngine.Object.FindAnyObjectByType<DefenseBase>();Check(build && inventory && wallet && station,"Missing scene managers.");
             cloning=build.GetComponent<CClone>();
             foreach(var beacon in UnityEngine.Object.FindObjectsByType<MonsterBeacon>())beacon.enabled=false;

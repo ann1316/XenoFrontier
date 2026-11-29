@@ -12,10 +12,10 @@ namespace SpartaPlanet.Combat
         [Min(0)] public int count;
     }
     [DefaultExecutionOrder(-90), DisallowMultipleComponent]
-    public sealed class WeaponInventory : MonoBehaviour
+    public sealed class WeaponInventoryManager : MonoBehaviour
     {
         public const int MaxGrade = 5;
-        public static WeaponInventory Instance { get; private set; }
+        public static WeaponInventoryManager Instance { get; private set; }
         [SerializeField, Min(2)] private int mergeCount = 3;
         [SerializeField] private List<WeaponStack> items = new List<WeaponStack>();
         public int MergeCount => Mathf.Max(2,mergeCount);

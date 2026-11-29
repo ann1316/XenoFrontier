@@ -10,9 +10,9 @@ public sealed class CWeaponDrop : MonoBehaviour
     public bool Roll()
     {
         if(rolled)return false;rolled=true;
-        if(!pickupPrefab || !WeaponInventory.Instance || chance<=0 || (chance<1 && Random.value>=chance))return false;
+        if(!pickupPrefab || !WeaponInventoryManager.Instance || chance<=0 || (chance<1 && Random.value>=chance))return false;
         var pickup=GetComponent<CClone>().Create(pickupPrefab,transform.position,Quaternion.identity);
-        pickup.Initialize((WeaponKind)Random.Range(0,3),1,WeaponInventory.Instance);
+        pickup.Initialize((WeaponKind)Random.Range(0,3),1,WeaponInventoryManager.Instance);
         return true;
     }
 }
