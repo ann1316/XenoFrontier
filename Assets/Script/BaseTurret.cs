@@ -2,8 +2,10 @@ using UnityEngine;
 
 namespace SpartaPlanet.Combat
 {
+    public enum TurretKind { Basic, Explosive, Chain }
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CClone))]
+    [RequireComponent(typeof(CWeaponSlot))]
     public sealed class BaseTurret : MonoBehaviour
     {
         [SerializeField] private DefenseBase defendedBase;
@@ -15,14 +17,25 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(1)] private int baseDamage = 10;
         [SerializeField, Min(0.1f)] private float bulletSpeed = 10f;
         [SerializeField, Min(1)] private int level = 1;
+        [SerializeField] private TurretKind kind;
+        [SerializeField,Min(.1f)] private float blastRadius=1.5f;
+        [SerializeField,Min(.1f)] private float chainRange=3f;
+        [SerializeField,Min(1)] private int chainTargets=3;
+        [SerializeField,Min(1)] private float chainMultiplier=1.2f;
+        private CWeaponSlot equipment;
         private CClone cloning;
         private float cooldown;
         public Monster CurrentTarget { get; private set; }
         public int Damage => baseDamage * level;
         public int Level => level;
         public int ShotsFired { get; private set; }
+        public TurretKind Kind => kind;
+        public CWeaponSlot Equipment => equipment ? equipment : GetComponent<CWeaponSlot>();
+        public float EffectiveInterval => fireInterval / Equipment.FireRateMultiplier;
+        public float EffectiveBlastRadius => blastRadius*Equipment.BlastMultiplier;
+        public void Initialize(DefenseBase station) => defendedBase=station;
         public void SetLevel(int value) => level = Mathf.Max(1, value);
-        private void Awake() => cloning = GetComponent<CClone>();
+        private void Awake() { cloning = GetComponent<CClone>(); equipment=GetComponent<CWeaponSlot>(); }
         private void OnEnable() => cooldown = 0;
         private void OnDisable() => CurrentTarget = null;
         private void Update()
@@ -37,7 +50,8 @@ namespace SpartaPlanet.Combat
             if (cooldown > 0) return;
             var bullet = cloning.Create(bulletPrefab, muzzle ? muzzle.position : transform.position, Quaternion.identity);
             bullet.Launch(CurrentTarget, Damage, bulletSpeed, defendedBase);
-            cooldown = fireInterval;
+            bullet.Configure(kind,EffectiveBlastRadius,chainRange,chainTargets,chainMultiplier,Equipment.PoisonDamage);
+            cooldown = EffectiveInterval;
             ShotsFired++;
         }
         public Monster FindNearest()
