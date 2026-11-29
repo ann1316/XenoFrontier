@@ -30,7 +30,7 @@ namespace SpartaPlanet.Editor
         {
             if(!File.Exists("Arsenal.request") || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)return;
             string command=File.ReadAllText("Arsenal.request").Trim();File.Delete("Arsenal.request");
-            try{if(command=="setup")Setup();if(command=="verify")Verify();if(command=="repair-pickup")RepairPickup();}
+            try{if(command=="setup")Setup();if(command=="verify")Verify();if(command=="repair-pickup")RepairPickup();if(command=="compact-ui")RebuildUI();}
             catch(Exception e){Directory.CreateDirectory(Output);File.WriteAllText(Output+"/error.txt",e.ToString());Debug.LogException(e);}
         }
         public static string PrefabPath(string name)
@@ -150,34 +150,62 @@ namespace SpartaPlanet.Editor
             var colors=button.colors;colors.highlightedColor=new Color(.6f,.9f,1);colors.disabledColor=new Color(.4f,.4f,.4f,.6f);button.colors=colors;
             Label("Label",rect,8,0,w-16,h,text);return button;
         }
+        [MenuItem("Tools/SpartaPlanet/Rebuild Compact Arsenal UI")]
+        public static void RebuildUI()
+        {
+            var scene=SceneManager.GetActiveScene();
+            var old=UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>();
+            var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();
+            var inventory=UnityEngine.Object.FindAnyObjectByType<WeaponInventoryManager>();
+            var wallet=UnityEngine.Object.FindAnyObjectByType<CurrencyManager>();
+            if(!old || !build || !inventory || !wallet)throw new InvalidOperationException("Open configured game scene.");
+            Directory.CreateDirectory(Output);
+            EditorSceneManager.SaveScene(scene,Output+"/Before-CompactUI.unity",true);
+            Undo.DestroyObjectImmediate(old.gameObject);
+            BuildUI(build,inventory,wallet);
+            EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+            File.WriteAllText(Output+"/compact-setup.txt","Compact build toggle and selected turret panel connected.");
+        }
         private static void BuildUI(TurretConstructionManager construction,WeaponInventoryManager inventory,CurrencyManager wallet)
         {
             var go=new GameObject("ArsenalCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));Undo.RegisterCreatedObjectUndo(go,"Add arsenal UI");
             go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;go.GetComponent<Canvas>().sortingOrder=25;
             var scale=go.GetComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scale.referenceResolution=new Vector2(1280,720);scale.matchWidthOrHeight=.5f;
-            var panel=Rect("ArsenalPanel",go.transform,0,20,280,670);panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(1,1);panel.anchoredPosition=new Vector2(-20,-20);
-            panel.gameObject.AddComponent<Image>().color=new Color(.035f,.055f,.085f,.97f);
-            Label("Title",panel,16,10,248,28,"BUILD & ARMORY",20);
-            Label("BuildHelp",panel,16,38,248,20,"All turrets unlocked / Iron cost",12);
-            var hud=go.AddComponent<ArsenalHUD>();var s=new SerializedObject(hud);s.FindProperty("construction").objectReferenceValue=construction;s.FindProperty("inventory").objectReferenceValue=inventory;s.FindProperty("wallet").objectReferenceValue=wallet;
+            var hud=go.AddComponent<ArsenalHUD>();var s=new SerializedObject(hud);
+            s.FindProperty("construction").objectReferenceValue=construction;s.FindProperty("inventory").objectReferenceValue=inventory;s.FindProperty("wallet").objectReferenceValue=wallet;
+            var toggle=Button("BuildToggle",go.transform,0,0,160,40,"BUILD  [+]");
+            var tr=(RectTransform)toggle.transform;tr.anchorMin=tr.anchorMax=tr.pivot=new Vector2(1,1);tr.anchoredPosition=new Vector2(-16,-16);
+            s.FindProperty("buildToggle").objectReferenceValue=toggle;
+            var build=Rect("BuildPanel",go.transform,0,0,210,126);build.anchorMin=build.anchorMax=build.pivot=new Vector2(1,1);build.anchoredPosition=new Vector2(-16,-62);
+            build.gameObject.AddComponent<Image>().color=new Color(.035f,.055f,.085f,.97f);
+            s.FindProperty("buildPanel").objectReferenceValue=build.gameObject;
             var buttons=s.FindProperty("buildButtons");buttons.arraySize=3;
-            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Build"+i,panel,16,64+i*34,248,29,((TurretKind)i)+" turret");
-            s.FindProperty("turretLabel").objectReferenceValue=Label("SelectedTurret",panel,16,170,248,24,"CLICK A TURRET TO SELECT",13);
+            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Build"+i,build,10,10+i*36,190,30,((TurretKind)i)+" turret");
+            var panel=Rect("ArsenalPanel",go.transform,0,0,320,440);panel.anchorMin=panel.anchorMax=new Vector2(.5f,.5f);panel.pivot=new Vector2(0,1);panel.anchoredPosition=new Vector2(120,220);
+            panel.gameObject.AddComponent<Image>().color=new Color(.035f,.055f,.085f,.97f);s.FindProperty("detailPanel").objectReferenceValue=panel;
+            s.FindProperty("turretLabel").objectReferenceValue=Label("SelectedTurret",panel,12,8,256,25,"SELECTED TURRET",16);
+            s.FindProperty("closeButton").objectReferenceValue=Button("Close",panel,278,8,30,26,"X");
+            s.FindProperty("statsLabel").objectReferenceValue=Label("Stats",panel,12,38,296,38,"LEVEL 1 / DAMAGE 10",14);
+            s.FindProperty("upgradeButton").objectReferenceValue=Button("Upgrade",panel,12,80,296,32,"UPGRADE");
+            Label("SlotsTitle",panel,12,118,296,20,"WEAPON SLOTS / SELECT A SLOT",12);
             buttons=s.FindProperty("slotButtons");buttons.arraySize=3;
-            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Slot"+i,panel,16,198+i*32,248,28,(i+1)+"  Empty");
-            Label("InventoryTitle",panel,16,296,248,20,"UNEQUIPPED WEAPONS",13);
-            s.FindProperty("previousGrade").objectReferenceValue=Button("PreviousGrade",panel,16,321,40,27,"<");
-            s.FindProperty("gradeLabel").objectReferenceValue=Label("Grade",panel,70,321,140,27,"GRADE 1 / 5");
-            s.FindProperty("nextGrade").objectReferenceValue=Button("NextGrade",panel,224,321,40,27,">");
+            for(int i=0;i<3;i++){
+                var slot=Button("Slot"+i,panel,12+i*100,142,96,52,(i+1)+"  Empty");
+                var outline=slot.gameObject.AddComponent<Outline>();outline.effectColor=Color.cyan;outline.effectDistance=new Vector2(2,-2);
+                slot.GetComponentInChildren<Text>().alignment=TextAnchor.MiddleCenter;
+                buttons.GetArrayElementAtIndex(i).objectReferenceValue=slot;
+            }
+            s.FindProperty("previousGrade").objectReferenceValue=Button("PreviousGrade",panel,12,202,32,26,"<");
+            s.FindProperty("gradeLabel").objectReferenceValue=Label("Grade",panel,54,202,210,26,"INVENTORY / GRADE 1");
+            s.FindProperty("nextGrade").objectReferenceValue=Button("NextGrade",panel,276,202,32,26,">");
             buttons=s.FindProperty("weaponButtons");buttons.arraySize=3;
-            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Weapon"+i,panel,16,357+i*33,248,29,WeaponInventoryManager.Name((WeaponKind)i)+"  x0");
-            s.FindProperty("effectLabel").objectReferenceValue=Label("Effect",panel,16,458,248,40,"Select a weapon",12);
-            s.FindProperty("equipButton").objectReferenceValue=Button("Equip",panel,16,504,120,30,"EQUIP");
-            s.FindProperty("removeButton").objectReferenceValue=Button("Unequip",panel,144,504,120,30,"UNEQUIP");
-            s.FindProperty("mergeButton").objectReferenceValue=Button("Merge",panel,16,542,248,32,"MERGE 3 -> 1 / G2");
-            Label("MergeHelp",panel,16,577,248,30,"Only unequipped copies are consumed.",11);
-            s.FindProperty("messageLabel").objectReferenceValue=Label("Message",panel,16,611,248,48,"Choose a turret, then click the ground.",12);
-            s.ApplyModifiedPropertiesWithoutUndo();
+            for(int i=0;i<3;i++)buttons.GetArrayElementAtIndex(i).objectReferenceValue=Button("Weapon"+i,panel,12,234+i*29,296,25,WeaponInventoryManager.Name((WeaponKind)i)+" x0");
+            s.FindProperty("effectLabel").objectReferenceValue=Label("Effect",panel,12,323,296,30,"Select a weapon",11);
+            s.FindProperty("equipButton").objectReferenceValue=Button("Equip",panel,12,356,142,28,"EQUIP");
+            s.FindProperty("removeButton").objectReferenceValue=Button("Unequip",panel,166,356,142,28,"UNEQUIP");
+            s.FindProperty("mergeButton").objectReferenceValue=Button("Merge",panel,12,389,296,27,"MERGE 3 -> 1");
+            s.FindProperty("messageLabel").objectReferenceValue=Label("Message",panel,12,418,296,18,"",10);
+            s.ApplyModifiedPropertiesWithoutUndo();build.gameObject.SetActive(false);panel.gameObject.SetActive(false);
         }
         [MenuItem("Tools/SpartaPlanet/Verify Turrets and Weapons")]
         public static void Verify(){if(EditorApplication.isPlayingOrWillChangePlaymode)return;SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}

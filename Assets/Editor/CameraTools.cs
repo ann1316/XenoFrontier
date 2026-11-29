@@ -101,7 +101,7 @@ namespace SpartaPlanet.Editor
             Check(camera.transform.position==stopped,"Construction permits camera drag.");build.Cancel();
             Check(!build.IsBuilding && !build.Selected,"Cancel did not clear build and selection.");
             checks.Add("Empty-ground drag, click threshold, release, depth preservation, selected-turret and build-mode gating, cancel clears selection.");
-            Canvas.ForceUpdateCanvases();
+            build.Select(turret);yield return null;Canvas.ForceUpdateCanvases();
             foreach(var ui in new[]{UnityEngine.Object.FindAnyObjectByType<CurrencyHUD>().transform.Find("ResourcePanel"),UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>().transform.Find("ArsenalPanel")})
             {
                 var rect=(RectTransform)ui;Vector2 screen=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
@@ -109,7 +109,7 @@ namespace SpartaPlanet.Editor
                 control.ProcessPointer(screen,1,true,true,false);control.ProcessPointer(screen+Vector2.one*10,0,false,true,false);
                 Check(camera.orthographicSize==size && camera.transform.position==position && !control.IsDragging,"UI pointer changed camera.");
             }
-            control.ProcessPointer(new Vector2(-100,-100),1,true,true,false);
+            build.Cancel();control.ProcessPointer(new Vector2(-100,-100),1,true,true,false);
             Check(!control.IsDragging,"Outside view begins drag.");
             checks.Add("Both UI panels and outside-view input block camera gestures.");
             for(int i=0;i<100;i++){

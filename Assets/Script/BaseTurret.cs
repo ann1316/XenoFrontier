@@ -1,4 +1,5 @@
 using UnityEngine;
+using SpartaPlanet.Economy;
 
 namespace SpartaPlanet.Combat
 {
@@ -22,6 +23,18 @@ namespace SpartaPlanet.Combat
         [SerializeField,Min(.1f)] private float chainRange=3f;
         [SerializeField,Min(1)] private int chainTargets=3;
         [SerializeField,Min(1)] private float chainMultiplier=1.2f;
+        [SerializeField, Min(1)] private int upgradeBaseCost=20;
+        [SerializeField, Min(1)] private int maximumLevel=20;
+        public int MaximumLevel => maximumLevel;
+        public int UpgradeCost => (int)System.Math.Min(int.MaxValue,(long)upgradeBaseCost*level);
+        public int NextDamage => baseDamage * Mathf.Min(level+1,maximumLevel);
+        // The turret owns its level; payment is validated before changing combat stats.
+        public bool TryUpgrade(CurrencyManager wallet)
+        {
+            if (!wallet || !defendedBase || defendedBase.IsDestroyed || level>=maximumLevel) return false;
+            if (!wallet.TrySpend(CurrencyType.Iron,UpgradeCost)) return false;
+            SetLevel(level+1); return true;
+        }
         private CWeaponSlot equipment;
         private CClone cloning;
         private float cooldown;

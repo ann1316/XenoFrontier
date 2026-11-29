@@ -65,6 +65,14 @@ namespace SpartaPlanet.Editor
             foreach(var t in UnityEngine.Object.FindObjectsByType<BaseTurret>())t.enabled=false;
             foreach(var collector in UnityEngine.Object.FindObjectsByType<ResourceCollector>())collector.enabled=false;
             Clear();yield return null;
+            var compactHUD=UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>();
+            var compactPanel=compactHUD.transform.Find("ArsenalPanel");
+            var buildPanel=compactHUD.transform.Find("BuildPanel");
+            build.Cancel();
+            Check(!compactPanel.gameObject.activeSelf && !buildPanel.gameObject.activeSelf,"Panels should start closed.");
+            var toggle=compactHUD.transform.Find("BuildToggle").GetComponent<Button>();
+            toggle.onClick.Invoke();Check(buildPanel.gameObject.activeSelf,"Build toggle did not open.");
+            toggle.onClick.Invoke();Check(!buildPanel.gameObject.activeSelf,"Build toggle did not close.");
             int startBalance=wallet.GetBalance(CurrencyType.Iron);
             if(startBalance>0)wallet.TrySpend(CurrencyType.Iron,startBalance);
             Check(!build.TryBuild(0,Free(build,0),out _),"Construction without resources succeeded.");
@@ -80,6 +88,29 @@ namespace SpartaPlanet.Editor
                 Check(turrets[i].Kind==(TurretKind)i && turrets[i].GetComponent<CWeaponSlot>(),"Wrong prefab or missing slots.");
             }
             checks.Add("All 3 unlocked types build with exact cost; insufficient funds, overlap, occupied base and out-of-bounds builds are rejected without charging.");
+                        build.Select(turrets[0]);
+            Check(compactPanel.gameObject.activeSelf,"Selected turret panel missing.");
+            int fundsBeforeUpgrade=wallet.GetBalance(CurrencyType.Iron),upgradeCost=turrets[0].UpgradeCost;
+            int beforeDamage=turrets[0].Damage;
+            compactPanel.Find("Upgrade").GetComponent<Button>().onClick.Invoke();
+            Check(turrets[0].Level==2 && turrets[0].Damage==beforeDamage*2 && wallet.GetBalance(CurrencyType.Iron)==fundsBeforeUpgrade-upgradeCost,"Upgrade stats or charge incorrect.");
+            int rest=wallet.GetBalance(CurrencyType.Iron);wallet.TrySpend(CurrencyType.Iron,rest);
+            Check(!turrets[0].TryUpgrade(wallet) && turrets[0].Level==2,"Unaffordable upgrade succeeded.");
+            wallet.TryAdd(CurrencyType.Iron,rest);turrets[0].SetLevel(turrets[0].MaximumLevel);
+            Check(!turrets[0].TryUpgrade(wallet) && wallet.GetBalance(CurrencyType.Iron)==rest,"Max upgrade charged resources.");
+            turrets[0].SetLevel(1);build.Select(turrets[0]);
+            inventory.Add(WeaponKind.RapidFire,1);
+            compactPanel.Find("Slot2").GetComponent<Button>().onClick.Invoke();
+            compactPanel.Find("Equip").GetComponent<Button>().onClick.Invoke();
+            Check(turrets[0].Equipment.Get(2).equipped && compactPanel.Find("Slot2").GetComponentInChildren<Text>().text.Contains("Rapid Fire"),"Slot equip UI not synchronized.");
+            compactPanel.Find("Unequip").GetComponent<Button>().onClick.Invoke();
+            Check(!turrets[0].Equipment.Get(2).equipped,"Slot unequip UI failed.");
+            // Consume the extra verification weapon without affecting later inventory assertions.
+            inventory.TryEquip(turrets[2].Equipment,0,WeaponKind.RapidFire,1);
+            compactPanel.Find("Close").GetComponent<Button>().onClick.Invoke();
+            Check(!build.Selected && !compactPanel.gameObject.activeSelf,"Close must clear selection.");
+            build.Select(turrets[0]);
+            checks.Add("Compact toggle; selection opens detail; close clears selection; paid upgrade, insufficient funds and max-level guards; three-slot equip/unequip display.");
             var slots=turrets[0].Equipment;
             for(int i=0;i<3;i++)inventory.Add(WeaponKind.RapidFire,1);
             for(int i=0;i<3;i++)Check(inventory.TryEquip(slots,i,WeaponKind.RapidFire,1),"Duplicate weapon cannot be equipped in slot "+i);
@@ -90,6 +121,7 @@ namespace SpartaPlanet.Editor
             Check(inventory.Count(WeaponKind.RapidFire,1)==3 && inventory.Count(WeaponKind.RapidFire,2)==0,"Weapons auto-merged or ownership lost.");
             var hud=UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>();
             var panel=hud.transform.Find("ArsenalPanel");
+            yield return null; // Let the anchored detail panel follow its selected turret before raycast checks.
             Canvas.ForceUpdateCanvases();
             var hits=new List<RaycastResult>();
             foreach(var ui in new[]{panel, UnityEngine.Object.FindAnyObjectByType<CurrencyHUD>().transform.Find("ResourcePanel")})

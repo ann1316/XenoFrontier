@@ -83,7 +83,7 @@ namespace SpartaPlanet.Combat
             {
                 point=Snap(point);bool valid=CanPlace(pending,point,out _);
                 if(preview){preview.enabled=!over;preview.transform.position=new Vector3(point.x,point.y,0);preview.color=valid?new Color(.25f,1,.4f,.4f):new Color(1,.2f,.2f,.45f);}
-                if(!over && Mouse.current.leftButton.wasPressedThisFrame && TryBuild(pending,point,out _)){pending=-1;if(preview)preview.enabled=false;}
+                if(!over && Mouse.current.leftButton.wasPressedThisFrame && TryBuild(pending,point,out _)){pending=-1;if(preview)preview.enabled=false;Changed?.Invoke();}
                 return;
             }
             if(over || !Mouse.current.leftButton.wasPressedThisFrame)return;
@@ -93,7 +93,7 @@ namespace SpartaPlanet.Combat
                 float distance=Vector2.Distance(point,turret.transform.position);
                 if(distance<best){nearest=turret;best=distance;}
             }
-            Select(nearest);
+            Select(nearest == Selected ? null : nearest);
         }
     }
 }

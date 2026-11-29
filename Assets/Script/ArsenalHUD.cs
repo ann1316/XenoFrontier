@@ -14,11 +14,24 @@ namespace SpartaPlanet.Combat
         [SerializeField] private Button[] weaponButtons;
         [SerializeField] private Button previousGrade,nextGrade,equipButton,removeButton,mergeButton;
         [SerializeField] private Text gradeLabel,turretLabel,effectLabel,messageLabel;
+        [SerializeField] private Button buildToggle,closeButton,upgradeButton;
+        [SerializeField] private GameObject buildPanel;
+        [SerializeField] private RectTransform detailPanel;
+        [SerializeField] private Text statsLabel;
+        private bool buildOpen;
+        private BaseTurret shownTurret;
         private int selectedSlot,grade=1;
         private WeaponKind selectedKind;
         private void Awake()
         {
-            for(int i=0;i<buildButtons.Length;i++){int index=i;buildButtons[i].onClick.AddListener(()=>construction.BeginBuild(index));}
+            buildToggle.onClick.AddListener(()=>{buildOpen=!buildOpen;if(buildOpen)construction.Cancel();Refresh();});
+            closeButton.onClick.AddListener(()=>construction.Cancel());
+            upgradeButton.onClick.AddListener(()=>{
+                var turret=construction.Selected;
+                bool ok=construction.CanAct && turret && turret.TryUpgrade(wallet);
+                construction.Say(ok?"Upgrade complete.":"Cannot upgrade: check resources or level limit.");Refresh();
+            });
+            for(int i=0;i<buildButtons.Length;i++){int index=i;buildButtons[i].onClick.AddListener(()=>{construction.BeginBuild(index);buildOpen=false;Refresh();});}
             for(int i=0;i<slotButtons.Length;i++){int index=i;slotButtons[i].onClick.AddListener(()=>{selectedSlot=index;Refresh();});}
             for(int i=0;i<weaponButtons.Length;i++){int index=i;weaponButtons[i].onClick.AddListener(()=>{selectedKind=(WeaponKind)index;Refresh();});}
             previousGrade.onClick.AddListener(()=>{grade=Mathf.Max(1,grade-1);Refresh();});
@@ -39,6 +52,20 @@ namespace SpartaPlanet.Combat
         private void WalletChanged(CurrencyType type)=>Refresh();
         private bool wasActive=true;
         private void Update(){if(wasActive!=construction.CanAct){wasActive=construction.CanAct;Refresh();}}
+        private void LateUpdate()
+        {
+            if(!detailPanel.gameObject.activeSelf || !construction.Selected || !Camera.main)return;
+            var canvas=(RectTransform)transform;
+            Vector3 screen=Camera.main.WorldToScreenPoint(construction.Selected.transform.position);
+            Vector2 local;RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,screen,null,out local);
+            // Place beside the selected turret, switching sides and clamping to the canvas edges.
+            float width=detailPanel.rect.width,height=detailPanel.rect.height;
+            float x=local.x+48;
+            if(x+width>canvas.rect.xMax-12)x=local.x-width-48;
+            x=Mathf.Clamp(x,canvas.rect.xMin+12,Mathf.Max(canvas.rect.xMin+12,canvas.rect.xMax-width-12));
+            float y=Mathf.Clamp(local.y+height*.5f,canvas.rect.yMin+height+12,canvas.rect.yMax-12);
+            detailPanel.localPosition=new Vector3(x,y,0);
+        }
         private static void SetText(Button button,string value)=>button.GetComponentInChildren<Text>().text=value;
         private void Refresh()
         {
@@ -46,12 +73,22 @@ namespace SpartaPlanet.Combat
             for(int i=0;i<buildButtons.Length;i++)
             {var plan=construction.Plan(i);SetText(buildButtons[i],plan.kind+"  /  "+plan.cost+" "+plan.currency);buildButtons[i].interactable=active && wallet.CanAfford(plan.currency,plan.cost);}
             var turret=construction.Selected;
+            if(shownTurret!=turret){shownTurret=turret;selectedSlot=0;if(turret)buildOpen=false;}
+            buildPanel.SetActive(buildOpen);SetText(buildToggle,buildOpen?"BUILD  [-]":"BUILD  [+]");
+            detailPanel.gameObject.SetActive(turret && !construction.IsBuilding);
+            if(turret){
+                statsLabel.text="LEVEL "+turret.Level+"   /   DAMAGE "+turret.Damage+"\nSHOT INTERVAL "+turret.EffectiveInterval.ToString("0.00")+"s";
+                SetText(upgradeButton,turret.Level>=turret.MaximumLevel?"MAX LEVEL":"UPGRADE  /  "+turret.UpgradeCost+" Iron  /  DMG "+turret.NextDamage);
+            }
+            upgradeButton.interactable=active && turret && turret.Level<turret.MaximumLevel && wallet.CanAfford(CurrencyType.Iron,turret.UpgradeCost);
             turretLabel.text=turret ? "SELECTED: "+turret.Kind.ToString().ToUpper()+" TURRET" : "CLICK A TURRET TO SELECT";
             for(int i=0;i<slotButtons.Length;i++)
             {
                 var slot=turret?turret.Equipment.Get(i):null;
                 SetText(slotButtons[i],(selectedSlot==i?"> ":"")+(i+1)+"  "+(slot!=null && slot.equipped ? WeaponInventoryManager.Name(slot.kind)+" G"+slot.grade : "Empty"));
                 slotButtons[i].interactable=active && turret;
+                slotButtons[i].image.color=slot!=null && slot.equipped?WeaponInventoryManager.ColorOf(slot.kind)*.7f:new Color(.13f,.21f,.3f);
+                var outline=slotButtons[i].GetComponent<Outline>();if(outline)outline.enabled=selectedSlot==i;
             }
             gradeLabel.text="GRADE "+grade+" / "+WeaponInventoryManager.MaxGrade;
             for(int i=0;i<weaponButtons.Length;i++)SetText(weaponButtons[i],(selectedKind==(WeaponKind)i?"> ":"")+WeaponInventoryManager.Name((WeaponKind)i)+"  x"+inventory.Count((WeaponKind)i,grade));
