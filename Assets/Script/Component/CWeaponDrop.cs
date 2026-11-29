@@ -1,0 +1,18 @@
+using SpartaPlanet.Combat;
+using UnityEngine;
+
+[DisallowMultipleComponent,RequireComponent(typeof(CClone))]
+public sealed class CWeaponDrop : MonoBehaviour
+{
+    [SerializeField,Range(0,1)] private float chance=.25f;
+    [SerializeField] private WeaponPickup pickupPrefab;
+    private bool rolled;
+    public bool Roll()
+    {
+        if(rolled)return false;rolled=true;
+        if(!pickupPrefab || !WeaponInventory.Instance || chance<=0 || (chance<1 && Random.value>=chance))return false;
+        var pickup=GetComponent<CClone>().Create(pickupPrefab,transform.position,Quaternion.identity);
+        pickup.Initialize((WeaponKind)Random.Range(0,3),1,WeaponInventory.Instance);
+        return true;
+    }
+}

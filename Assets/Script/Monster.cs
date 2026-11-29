@@ -7,6 +7,8 @@ namespace SpartaPlanet.Combat
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CClone))]
+    [RequireComponent(typeof(CReward))]
+    [RequireComponent(typeof(CWeaponDrop),typeof(CDamageOverTime))]
     [RequireComponent(typeof(CTransform), typeof(Rigidbody2D))]
     public sealed class Monster : MonoBehaviour
     {
@@ -78,6 +80,9 @@ namespace SpartaPlanet.Combat
             if (currentHP > 0) return;
             dead = true;
             active.Remove(this);
+            // Pay only on the first lethal hit, never on scene cleanup or despawn.
+            GetComponent<CReward>().Grant();
+            GetComponent<CWeaponDrop>().Roll();
             // Only the parent splitter has this prefab; fragments can never recurse.
             if (kind == MonsterKind.Splitter && !isFragment && fragmentPrefab && targetBase && !targetBase.IsDestroyed)
             {
