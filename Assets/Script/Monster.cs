@@ -6,7 +6,7 @@ namespace SpartaPlanet.Combat
     public enum MonsterKind { Normal, Heavy, Splitter }
 
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(CClone))]
+    [RequireComponent(typeof(CClone),typeof(CPathFollower))]
     [RequireComponent(typeof(CReward))]
     [RequireComponent(typeof(CWeaponDrop),typeof(CDamageOverTime))]
     [RequireComponent(typeof(CTransform), typeof(Rigidbody2D))]
@@ -25,7 +25,7 @@ namespace SpartaPlanet.Combat
         [SerializeField] private Transform healthFill;
         [SerializeField] private int currentHP;
         private DefenseBase targetBase;
-        private CClone cloning;
+        private CPathFollower path; private int difficulty=1; private CClone cloning;
         private CTransform movement;
         private Rigidbody2D body;
         private float attackTimer;
@@ -42,7 +42,7 @@ namespace SpartaPlanet.Combat
         private static void ResetRegistry() => active.Clear();
         private void Awake()
         {
-            cloning = GetComponent<CClone>();
+            path=GetComponent<CPathFollower>();cloning = GetComponent<CClone>();
             movement = GetComponent<CTransform>();
             body = GetComponent<Rigidbody2D>();
             currentHP = maxHP;
@@ -51,9 +51,24 @@ namespace SpartaPlanet.Combat
         private void OnEnable() { if (Application.isPlaying) active.Add(this); }
         private void OnDisable() => active.Remove(this);
         public void Initialize(DefenseBase target) { targetBase = target; attackTimer = 0; }
+                public void ConfigureRoute(Vector2[] route,int stage)
+        {
+            difficulty=Mathf.Max(1,stage);path.SetRoute(route);
+            maxHP=Mathf.Max(1,Mathf.RoundToInt(maxHP*(1+.18f*Mathf.Min(difficulty-1,100))));
+            attackDamage=Mathf.Max(1,Mathf.RoundToInt(attackDamage*(1+.1f*Mathf.Min(difficulty-1,100))));
+            currentHP=maxHP;RefreshBar();
+        }
+        public CPathFollower Path=>path;
         private void FixedUpdate()
         {
             if (IsDead || !targetBase || targetBase.IsDestroyed) return;
+                        float baseDistance=Vector2.Distance(body.position,targetBase.transform.position); if(baseDistance>attackRange+.001f && path.TryGetTarget(body.position,out Vector2 waypoint))
+            {
+                Vector2 toPoint=waypoint-body.position;
+                // The final point is the base center; its usual attack boundary still applies.
+                if(Vector2.Distance(waypoint,targetBase.transform.position)>.01f)
+                {movement.Move(toPoint,Mathf.Min(moveSpeed,Mathf.Min(toPoint.magnitude,Mathf.Max(0,baseDistance-attackRange))/Time.fixedDeltaTime));attackTimer=0;return;}
+            }
             Vector2 delta = (Vector2)targetBase.transform.position - body.position;
             float distance = delta.magnitude;
             if (distance > attackRange + 0.001f)
@@ -93,7 +108,7 @@ namespace SpartaPlanet.Combat
                 {
                     Vector3 offset = (Vector3)(side * (i == 0 ? -1 : 1));
                     var child = cloning.Create(fragmentPrefab, transform.position + offset, Quaternion.identity);
-                    child.Initialize(targetBase);
+                    child.Initialize(targetBase);child.ConfigureRoute(null,difficulty);path.CopyRemainingTo(child.Path);
                 }
             }
             Destroy(gameObject);

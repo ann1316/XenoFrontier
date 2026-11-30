@@ -13,7 +13,7 @@ namespace SpartaPlanet.Economy
         public float Interval => productionInterval;
         public float Progress => Mathf.Clamp01(elapsed / Mathf.Max(.1f, productionInterval));
         public bool IsProducing => isActiveAndEnabled && targetBase && !targetBase.IsDestroyed;
-        private void Awake() => reward = GetComponent<CReward>();
+        public void ResetForStage(){elapsed=0;} private void Awake() => reward = GetComponent<CReward>();
         private void Update()
         {
             if (!IsProducing) return;

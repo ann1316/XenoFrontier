@@ -48,7 +48,7 @@ namespace SpartaPlanet.Combat
         public float EffectiveBlastRadius => blastRadius*Equipment.BlastMultiplier;
         public void Initialize(DefenseBase station) => defendedBase=station;
         public void SetLevel(int value) => level = Mathf.Max(1, value);
-        private void Awake() { cloning = GetComponent<CClone>(); equipment=GetComponent<CWeaponSlot>(); }
+        public void ResetForStage(){SetLevel(1);Equipment.Clear();cooldown=0;CurrentTarget=null;ShotsFired=0;} private void Awake() { cloning = GetComponent<CClone>(); equipment=GetComponent<CWeaponSlot>(); }
         private void OnEnable() => cooldown = 0;
         private void OnDisable() => CurrentTarget = null;
         private void Update()

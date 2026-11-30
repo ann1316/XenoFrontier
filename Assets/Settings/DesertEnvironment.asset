@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5dbdc520a907b3409d683986231dfea, type: 3}
+  m_Name: DesertEnvironment
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.World.EnvironmentData
+  kind: 0
+  groundColor: {r: 0.73, g: 0.54, b: 0.3, a: 1}
+  roadColor: {r: 0.47, g: 0.32, b: 0.17, a: 1}
+  obstacleColor: {r: 0.36, g: 0.24, b: 0.14, a: 1}
+  decorationColor: {r: 0.9, g: 0.72, b: 0.43, a: 1}
+  obstacleDensity: 0.1
+  clusterRadius: 3
+  decorationCount: 40
+  obstacleSprite: {fileID: 21300000, guid: 2ebce3ece1cdc8d4aba6997b71a1eed0, type: 3}

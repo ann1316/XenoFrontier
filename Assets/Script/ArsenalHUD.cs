@@ -22,7 +22,7 @@ namespace SpartaPlanet.Combat
         private BaseTurret shownTurret;
         private int selectedSlot,grade=1;
         private WeaponKind selectedKind;
-        private void Awake()
+        public void ResetForStage(){buildOpen=false;selectedSlot=0;grade=1;selectedKind=default;shownTurret=null;Refresh();} private void Awake()
         {
             buildToggle.onClick.AddListener(()=>{buildOpen=!buildOpen;if(buildOpen)construction.Cancel();Refresh();});
             closeButton.onClick.AddListener(()=>construction.Cancel());

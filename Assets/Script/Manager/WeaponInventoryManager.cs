@@ -24,7 +24,7 @@ namespace SpartaPlanet.Combat
         private static void ResetStatic() => Instance = null;
         private void Awake() { Instance = this; }
         private void OnDestroy() { if (Instance == this) Instance = null; }
-        private static bool Valid(WeaponKind kind,int grade) => Enum.IsDefined(typeof(WeaponKind),kind) && grade >= 1 && grade <= MaxGrade;
+        public void ResetForStage(){items.Clear();Changed?.Invoke();} private static bool Valid(WeaponKind kind,int grade) => Enum.IsDefined(typeof(WeaponKind),kind) && grade >= 1 && grade <= MaxGrade;
         private WeaponStack Stack(WeaponKind kind,int grade) => items.Find(x=>x.kind==kind && x.grade==grade);
         public int Count(WeaponKind kind,int grade) => Stack(kind,grade)?.count ?? 0;
         private void Change(WeaponKind kind,int grade,int delta)

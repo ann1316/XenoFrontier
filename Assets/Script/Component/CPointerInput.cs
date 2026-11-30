@@ -6,13 +6,19 @@ using UnityEngine.EventSystems;
 [DisallowMultipleComponent]
 public sealed class CPointerInput : MonoBehaviour
 {
-    private readonly List<RaycastResult> hits=new List<RaycastResult>();
+        private readonly List<RaycastResult> hits=new List<RaycastResult>();
+    private PointerEventData pointerEvent;
+    private EventSystem eventSystem;
+    private void OnDisable(){hits.Clear();pointerEvent=null;eventSystem=null;}
     public bool IsOverUI(Vector2 screen)
     {
         if(!EventSystem.current)return false;
         hits.Clear();
-        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=screen},hits);
-        return hits.Count>0;
+                if(eventSystem!=EventSystem.current || pointerEvent==null)
+        {eventSystem=EventSystem.current;pointerEvent=new PointerEventData(eventSystem);}
+        pointerEvent.Reset();pointerEvent.position=screen;
+        eventSystem.RaycastAll(pointerEvent,hits);
+        bool overUI=hits.Count>0;hits.Clear();return overUI;
     }
     public bool IsInsideView(Camera camera,Vector2 screen)=>camera && camera.pixelRect.Contains(screen);
     public Vector3 GroundPoint(Camera camera,Vector2 screen)

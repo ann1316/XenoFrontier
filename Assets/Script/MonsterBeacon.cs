@@ -10,7 +10,7 @@ namespace SpartaPlanet.Combat
         [SerializeField] private Monster[] monsterPrefabs;
         [SerializeField, Min(0.1f)] private float spawnInterval = 5f;
         [SerializeField, Min(1)] private int maxAlive = 40;
-        private CClone cloning;
+        private Vector2[] route; private int difficulty=1; private CClone cloning;
         private float timer;
         private int nextType;
         public event System.Action<Monster> Spawned;
@@ -25,6 +25,13 @@ namespace SpartaPlanet.Combat
             timer -= spawnInterval;
             SpawnNext();
         }
+                public void Configure(DefenseBase station,Vector2[] points,int stage,int beaconCount,int index)
+        {
+            targetBase=station;route=points;difficulty=stage;
+            spawnInterval=beaconCount*Mathf.Max(1.2f,5f/(1+.08f*(stage-1)));
+            maxAlive=Mathf.Clamp(30+stage*3,30,90);
+            timer=spawnInterval*(index/(float)beaconCount);nextType=index;
+        }
         public Monster SpawnNext()
         {
             if (!targetBase || targetBase.IsDestroyed || monsterPrefabs == null || monsterPrefabs.Length == 0 || Monster.Active.Count >= maxAlive) return null;
@@ -32,7 +39,7 @@ namespace SpartaPlanet.Combat
             if (!prefab) return null;
             nextType++;
             var instance = cloning.Create(prefab, transform.position, Quaternion.identity);
-            instance.Initialize(targetBase);
+            instance.Initialize(targetBase);if(route!=null)instance.ConfigureRoute(route,difficulty);
             Spawned?.Invoke(instance);
             return instance;
         }

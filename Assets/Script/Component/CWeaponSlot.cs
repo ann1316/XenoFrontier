@@ -14,7 +14,7 @@ public sealed class CWeaponSlot : MonoBehaviour
     [SerializeField] private Slot[] slots={new Slot(),new Slot(),new Slot()};
     public const int Capacity=3;
     public Slot Get(int index) => slots[index];
-    private int Grades(WeaponKind kind)
+    public void Clear(){foreach(var slot in slots){slot.equipped=false;slot.grade=1;slot.kind=default;}} private int Grades(WeaponKind kind)
     {int sum=0;foreach(var slot in slots)if(slot.equipped && slot.kind==kind)sum+=slot.grade;return sum;}
     public float FireRateMultiplier => 1+.25f*Grades(WeaponKind.RapidFire);
     public float BlastMultiplier => 1+.25f*Grades(WeaponKind.BlastLens);

@@ -13,7 +13,7 @@ public sealed class CameraController : MonoBehaviour
     [SerializeField,Min(.1f)] private float maximumSize=15f;
     [SerializeField,Range(.02f,.5f)] private float zoomSensitivity=.15f;
     [SerializeField,Min(0)] private float dragThreshold=6f;
-    private Camera view;
+    [SerializeField] private SpartaPlanet.World.MapManager map; private Camera view;
     private bool tracking,dragging;
     private Vector2 pressPoint,previousPoint;
     public bool IsDragging=>dragging;
@@ -69,10 +69,10 @@ public sealed class CameraController : MonoBehaviour
         transform.position+=new Vector3(before.x-after.x,before.y-after.y,0);
         ClampToTerrain();
     }
-    private void ClampToTerrain()
+    public void ResetForMap(Bounds bounds){if(!view)view=GetComponent<Camera>();ResetGesture();transform.position=new Vector3(bounds.center.x,bounds.center.y,transform.position.z);view.orthographicSize=Mathf.Clamp(bounds.extents.y+1,minimumSize,maximumSize);ClampToTerrain();} private void ClampToTerrain()
     {
         if(!terrain)return;
-        Bounds bounds=terrain.bounds;float halfHeight=view.orthographicSize,halfWidth=halfHeight*view.aspect;
+        Bounds bounds=map && map.Layout!=null?map.MapBounds:terrain.bounds;float halfHeight=view.orthographicSize,halfWidth=halfHeight*view.aspect;
         Vector3 p=transform.position;
         p.x=bounds.size.x<=2*halfWidth?bounds.center.x:Mathf.Clamp(p.x,bounds.min.x+halfWidth,bounds.max.x-halfWidth);
         p.y=bounds.size.y<=2*halfHeight?bounds.center.y:Mathf.Clamp(p.y,bounds.min.y+halfHeight,bounds.max.y-halfHeight);

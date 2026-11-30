@@ -47,7 +47,7 @@ namespace SpartaPlanet.Economy
             foreach (var account in accounts) account.Initialize();
         }
         private void OnDestroy() { if (Instance == this) Instance = null; }
-        private CurrencyAccount Find(CurrencyType type) => Array.Find(accounts, x => x.type == type);
+        public void ResetForStage(){foreach(var account in accounts){account.Initialize();Changed?.Invoke(account.type);}} private CurrencyAccount Find(CurrencyType type) => Array.Find(accounts, x => x.type == type);
         public int GetBalance(CurrencyType type) => Find(type)?.Balance ?? 0;
         public long GetTotalEarned(CurrencyType type) => Find(type)?.TotalEarned ?? 0;
         public bool TryAdd(CurrencyType type, int amount)

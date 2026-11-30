@@ -49,6 +49,7 @@ GameObject:
   - component: {fileID: 3044074491156586463}
   - component: {fileID: 1578876296527319491}
   - component: {fileID: 2488807154382600123}
+  - component: {fileID: 8674730851943618351}
   m_Layer: 0
   m_Name: Monster_Splitter
   m_TagString: Untagged
@@ -190,6 +191,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eea0b4966f0007343a415f937a2d9be1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CDamageOverTime
+--- !u!114 &8674730851943618351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568108707536222629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac67d44b13a54b84a9b58dcac6efa059, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPathFollower
 --- !u!1 &1004226002403641596
 GameObject:
   m_ObjectHideFlags: 0

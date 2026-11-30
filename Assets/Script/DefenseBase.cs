@@ -13,7 +13,7 @@ namespace SpartaPlanet.Combat
         public int CurrentHP => currentHP;
         public int MaxHP => maxHP;
         public bool IsDestroyed => currentHP <= 0;
-        private void Awake() { currentHP = maxHP; RefreshBar(); }
+        public void RestoreHealth(){currentHP=maxHP;RefreshBar();} private void Awake() { currentHP = maxHP; RefreshBar(); }
         public void TakeDamage(int amount)
         {
             if (amount <= 0 || IsDestroyed) return;

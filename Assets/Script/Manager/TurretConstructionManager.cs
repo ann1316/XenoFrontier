@@ -23,13 +23,13 @@ namespace SpartaPlanet.Combat
         [SerializeField] private Camera worldCamera;
         [SerializeField] private TurretPlan[] plans;
         [SerializeField,Min(.1f)] private float gridSize=.5f;
-        private CClone cloning;
+        [SerializeField] private SpartaPlanet.World.MapManager map; private bool transitionLocked; public void SetTransitionLocked(bool value){transitionLocked=value;Changed?.Invoke();} private CClone cloning;
         private int pending=-1;
         private CPointerInput pointer;
         public BaseTurret Selected {get;private set;}
         public string Message {get;private set;}="Choose a turret, then click the ground.";
         public event Action Changed;
-        public bool CanAct => station && !station.IsDestroyed;
+        public bool CanAct => !transitionLocked && station && !station.IsDestroyed;
         public bool IsBuilding=>pending>=0;
         public TurretPlan Plan(int index)=>plans[index];
         public int PlanCount=>plans.Length;
@@ -52,11 +52,11 @@ namespace SpartaPlanet.Combat
             if(index<0 || index>=plans.Length || !plans[index].prefab || !terrain){reason="Build configuration missing.";return false;}
             var footprint=plans[index].prefab.GetComponent<CBuildFootprint>();
             if(!footprint){reason="Turret footprint missing.";return false;}
-            float radius=footprint.Radius;var bounds=terrain.bounds;
+            float radius=footprint.Radius;var bounds=map && map.Layout!=null?map.MapBounds:terrain.bounds; if(map && !map.CanBuild(position,radius,out reason))return false;
             if(position.x-radius<bounds.min.x || position.x+radius>bounds.max.x || position.y-radius<bounds.min.y || position.y+radius>bounds.max.y)
             {reason="Outside the build area.";return false;}
             foreach(var obstacle in FindObjectsByType<CBuildFootprint>(FindObjectsInactive.Include,FindObjectsSortMode.None))
-                if(Vector2.Distance(position,obstacle.transform.position)<radius+obstacle.Radius+.05f)
+                if(obstacle.gameObject.activeInHierarchy && Vector2.Distance(position,obstacle.transform.position)<radius+obstacle.Radius+.05f)
                 {reason="Space occupied. Keep turrets apart.";return false;}
             return true;
         }
