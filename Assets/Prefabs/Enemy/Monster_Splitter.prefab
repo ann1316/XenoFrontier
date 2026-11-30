@@ -50,6 +50,7 @@ GameObject:
   - component: {fileID: 1578876296527319491}
   - component: {fileID: 2488807154382600123}
   - component: {fileID: 8674730851943618351}
+  - component: {fileID: 3987973997977922471}
   m_Layer: 0
   m_Name: Monster_Splitter
   m_TagString: Untagged
@@ -99,6 +100,11 @@ MonoBehaviour:
   fragmentPrefab: {fileID: 3757869425130798628, guid: dc813720beb20864b9d54881c31928a1, type: 3}
   healthFill: {fileID: 4977006279873144381}
   currentHP: 0
+  finalMaxHP: 0
+  finalAttackDamage: 0
+  finalMoveSpeed: 0
+  finalAttackRange: 0
+  finalAttackInterval: 0
 --- !u!50 &1374590966580573872
 Rigidbody2D:
   serializedVersion: 5
@@ -203,6 +209,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac67d44b13a54b84a9b58dcac6efa059, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPathFollower
+--- !u!114 &3987973997977922471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568108707536222629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPooledObject
 --- !u!1 &1004226002403641596
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ public sealed class CWeaponDrop : MonoBehaviour
     [SerializeField,Range(0,1)] private float chance=.25f;
     [SerializeField] private WeaponPickup pickupPrefab;
     private bool rolled;
+    private void OnEnable() => rolled = false;
     public bool Roll()
     {
         if(rolled)return false;rolled=true;

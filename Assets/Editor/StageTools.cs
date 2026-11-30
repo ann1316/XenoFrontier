@@ -19,13 +19,13 @@ namespace SpartaPlanet.Editor
         static StageTools()
         {
             EditorApplication.update+=Poll;
-            EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Key,false)){SessionState.SetBool(Key,false);if(SessionState.GetBool(Key+".Audit",false)){SessionState.SetBool(Key+".Audit",false);AuditVerification.Begin();}else StageVerification.Begin();}};
+            EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Key,false)){SessionState.SetBool(Key,false);if(SessionState.GetBool(Key+".Pool",false)){SessionState.SetBool(Key+".Pool",false);PoolVerification.Begin();}else if(SessionState.GetBool(Key+".Audit",false)){SessionState.SetBool(Key+".Audit",false);AuditVerification.Begin();}else StageVerification.Begin();}};
         }
         private static void Poll()
         {
             if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Stage.request"))return;
             string command=File.ReadAllText("Stage.request").Trim();File.Delete("Stage.request");
-            try{if(command=="setup")Setup();if(command=="verify")Verify();if(command=="audit"){SessionState.SetBool(Key+".Audit",true);Verify();}}
+            try{if(command=="setup")Setup();if(command=="pool-setup")PoolSetup.Setup();if(command=="pool-verify"){SessionState.SetBool(Key+".Pool",true);Verify();}if(command=="verify")Verify();if(command=="audit"){SessionState.SetBool(Key+".Audit",true);Verify();}}
             catch(Exception e){Directory.CreateDirectory(Output);File.WriteAllText(Output+"/error.txt",e.ToString());Debug.LogException(e);}
         }
         private static void Ref(UnityEngine.Object obj,string field,UnityEngine.Object value)

@@ -50,8 +50,8 @@ namespace SpartaPlanet.World
             transitionFrame=Time.frameCount;IsTransitioning=true;Changed?.Invoke();
             construction.SetTransitionLocked(true);construction.Cancel();collector.enabled=false;
             foreach(var beacon in FindObjectsByType<MonsterBeacon>())beacon.enabled=false;
-            foreach(var monster in FindObjectsByType<Monster>(FindObjectsInactive.Include))Remove(monster.gameObject);
-            foreach(var bullet in FindObjectsByType<TurretBullet>(FindObjectsInactive.Include))Remove(bullet.gameObject);
+            foreach(var monster in FindObjectsByType<Monster>())CPooledObject.Release(monster.gameObject);
+            foreach(var bullet in FindObjectsByType<TurretBullet>())CPooledObject.Release(bullet.gameObject);
             foreach(var pickup in FindObjectsByType<WeaponPickup>(FindObjectsInactive.Include))Remove(pickup.gameObject);
             foreach(var turret in FindObjectsByType<BaseTurret>(FindObjectsInactive.Include))if(turret!=starterTurret)Remove(turret.gameObject);
             starterTurret.ResetForStage();station.RestoreHealth();inventory.ResetForStage();wallet.ResetForStage();collector.ResetForStage();

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6555630931204514203}
   - component: {fileID: 8812843421412116862}
   - component: {fileID: 3649612405253404179}
+  - component: {fileID: 2739954663860504816}
   m_Layer: 0
   m_Name: TurretBullet
   m_TagString: Untagged
@@ -105,3 +106,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0a7413e0112f5a49b3fc6c3469525a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.TurretBullet
+--- !u!114 &2739954663860504816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8982547133281218912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPooledObject

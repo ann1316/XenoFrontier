@@ -418,6 +418,7 @@ GameObject:
   - component: {fileID: 1127191243205093306}
   - component: {fileID: 7468467487932783102}
   - component: {fileID: 7456235204263760616}
+  - component: {fileID: 5430536331493321281}
   m_Layer: 0
   m_Name: Monster_Fragment
   m_TagString: Untagged
@@ -465,6 +466,11 @@ MonoBehaviour:
   fragmentPrefab: {fileID: 0}
   healthFill: {fileID: 390288334327871397}
   currentHP: 0
+  finalMaxHP: 0
+  finalAttackDamage: 0
+  finalMoveSpeed: 0
+  finalAttackRange: 0
+  finalAttackInterval: 0
 --- !u!50 &7578791498584349747
 Rigidbody2D:
   serializedVersion: 5
@@ -569,3 +575,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac67d44b13a54b84a9b58dcac6efa059, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPathFollower
+--- !u!114 &5430536331493321281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8174881569157637392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPooledObject

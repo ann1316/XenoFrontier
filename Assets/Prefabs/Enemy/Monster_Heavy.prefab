@@ -142,6 +142,7 @@ GameObject:
   - component: {fileID: 2975003381100103298}
   - component: {fileID: 7142739381359946590}
   - component: {fileID: 3632522427450328005}
+  - component: {fileID: 3065036913298254059}
   m_Layer: 0
   m_Name: Monster_Heavy
   m_TagString: Untagged
@@ -190,6 +191,11 @@ MonoBehaviour:
   fragmentPrefab: {fileID: 0}
   healthFill: {fileID: 2286685351366329600}
   currentHP: 0
+  finalMaxHP: 0
+  finalAttackDamage: 0
+  finalMoveSpeed: 0
+  finalAttackRange: 0
+  finalAttackInterval: 0
 --- !u!50 &1405477825957820295
 Rigidbody2D:
   serializedVersion: 5
@@ -294,6 +300,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac67d44b13a54b84a9b58dcac6efa059, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPathFollower
+--- !u!114 &3065036913298254059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4776181023901171768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CPooledObject
 --- !u!1 &6503932268129527671
 GameObject:
   m_ObjectHideFlags: 0

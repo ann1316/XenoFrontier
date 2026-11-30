@@ -67,7 +67,7 @@ namespace SpartaPlanet.Editor
                 var root=GameObject.Find("GeneratedMap");Check(root,"Missing generated map");
                 Check(UnityEngine.Object.FindObjectsByType<Transform>().Count(t=>t.name=="GeneratedMap")==1,"Generated maps accumulated");
                 Check(Monster.Active.Count==0,"Static monster registry retained old objects");
-                Check(UnityEngine.Object.FindObjectsByType<Monster>(FindObjectsInactive.Include).Length==0,"Old monster survived cleanup");
+                Check(UnityEngine.Object.FindObjectsByType<Monster>().Length==0,"Old monster survived cleanup");
                 Check(UnityEngine.Object.FindObjectsByType<MonsterBeacon>().Length==map.Layout.Beacons.Count,"Beacon count leaked");
                 if(i>=3){int sprites=root.GetComponentsInChildren<SpriteRenderer>().Length;result.minimumSprites=Math.Min(result.minimumSprites,sprites);result.maximumSprites=Math.Max(result.maximumSprites,sprites);result.cycles++;}
             }

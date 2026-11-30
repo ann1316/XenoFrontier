@@ -8,6 +8,8 @@ public sealed class CDamageOverTime : MonoBehaviour
     private int tickDamage;
     private float expiresAt,nextTick;
     public bool IsPoisoned => tickDamage>0;
+    public void Clear(){tickDamage=0;expiresAt=nextTick=0;}
+    private void OnDisable()=>Clear();
     private void Awake() => victim=GetComponent<Monster>();
     public void Apply(int damage)
     {
