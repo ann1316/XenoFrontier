@@ -419,6 +419,7 @@ GameObject:
   - component: {fileID: 7468467487932783102}
   - component: {fileID: 7456235204263760616}
   - component: {fileID: 5430536331493321281}
+  - component: {fileID: 6575890554917531164}
   m_Layer: 0
   m_Name: Monster_Fragment
   m_TagString: Untagged
@@ -587,3 +588,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPooledObject
+--- !u!114 &6575890554917531164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8174881569157637392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11d2e0753b5c5134aa5284bd53a78a1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CSlowEffect

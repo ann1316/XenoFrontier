@@ -13,6 +13,7 @@ namespace SpartaPlanet.Combat
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CClone),typeof(CPathFollower),typeof(CPooledObject))]
     [RequireComponent(typeof(CReward))]
+    [RequireComponent(typeof(CSlowEffect))]
     [RequireComponent(typeof(CWeaponDrop),typeof(CDamageOverTime))]
     [RequireComponent(typeof(CTransform), typeof(Rigidbody2D))]
     public sealed class Monster : MonoBehaviour
@@ -40,6 +41,7 @@ namespace SpartaPlanet.Combat
         private DefenseBase targetBase;
         private CPathFollower path; private int difficulty=1; private CClone cloning;
         private CTransform movement;
+        private CSlowEffect slow;
         private Rigidbody2D body;
         private float attackTimer;
         private bool dead;
@@ -48,7 +50,7 @@ namespace SpartaPlanet.Combat
         public bool IsDead => dead || currentHP <= 0;
         public int CurrentHP => currentHP;
         public int MaxHP => finalMaxHP;
-        public float MoveSpeed => finalMoveSpeed;
+        public float MoveSpeed => finalMoveSpeed*(slow?slow.Multiplier:1);
         public DefenseBase TargetBase => targetBase;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -57,6 +59,7 @@ namespace SpartaPlanet.Combat
         {
             path=GetComponent<CPathFollower>();cloning = GetComponent<CClone>();
             movement = GetComponent<CTransform>();
+            slow=GetComponent<CSlowEffect>();
             body = GetComponent<Rigidbody2D>();
             CalculateStats(1,default);currentHP = finalMaxHP;
             RefreshBar();
@@ -65,6 +68,7 @@ namespace SpartaPlanet.Combat
         {
             if(!Application.isPlaying)return;
             SpawnVersion++;dead=false;targetBase=null;attackTimer=0;difficulty=1;statBonus=default;
+            slow.Clear();
             path.SetRoute(null);GetComponent<CDamageOverTime>().Clear();CalculateStats(1,default);currentHP=finalMaxHP;
             body.linearVelocity=Vector2.zero;body.angularVelocity=0;body.position=transform.position;
             RefreshBar();active.Add(this);
@@ -96,7 +100,7 @@ namespace SpartaPlanet.Combat
                 Vector2 toPoint=waypoint-body.position;
                 // The final point is the base center; its usual attack boundary still applies.
                 if(Vector2.Distance(waypoint,targetBase.transform.position)>.01f)
-                {movement.Move(toPoint,Mathf.Min(finalMoveSpeed,Mathf.Min(toPoint.magnitude,Mathf.Max(0,baseDistance-finalAttackRange))/Time.fixedDeltaTime));attackTimer=0;return;}
+                {movement.Move(toPoint,Mathf.Min(MoveSpeed,Mathf.Min(toPoint.magnitude,Mathf.Max(0,baseDistance-finalAttackRange))/Time.fixedDeltaTime));attackTimer=0;return;}
             }
             Vector2 delta = (Vector2)targetBase.transform.position - body.position;
             float distance = delta.magnitude;
@@ -104,7 +108,7 @@ namespace SpartaPlanet.Combat
             {
                 // CTransform.Move applies fixedDeltaTime internally. Clamp speed so
                 // one physics step cannot carry the monster past the attack boundary.
-                float stepSpeed = Mathf.Min(finalMoveSpeed, (distance - finalAttackRange) / Time.fixedDeltaTime);
+                float stepSpeed = Mathf.Min(MoveSpeed, (distance - finalAttackRange) / Time.fixedDeltaTime);
                 movement.Move(delta, stepSpeed);
                 attackTimer = 0;
                 return;

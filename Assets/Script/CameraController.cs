@@ -47,7 +47,7 @@ public sealed class CameraController : MonoBehaviour
             ZoomAt(screen,wheelSteps);
             if(tracking)previousPoint=screen;
         }
-        if(construction.IsBuilding || construction.Selected){ResetGesture();return;}
+        if(construction.IsBuilding || construction.Selected || construction.ResearchOpen){ResetGesture();return;}
         if(pressed){tracking=true;dragging=false;pressPoint=previousPoint=screen;}
         if(released || !held){ResetGesture();return;}
         if(!tracking)return;

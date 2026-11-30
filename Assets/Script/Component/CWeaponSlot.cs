@@ -19,7 +19,7 @@ public sealed class CWeaponSlot : MonoBehaviour
     public float FireRateMultiplier => 1+.25f*Grades(WeaponKind.RapidFire);
     public float BlastMultiplier => 1+.25f*Grades(WeaponKind.BlastLens);
     public int PoisonDamage => 2*Grades(WeaponKind.Venom);
-    public bool Accepts(WeaponKind value) => value!=WeaponKind.BlastLens || (GetComponent<BaseTurret>() && GetComponent<BaseTurret>().Kind==TurretKind.Explosive);
+    public bool Accepts(WeaponKind value) => GetComponent<BaseTurret>() && GetComponent<BaseTurret>().Kind!=TurretKind.Slow && (value!=WeaponKind.BlastLens || GetComponent<BaseTurret>().Kind==TurretKind.Explosive);
     // Ownership changes are performed by WeaponInventoryManager, including returning the old item.
     internal void SetEquipment(int index,bool equipped,WeaponKind value,int tier)
     { var slot=slots[index];slot.equipped=equipped;slot.kind=value;slot.grade=Mathf.Clamp(tier,1,WeaponInventoryManager.MaxGrade); }

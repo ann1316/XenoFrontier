@@ -19,6 +19,7 @@ namespace SpartaPlanet.Economy
         internal void Initialize() { balance = Mathf.Max(0, startingAmount); totalEarned = 0; }
         internal void Earn(int amount) { balance += amount; totalEarned += amount; }
         internal void Spend(int amount) => balance -= amount;
+        internal void Restore(int amount,long earned){balance=Math.Max(0,amount);totalEarned=Math.Max(balance,earned);}
         public CurrencyAccount(CurrencyType type, string name, Color color)
         { this.type = type; displayName = name; this.color = color; }
     }
@@ -47,7 +48,9 @@ namespace SpartaPlanet.Economy
             foreach (var account in accounts) account.Initialize();
         }
         private void OnDestroy() { if (Instance == this) Instance = null; }
-        public void ResetForStage(){foreach(var account in accounts){account.Initialize();Changed?.Invoke(account.type);}} private CurrencyAccount Find(CurrencyType type) => Array.Find(accounts, x => x.type == type);
+        public void ResetForStage(){foreach(var account in accounts){if(account.type==CurrencyType.ResearchData)continue;account.Initialize();Changed?.Invoke(account.type);}}
+        public void RestoreResearch(int balance,long earned){Find(CurrencyType.ResearchData)?.Restore(balance,earned);Changed?.Invoke(CurrencyType.ResearchData);}
+        private CurrencyAccount Find(CurrencyType type) => Array.Find(accounts, x => x.type == type);
         public int GetBalance(CurrencyType type) => Find(type)?.Balance ?? 0;
         public long GetTotalEarned(CurrencyType type) => Find(type)?.TotalEarned ?? 0;
         public bool TryAdd(CurrencyType type, int amount)

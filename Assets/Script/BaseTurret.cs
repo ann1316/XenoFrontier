@@ -1,9 +1,10 @@
 using UnityEngine;
 using SpartaPlanet.Economy;
+using SpartaPlanet.Research;
 
 namespace SpartaPlanet.Combat
 {
-    public enum TurretKind { Basic, Explosive, Chain }
+    public enum TurretKind { Basic, Explosive, Chain, Slow }
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CClone))]
     [RequireComponent(typeof(CWeaponSlot))]
@@ -19,6 +20,11 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(0.1f)] private float bulletSpeed = 10f;
         [SerializeField, Min(1)] private int level = 1;
         [SerializeField] private TurretKind kind;
+        [SerializeField] private bool isBaseTurret;
+        public bool IsBaseTurret=>isBaseTurret;
+        public bool CanOperate=>defendedBase && !defendedBase.IsDestroyed;
+        private float ResearchBonus(ResearchEffectKind effect)=>isBaseTurret && PermanentUpgradeManager.Instance?PermanentUpgradeManager.Instance.Effect(effect):0;
+        public float EffectiveRange=>range+ResearchBonus(ResearchEffectKind.BaseRange);
         [SerializeField,Min(.1f)] private float blastRadius=1.5f;
         [SerializeField,Min(.1f)] private float chainRange=3f;
         [SerializeField,Min(1)] private int chainTargets=3;
@@ -27,7 +33,7 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(1)] private int maximumLevel=20;
         public int MaximumLevel => maximumLevel;
         public int UpgradeCost => (int)System.Math.Min(int.MaxValue,(long)upgradeBaseCost*level);
-        public int NextDamage => baseDamage * Mathf.Min(level+1,maximumLevel);
+        public int NextDamage => Mathf.Max(1,Mathf.RoundToInt(baseDamage * Mathf.Min(level+1,maximumLevel)*(1+ResearchBonus(ResearchEffectKind.BaseDamage))));
         // The turret owns its level; payment is validated before changing combat stats.
         public bool TryUpgrade(CurrencyManager wallet)
         {
@@ -39,12 +45,12 @@ namespace SpartaPlanet.Combat
         private CClone cloning;
         private float cooldown;
         public Monster CurrentTarget { get; private set; }
-        public int Damage => baseDamage * level;
+        public int Damage => Mathf.Max(1,Mathf.RoundToInt(baseDamage * level*(1+ResearchBonus(ResearchEffectKind.BaseDamage))));
         public int Level => level;
         public int ShotsFired { get; private set; }
-        public TurretKind Kind => kind;
+        public TurretKind Kind => isBaseTurret && PermanentUpgradeManager.Instance && PermanentUpgradeManager.Instance.BaseExplosiveEnabled?TurretKind.Explosive:kind;
         public CWeaponSlot Equipment => equipment ? equipment : GetComponent<CWeaponSlot>();
-        public float EffectiveInterval => fireInterval / Equipment.FireRateMultiplier;
+        public float EffectiveInterval => Mathf.Max(.02f,fireInterval / (Equipment.FireRateMultiplier+ResearchBonus(ResearchEffectKind.BaseFireRate)));
         public float EffectiveBlastRadius => blastRadius*Equipment.BlastMultiplier;
         public void Initialize(DefenseBase station) => defendedBase=station;
         public void SetLevel(int value) => level = Mathf.Max(1, value);
@@ -53,6 +59,7 @@ namespace SpartaPlanet.Combat
         private void OnDisable() => CurrentTarget = null;
         private void Update()
         {
+            if(kind==TurretKind.Slow)return;
             if (!defendedBase || defendedBase.IsDestroyed || !bulletPrefab) { CurrentTarget = null; return; }
             cooldown = Mathf.Max(0, cooldown - Time.deltaTime);
             CurrentTarget = FindNearest();
@@ -63,14 +70,14 @@ namespace SpartaPlanet.Combat
             if (cooldown > 0) return;
             var bullet = cloning.Create(bulletPrefab, muzzle ? muzzle.position : transform.position, Quaternion.identity);
             bullet.Launch(CurrentTarget, Damage, bulletSpeed, defendedBase);
-            bullet.Configure(kind,EffectiveBlastRadius,chainRange,chainTargets,chainMultiplier,Equipment.PoisonDamage);
+            bullet.Configure(Kind,EffectiveBlastRadius,chainRange,chainTargets,chainMultiplier,Equipment.PoisonDamage);
             cooldown = EffectiveInterval;
             ShotsFired++;
         }
         public Monster FindNearest()
         {
             Monster nearest = null;
-            float best = range * range;
+            float best = EffectiveRange * EffectiveRange;
             foreach (var monster in Monster.Active)
             {
                 if (!monster || !monster.isActiveAndEnabled || monster.IsDead) continue;
@@ -79,6 +86,6 @@ namespace SpartaPlanet.Combat
             }
             return nearest;
         }
-        private void OnDrawGizmosSelected() { Gizmos.color = Color.cyan; Gizmos.DrawWireSphere(transform.position, range); }
+        private void OnDrawGizmosSelected() { Gizmos.color = Color.cyan; Gizmos.DrawWireSphere(transform.position, EffectiveRange); }
     }
 }

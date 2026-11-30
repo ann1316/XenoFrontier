@@ -11,6 +11,7 @@ namespace SpartaPlanet.Combat
         public BaseTurret prefab;
         public CurrencyType currency=CurrencyType.Iron;
         [Min(1)] public int cost=20;
+        public SpartaPlanet.Research.ResearchDefinition requiredResearch;
     }
     [RequireComponent(typeof(CClone),typeof(CPointerInput)),DisallowMultipleComponent]
     public sealed class TurretConstructionManager : MonoBehaviour
@@ -26,6 +27,15 @@ namespace SpartaPlanet.Combat
         [SerializeField] private SpartaPlanet.World.MapManager map; private bool transitionLocked; public void SetTransitionLocked(bool value){transitionLocked=value;Changed?.Invoke();} private CClone cloning;
         private int pending=-1;
         private CPointerInput pointer;
+        [SerializeField] private ResearchHUD researchHUD;
+        public bool ResearchOpen=>researchHUD && researchHUD.IsOpen;
+        public bool IsPlanUnlocked(int index)
+        {
+            if(index<0 || index>=plans.Length)return false;
+            var manager=PermanentUpgradeManager.Instance;
+            if(plans[index].kind==TurretKind.Slow && (!manager || manager.Effect(SpartaPlanet.Research.ResearchEffectKind.UnlockSlowTurret)<=0))return false;
+            return !plans[index].requiredResearch || (manager && manager.IsInCatalog(plans[index].requiredResearch) && manager.Level(plans[index].requiredResearch)>0);
+        }
         public BaseTurret Selected {get;private set;}
         public string Message {get;private set;}="Choose a turret, then click the ground.";
         public event Action Changed;
@@ -39,17 +49,20 @@ namespace SpartaPlanet.Combat
         public void BeginBuild(int index)
         {
             if(!CanAct || index<0 || index>=plans.Length)return;
+            if(!IsPlanUnlocked(index)){Say("Research this turret first.");return;}
+            if(researchHUD)researchHUD.Close();
             if(!wallet.CanAfford(plans[index].currency,plans[index].cost)){Say("Not enough resources.");return;}
             pending=index;Say("Click green ground to build. Right-click / Esc cancels.");
         }
-        public void Cancel(){pending=-1;if(preview)preview.enabled=false;Select(null);Say("Selection cleared. Drag empty ground to pan.");}
-        public void Select(BaseTurret turret){Selected=turret;Changed?.Invoke();}
+        public void Cancel(){pending=-1;if(preview)preview.enabled=false;if(researchHUD)researchHUD.Close();Select(null);Say("Selection cleared. Drag empty ground to pan.");}
+        public void Select(BaseTurret turret){Selected=turret;if(turret && researchHUD)researchHUD.Close();Changed?.Invoke();}
         private Vector2 Snap(Vector2 position)=>new Vector2(Mathf.Round(position.x/gridSize)*gridSize,Mathf.Round(position.y/gridSize)*gridSize);
         public bool CanPlace(int index,Vector2 position,out string reason)
         {
             reason="";
             if(!CanAct){reason="Base destroyed.";return false;}
             if(index<0 || index>=plans.Length || !plans[index].prefab || !terrain){reason="Build configuration missing.";return false;}
+            if(!IsPlanUnlocked(index)){reason="Research required.";return false;}
             var footprint=plans[index].prefab.GetComponent<CBuildFootprint>();
             if(!footprint){reason="Turret footprint missing.";return false;}
             float radius=footprint.Radius;var bounds=map && map.Layout!=null?map.MapBounds:terrain.bounds; if(map && !map.CanBuild(position,radius,out reason))return false;
@@ -87,6 +100,7 @@ namespace SpartaPlanet.Combat
                 return;
             }
             if(over || !Mouse.current.leftButton.wasPressedThisFrame)return;
+            if(researchHUD && researchHUD.TryToggleAt(point))return;
             BaseTurret nearest=null;float best=.75f;
             foreach(var turret in FindObjectsByType<BaseTurret>())
             {

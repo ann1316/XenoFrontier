@@ -47,8 +47,8 @@ namespace SpartaPlanet.Combat
                 if(construction.CanAct && inventory.TryMerge(selectedKind,grade))construction.Say("Merged "+inventory.MergeCount+" weapons into grade "+(grade+1)+".");Refresh();
             });
         }
-        private void OnEnable(){inventory.Changed+=Refresh;construction.Changed+=Refresh;wallet.Changed+=WalletChanged;Refresh();}
-        private void OnDisable(){inventory.Changed-=Refresh;construction.Changed-=Refresh;wallet.Changed-=WalletChanged;}
+        private void OnEnable(){inventory.Changed+=Refresh;construction.Changed+=Refresh;wallet.Changed+=WalletChanged;if(PermanentUpgradeManager.Instance)PermanentUpgradeManager.Instance.Changed+=Refresh;Refresh();}
+        private void OnDisable(){inventory.Changed-=Refresh;construction.Changed-=Refresh;wallet.Changed-=WalletChanged;if(PermanentUpgradeManager.Instance)PermanentUpgradeManager.Instance.Changed-=Refresh;}
         private void WalletChanged(CurrencyType type)=>Refresh();
         private bool wasActive=true;
         private void Update(){if(wasActive!=construction.CanAct){wasActive=construction.CanAct;Refresh();}}
@@ -71,7 +71,7 @@ namespace SpartaPlanet.Combat
         {
             bool active=construction.CanAct;
             for(int i=0;i<buildButtons.Length;i++)
-            {var plan=construction.Plan(i);SetText(buildButtons[i],plan.kind+"  /  "+plan.cost+" "+plan.currency);buildButtons[i].interactable=active && wallet.CanAfford(plan.currency,plan.cost);}
+            {var plan=construction.Plan(i);bool unlocked=construction.IsPlanUnlocked(i);SetText(buildButtons[i],plan.kind+"  /  "+(unlocked?plan.cost+" "+plan.currency:"RESEARCH LOCKED"));buildButtons[i].interactable=active && unlocked && wallet.CanAfford(plan.currency,plan.cost);}
             var turret=construction.Selected;
             if(shownTurret!=turret){shownTurret=turret;selectedSlot=0;if(turret)buildOpen=false;}
             buildPanel.SetActive(buildOpen);SetText(buildToggle,buildOpen?"BUILD  [-]":"BUILD  [+]");
@@ -79,6 +79,7 @@ namespace SpartaPlanet.Combat
             if(turret){
                 statsLabel.text="LEVEL "+turret.Level+"   /   DAMAGE "+turret.Damage+"\nSHOT INTERVAL "+turret.EffectiveInterval.ToString("0.00")+"s";
                 SetText(upgradeButton,turret.Level>=turret.MaximumLevel?"MAX LEVEL":"UPGRADE  /  "+turret.UpgradeCost+" Iron  /  DMG "+turret.NextDamage);
+                if(turret.Kind==TurretKind.Slow){statsLabel.text="LEVEL "+turret.Level+" / SLOW AURA\nRADIUS "+turret.GetComponent<CSlowAura>().Radius.ToString("0.00");SetText(upgradeButton,turret.Level>=turret.MaximumLevel?"MAX LEVEL":"UPGRADE / "+turret.UpgradeCost+" Iron / RADIUS +0.15");}
             }
             upgradeButton.interactable=active && turret && turret.Level<turret.MaximumLevel && wallet.CanAfford(CurrencyType.Iron,turret.UpgradeCost);
             turretLabel.text=turret ? "SELECTED: "+turret.Kind.ToString().ToUpper()+" TURRET" : "CLICK A TURRET TO SELECT";

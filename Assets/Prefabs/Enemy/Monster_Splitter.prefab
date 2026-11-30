@@ -51,6 +51,7 @@ GameObject:
   - component: {fileID: 2488807154382600123}
   - component: {fileID: 8674730851943618351}
   - component: {fileID: 3987973997977922471}
+  - component: {fileID: 1306920500737113043}
   m_Layer: 0
   m_Name: Monster_Splitter
   m_TagString: Untagged
@@ -221,6 +222,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPooledObject
+--- !u!114 &1306920500737113043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568108707536222629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11d2e0753b5c5134aa5284bd53a78a1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CSlowEffect
 --- !u!1 &1004226002403641596
 GameObject:
   m_ObjectHideFlags: 0

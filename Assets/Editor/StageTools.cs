@@ -106,6 +106,6 @@ namespace SpartaPlanet.Editor
             var hud=canvas.AddComponent<StageHUD>();Ref(hud,"stages",stage);Ref(hud,"status",status);Ref(hud,"next",button);
         }
         [MenuItem("Tools/SpartaPlanet/Verify Procedural Stages")]
-        public static void Verify(){if(EditorApplication.isPlayingOrWillChangePlaymode)return;SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
+        public static void Verify(){if(EditorApplication.isPlayingOrWillChangePlaymode)return;SessionState.SetBool(ResearchTools.TestKey,true);SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
     }
 }
