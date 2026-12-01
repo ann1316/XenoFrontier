@@ -388,13 +388,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 7097820704203654075}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a2470be647921441b87e1ce14159e87, type: 3}
+  m_Script: {fileID: 11500000, guid: 613dafbf443046f59cad0c708c3d14d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.BaseTurret
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.ChainTurret
   defendedBase: {fileID: 0}
   head: {fileID: 8270728556961244234}
   muzzle: {fileID: 6729051861836461312}
-  bulletPrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
+  bulletPrefab: {fileID: 3649612405253404179, guid: e4333edf9a1b466cae4024bfedeab27f, type: 3}
   range: 6
   fireInterval: 1
   baseDamage: 10

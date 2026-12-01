@@ -97,7 +97,8 @@ namespace SpartaPlanet.Editor
                     PrefabUtility.SaveAsPrefabAsset(root,path);
                 }finally{PrefabUtility.UnloadPrefabContents(root);}
             }
-            var bullet=AssetDatabase.LoadAssetAtPath<TurretBullet>(PrefabPath("TurretBullet"));var prefabs=new BaseTurret[3];
+            CombatEditorTypes.EnsureBulletPrefabs();
+            var prefabs=new BaseTurret[3];
             for(int i=0;i<3;i++)
             {
                 var kind=(TurretKind)i;var go=new GameObject("Turret_"+kind);
@@ -108,9 +109,10 @@ namespace SpartaPlanet.Editor
                 Sprite("Barrel",head,"Square",new Vector3(0,.35f,0),new Vector3(i==1?.26f:.14f,.65f,1),color,21);
                 if(i==2)Sprite("Relay",head,"Circle",new Vector3(0,.65f,0),Vector3.one*.25f,Color.white,22);
                 var muzzle=new GameObject("Muzzle").transform;muzzle.SetParent(head,false);muzzle.localPosition=new Vector3(0,.7f,0);
-                var turret=go.AddComponent<BaseTurret>();Footprint(go,.6f);
-                var s=new SerializedObject(turret);s.FindProperty("kind").enumValueIndex=i;s.FindProperty("head").objectReferenceValue=head;
-                s.FindProperty("muzzle").objectReferenceValue=muzzle;s.FindProperty("bulletPrefab").objectReferenceValue=bullet;
+                var turret=CombatEditorTypes.AddTurret(go, kind);Footprint(go,.6f);
+                var s=new SerializedObject(turret);s.FindProperty("head").objectReferenceValue=head;
+                s.FindProperty("muzzle").objectReferenceValue=muzzle;s.FindProperty("bulletPrefab").objectReferenceValue=CombatEditorTypes.BulletPrefab(kind);
+                if(turret is BasicTurret)s.FindProperty("explosiveBulletPrefab").objectReferenceValue=CombatEditorTypes.BulletPrefab(TurretKind.Explosive);
                 s.FindProperty("fireInterval").floatValue=i==0?.5f:i==1?1.2f:1f;
                 s.FindProperty("baseDamage").intValue=i==1?15:10;s.ApplyModifiedPropertiesWithoutUndo();
                 prefabs[i]=PrefabUtility.SaveAsPrefabAsset(go,"Assets/Prefabs/Turret/Turret_"+kind+".prefab").GetComponent<BaseTurret>();UnityEngine.Object.DestroyImmediate(go);

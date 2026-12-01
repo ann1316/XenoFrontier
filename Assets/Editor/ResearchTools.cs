@@ -86,7 +86,10 @@ namespace SpartaPlanet.Editor
             var go=new GameObject("PermanentUpgradeManager");Undo.RegisterCreatedObjectUndo(go,"Add research manager");var manager=go.AddComponent<PermanentUpgradeManager>();
             Ref(manager,"wallet",wallet);Ref(manager,"construction",build);var ms=new SerializedObject(manager);var array=ms.FindProperty("catalog");array.arraySize=catalog.Length;
             for(int i=0;i<catalog.Length;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=catalog[i];ms.ApplyModifiedPropertiesWithoutUndo();
-            var ts=new SerializedObject(starter);ts.FindProperty("isBaseTurret").boolValue=true;ts.ApplyModifiedPropertiesWithoutUndo();
+            CombatEditorTypes.EnsureBulletPrefabs();
+            var ts=new SerializedObject(starter);ts.FindProperty("isBaseTurret").boolValue=true;
+            ts.FindProperty("explosiveBulletPrefab").objectReferenceValue=CombatEditorTypes.BulletPrefab(TurretKind.Explosive);
+            ts.ApplyModifiedPropertiesWithoutUndo();
             foreach(string name in new[]{"Normal","Heavy","Splitter","Fragment"})
             {
                 string path=ArsenalSetup.PrefabPath("Monster_"+name);var root=PrefabUtility.LoadPrefabContents(path);
@@ -99,10 +102,10 @@ namespace SpartaPlanet.Editor
             BaseTurret slowPrefab;
             try
             {
-                slowRoot.name="Turret_Slow";var turret=slowRoot.GetComponent<BaseTurret>();var ss=new SerializedObject(turret);
-                ss.FindProperty("kind").enumValueIndex=(int)TurretKind.Slow;ss.FindProperty("isBaseTurret").boolValue=false;ss.ApplyModifiedPropertiesWithoutUndo();
+                slowRoot.name="Turret_Slow";var turret=CombatEditorTypes.ReplaceWithSlow(slowRoot.GetComponent<BaseTurret>());var ss=new SerializedObject(turret);
+                ss.FindProperty("isBaseTurret").boolValue=false;ss.ApplyModifiedPropertiesWithoutUndo();
                 foreach(var renderer in slowRoot.GetComponentsInChildren<SpriteRenderer>())renderer.color=new Color(.25f,.9f,1);
-                var aura=slowRoot.AddComponent<CSlowAura>();var field=new GameObject("StasisField",typeof(SpriteRenderer));field.transform.SetParent(slowRoot.transform,false);
+                var aura=slowRoot.GetComponent<CSlowAura>();var field=new GameObject("StasisField",typeof(SpriteRenderer));field.transform.SetParent(slowRoot.transform,false);
                 var sr=field.GetComponent<SpriteRenderer>();sr.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Circle.png");sr.sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/CombatUnlit.mat");
                 sr.color=new Color(.15f,.8f,1,.12f);sr.sortingOrder=-2;field.transform.localScale=Vector3.one*6/slowRoot.transform.localScale.x;Ref(aura,"rangeVisual",sr);
                 slowPrefab=PrefabUtility.SaveAsPrefabAsset(slowRoot,slowPath).GetComponent<BaseTurret>();

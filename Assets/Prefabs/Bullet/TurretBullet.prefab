@@ -103,9 +103,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8982547133281218912}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0a7413e0112f5a49b3fc6c3469525a2, type: 3}
+  m_Script: {fileID: 11500000, guid: 8b1bcb03dd1348f9a9d3d4e20e2f8540, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.TurretBullet
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.SingleTargetBullet
 --- !u!114 &2739954663860504816
 MonoBehaviour:
   m_ObjectHideFlags: 0

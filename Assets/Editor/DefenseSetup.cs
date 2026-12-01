@@ -151,9 +151,9 @@ namespace SpartaPlanet.Combat.Editor
             if (kind == MonsterKind.Splitter && !fragment)
                 for (int i = 0; i < 2; i++) Visual("SplitMark" + i, go.transform, circle, new Vector3(i == 0 ? -.15f : .15f,0,0), Vector3.one*.17f, new Color(.95f,.65f,1), 21);
             ConfigureMonsterBody(go);
-            var monster = go.AddComponent<Monster>(); var so = new SerializedObject(monster);
+            var monster = SpartaPlanet.Editor.CombatEditorTypes.AddMonster(go, kind, fragment); var so = new SerializedObject(monster);
             so.FindProperty("kind").enumValueIndex = (int)kind; so.FindProperty("maxHP").intValue = hp; so.FindProperty("moveSpeed").floatValue = speed; so.FindProperty("isFragment").boolValue = fragment;
-            so.FindProperty("fragmentPrefab").objectReferenceValue = fragmentPrefab;
+            if (monster is SplitterMonster) so.FindProperty("fragmentPrefab").objectReferenceValue = fragmentPrefab;
             so.FindProperty("healthFill").objectReferenceValue = Bar(go.transform,size/2+.2f,size,new Color(.3f,.95f,.4f));
             so.ApplyModifiedPropertiesWithoutUndo();
             var prefab = PrefabUtility.SaveAsPrefabAsset(go,Root+"/Prefabs/"+name+".prefab"); UnityEngine.Object.DestroyImmediate(go);
@@ -180,7 +180,7 @@ namespace SpartaPlanet.Combat.Editor
             var heavy = MakeMonster("Monster_Heavy",MonsterKind.Heavy,100,.65f,1f,new Color(.16f,.22f,.3f),false,null);
             var splitter = MakeMonster("Monster_Splitter",MonsterKind.Splitter,40,1.2f,.7f,new Color(.48f,.12f,.65f),false,fragment);
             var bulletGO = Visual("TurretBullet",null,circle,Vector3.zero,Vector3.one*.18f,new Color(1,.85f,.16f),50);
-            bulletGO.AddComponent<TurretBullet>(); var bulletPrefab = PrefabUtility.SaveAsPrefabAsset(bulletGO,Root+"/Prefabs/TurretBullet.prefab"); UnityEngine.Object.DestroyImmediate(bulletGO);
+            bulletGO.AddComponent<SingleTargetBullet>(); var bulletPrefab = PrefabUtility.SaveAsPrefabAsset(bulletGO,Root+"/Prefabs/TurretBullet.prefab"); UnityEngine.Object.DestroyImmediate(bulletGO);
             var baseController = Undo.AddComponent<DefenseBase>(station.gameObject);
             var baseBar = Bar(station, .72f, .65f, new Color(.1f,.85f,.9f)); Set(baseController,"healthFill",baseBar);
             var rb = station.GetComponent<Rigidbody2D>(); if(rb) { Undo.RecordObject(rb,"Keep Base fixed");rb.gravityScale=0; }
@@ -191,7 +191,7 @@ namespace SpartaPlanet.Combat.Editor
             Visual("Barrel",head,square,new Vector3(0,.35f,0),new Vector3(.19f,.7f,1),new Color(.1f,.7f,.8f),30);
             Visual("Pivot",head,circle,Vector3.zero,Vector3.one*.38f,new Color(.1f,.7f,.8f),31);
             var muzzle = new GameObject("Muzzle").transform; muzzle.SetParent(head,false);muzzle.localPosition=new Vector3(0,.75f,0);
-            var gun = turret.AddComponent<BaseTurret>();Set(gun,"defendedBase",baseController);Set(gun,"head",head);Set(gun,"muzzle",muzzle);Set(gun,"bulletPrefab",bulletPrefab.GetComponent<TurretBullet>());
+            var gun = turret.AddComponent<BasicTurret>();Set(gun,"defendedBase",baseController);Set(gun,"head",head);Set(gun,"muzzle",muzzle);Set(gun,"bulletPrefab",bulletPrefab.GetComponent<TurretBullet>());
             var oldMovement=enemy.GetComponent<global::Enemy>();if(oldMovement) {Undo.RecordObject(oldMovement,"Beacon is stationary");oldMovement.enabled=false;}
             Undo.RecordObject(enemy.gameObject,"Enemy becomes beacon");enemy.name="MonsterBeacon";
             var beaconBody=enemy.GetComponent<Rigidbody2D>();if(beaconBody){Undo.RecordObject(beaconBody,"Beacon is stationary");beaconBody.bodyType=RigidbodyType2D.Static;}

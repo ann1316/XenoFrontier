@@ -11,3 +11,24 @@
 
 - 매니저 클래스와 파일은 역할을 나타내는 이름 + Manager 형식으로 통일하고 Assets/Script/Manager에 배치한다. 클래스명과 파일명을 일치시킨다(예: CurrencyManager, WeaponInventoryManager, TurretConstructionManager). 새 매니저 추가 시에도 이 규약을 적용한다.
 - 매니저 이름이나 경로 변경 시 기존 .meta GUID를 보존하고 런타임 코드, Editor 도구, 씬·프리팹 참조를 함께 갱신한다.
+
+## 객체 상속 및 공통 기능 설계 원칙
+
+- 앞으로 새 기능을 설계하거나 기존 기능을 구조적으로 수정할 때 아래 원칙을 적용한다. 이 지침 추가만으로 기존 코드를 일괄 리팩터링하지 않는다.
+- Unity의 GameObject와 MonoBehaviour 기반 구조를 활용하며, 모든 게임 객체를 묶는 사용자 정의 최상위 GameObject 클래스는 명확한 공통 계약이 필요한 경우가 아니면 추가하지 않는다. UnityEngine.GameObject와 혼동되는 클래스 이름도 피한다.
+- 같은 계열의 객체는 공통 부모 클래스에 공통 상태, 규칙, 함수와 기본 실행 흐름을 두고, 자식 클래스가 종류별 행동을 확장하는 상속 구조를 우선 검토한다. 예: 몬스터 계열의 부모와 일반/중형/분열형 자식, 포탑 계열의 부모와 공격 방식별 자식.
+- 부모 클래스는 의미 있는 공통 계약이 있을 때 abstract로 정의하고, 변경 가능한 동작만 protected virtual 또는 abstract 메서드로 제공한다. 내부 상태는 private을 기본으로 하며 자식에는 필요한 속성이나 메서드만 제공한다. 모든 필드를 protected로 노출하지 않는다.
+- 몬스터와 포탑은 각각 계열별 부모를 우선 사용한다. 공격하거나 피해를 받는다는 공통점만으로 하나의 거대한 부모 클래스에 이동, 건설, 장비, 보상 등 서로 다른 책임을 모으지 않는다. 서로 다른 계열의 공통 계약은 필요할 때 인터페이스로 표현한다.
+- 이동, 경로 추적, 복제, 풀링, 지속 피해, 감속, 보상, 드랍 등 여러 계열에서 재사용 가능한 기능은 기존 Assets/Script/Component의 C이름.cs 컴포넌트를 우선 재사용한다. 부모 클래스도 해당 컴포넌트를 호출하며 같은 기능을 중복 구현하지 않는다.
+- 수치나 외형만 다른 객체는 데이터/프리팹 설정을 우선 사용한다. 고유 행동이 달라지는 객체는 자식 클래스에서 명시적인 확장 지점을 재정의한다. 종류별 조건 분기가 여러 곳에 반복되면 계열별 상속 구조로 정리할지 검토한다.
+- Unity 생명주기 및 풀링 초기화/반환의 공통 실행 흐름은 부모가 일관되게 관리한다. 자식의 초기화, 공격, 사망 등은 명시적인 훅으로 확장하여 공통 초기화와 정리가 누락되거나 중복되지 않도록 한다.
+- 상속 구조를 실제로 변경할 때 기존 직렬화 필드 값, .meta GUID, 씬·프리팹 및 Inspector 참조를 보존한다. 필드/컴포넌트 변경에 필요한 이전 처리를 하고 관련 Editor 도구와 검증 코드도 함께 갱신한다.
+## 적용된 전투 상속 구조
+
+- Monster는 공통 체력·난이도 계산·이동·풀 생명주기를 관리한다. MeleeMonster는 근접 공격, SplitterMonster는 사망 시 분열을 구현한다. 일반·중형·조각의 수치 차이는 기존 프리팹 설정으로 유지한다.
+- BaseTurret는 공통 레벨·강화·장비·기지 참조를 관리한다. ProjectileTurret가 조준·발사 주기·CClone 생성 흐름을 관리하고 BasicTurret, ExplosiveTurret, ChainTurret가 공격 설정을 확장한다. SlowTurret는 CSlowAura를 조합한다.
+- TurretBullet는 공통 이동·수명·타겟 생성 세대 검사·피해·풀 반환을 관리한다. SingleTargetBullet, ExplosiveBullet, ChainBullet가 피격 행동을 구현하며, 종류별 프리팹과 풀을 사용한다. 새로운 공격 방식은 이 구조와 기존 공통 컴포넌트를 먼저 확인하고 확장한다.
+- abstract 부모를 직접 AddComponent하지 않는다. 런타임 참조는 부모 타입을 유지하고, 프리팹 및 Editor 생성 도구는 구체적인 자식 타입을 연결한다.
+- 자식 클래스에서 Unity의 Awake/OnEnable/OnDisable/Update/FixedUpdate를 숨기지 않는다. 부모가 제공하는 OnSpawned/OnDespawned/OnDeath/AttackBase, ConfigureProjectile, ResetImpactState/ConfigureImpact/ResolveImpact 등의 확장 지점을 사용한다.
+- 풀 재사용 상태는 초기 활성화뿐 아니라 반환 시에도 정리한다. 연쇄 공격의 피격 목록은 몬스터 참조와 SpawnVersion을 함께 사용한다. 분열은 치명타 사망에서만 실행하고 스테이지 정리·풀 반환에서 실행하지 않는다.
+- 구조 변경 후 Tools/SpartaPlanet/Verify Combat Inheritance로 전투, 풀링, 연구·건설·저장 회귀 검증을 실행한다. 이 검증은 저장된 SampleScene을 다시 열므로 미저장 씬 수정이 있으면 먼저 보존한다. 실제 플레이어 연구 저장과 분리된 검증용 저장 키를 사용한다.

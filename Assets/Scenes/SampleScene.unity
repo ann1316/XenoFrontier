@@ -7998,9 +7998,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1083256560}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a2470be647921441b87e1ce14159e87, type: 3}
+  m_Script: {fileID: 11500000, guid: 344dd8ecb0604a408c9d9fd6a3140890, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.BaseTurret
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.BasicTurret
   defendedBase: {fileID: 122413478}
   head: {fileID: 543505047}
   muzzle: {fileID: 1885889080}
@@ -8018,6 +8018,7 @@ MonoBehaviour:
   chainMultiplier: 1.2
   upgradeBaseCost: 20
   maximumLevel: 20
+  explosiveBulletPrefab: {fileID: 3649612405253404179, guid: bd8e4d3717ed40018a90a2b5979cbbe3, type: 3}
 --- !u!114 &1083256563
 MonoBehaviour:
   m_ObjectHideFlags: 0

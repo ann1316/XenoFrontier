@@ -454,9 +454,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8189249851056223383}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40ebb540537a4854891a3ce02ec6b255, type: 3}
+  m_Script: {fileID: 11500000, guid: 2a2a72522a7f4a62a6c34de17c11e2a6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.Monster
+  m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.MeleeMonster
   kind: 0
   isFragment: 0
   maxHP: 30

@@ -1,7 +1,7 @@
 using SpartaPlanet.Combat;
 using UnityEngine;
 
-[DisallowMultipleComponent,RequireComponent(typeof(BaseTurret))]
+[DisallowMultipleComponent]
 public sealed class CSlowAura : MonoBehaviour
 {
     [SerializeField,Min(.1f)] private float radius=3;

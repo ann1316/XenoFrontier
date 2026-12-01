@@ -43,7 +43,7 @@ namespace SpartaPlanet.Editor
         }
         private TurretBullet Bullet(Monster target,int damage,TurretKind kind,float radius=1.5f,int poison=0)
         {
-            var bullet=cloning.Create(AssetDatabase.LoadAssetAtPath<TurretBullet>(ArsenalSetup.PrefabPath("TurretBullet")),target.transform.position-Vector3.up*.1f,Quaternion.identity);
+            var bullet=cloning.Create(CombatEditorTypes.BulletPrefab(kind),target.transform.position-Vector3.up*.1f,Quaternion.identity);
             bullet.Launch(target,damage,30,station);bullet.Configure(kind,radius,1.25f,3,1.2f,poison);return bullet;
         }
         private static void Clear()

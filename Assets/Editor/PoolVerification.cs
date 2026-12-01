@@ -56,17 +56,18 @@ namespace SpartaPlanet.Editor
             var reused=clone.Create(normal,Vector3.zero,Quaternion.identity);reused.Initialize(station);reused.ConfigureRoute(null,1);
             Check(reused.MaxHP==reused.BaseMaxHP && reused.CurrentHP==reused.MaxHP && !reused.IsDead,"Base stats/HP not restored");
             checks.Add("100 monster leases reuse one object; idempotent stat calculation, stage-1 restoration, poison/path/death reset, duplicate return guard.");
-            var bullet=clone.Create(bulletPrefab,Vector3.left*2,Quaternion.identity);bullet.Launch(reused,10,10,station);bullet.Configure(TurretKind.Chain,1,3,3,1.2f,5);
+            var chainPrefab=CombatEditorTypes.BulletPrefab(TurretKind.Chain);var bullet=clone.Create(chainPrefab,Vector3.left*2,Quaternion.identity);bullet.Launch(reused,10,10,station);bullet.Configure(TurretKind.Chain,1,3,3,1.2f,5);
             int version=reused.SpawnVersion;CPooledObject.Release(reused.gameObject);
             var replacement=clone.Create(normal,Vector3.zero,Quaternion.identity);replacement.Initialize(station);
             Check(replacement==reused && replacement.SpawnVersion!=version,"Lease version not changed");
             int frame=Time.frameCount;while(Time.frameCount<frame+2)yield return null;
             Check(!bullet.isActiveAndEnabled && replacement.CurrentHP==replacement.MaxHP,"Stale projectile hit a recycled monster");
-            var second=clone.Create(bulletPrefab,Vector3.zero,Quaternion.identity);Check(second==bullet,"Bullet not reused");
-            replacement.Initialize(null);second.Launch(replacement,10,10,station);second.Configure(TurretKind.Basic,0,0,1,1,0);
-            frame=Time.frameCount;while(Time.frameCount<frame+2)yield return null;
-            Check(replacement.CurrentHP==replacement.MaxHP-10 && !replacement.GetComponent<CDamageOverTime>().IsPoisoned,"Bullet retained hit/chain/poison state");
-            checks.Add("Stale target generation rejected; reused chain bullet resets into a working single-hit non-poison projectile.");
+            var second=clone.Create(chainPrefab,Vector3.zero,Quaternion.identity);Check(second==bullet,"Bullet not reused");
+            replacement.Initialize(null);second.Launch(replacement,10,10,station);second.Configure(TurretKind.Chain,0,0,1,1,0);
+            float hitDeadline=Time.time+1f;while(second.isActiveAndEnabled && Time.time<hitDeadline)yield return null;
+            Check(!second.isActiveAndEnabled && replacement.CurrentHP==replacement.MaxHP-10 && !replacement.GetComponent<CDamageOverTime>().IsPoisoned,
+                "Reused bullet failed: HP="+replacement.CurrentHP+"/"+replacement.MaxHP+", active="+second.isActiveAndEnabled+", poisoned="+replacement.GetComponent<CDamageOverTime>().IsPoisoned);
+            checks.Add("Stale target generation rejected; reused chain bullet resets into a one-target non-poison projectile.");
             CPooledObject.Release(replacement.gameObject);
             for(int i=0;i<2;i++)
             {
@@ -106,8 +107,8 @@ namespace SpartaPlanet.Editor
             for(int i=0;i<140;i++)burst.Add(clone.Create(normal,Vector3.zero,Quaternion.identity));
             foreach(var m in burst)CPooledObject.Release(m.gameObject);
             frame=Time.frameCount;while(Time.frameCount<frame+2)yield return null;
-            Check(pool.ActiveCount==0 && pool.StoredCount==133,"Inactive per-prefab capacity was not enforced");
-            checks.Add("140-monster burst returns at most 128 normals plus 5 stored objects from other prefabs.");
+            Check(pool.ActiveCount==0 && pool.StoredCount==134,"Inactive per-prefab capacity was not enforced");
+            checks.Add("140-monster burst returns at most 128 normals plus 6 stored objects from other prefabs.");
         }
         private void Finish(bool passed,string error){EditorApplication.update-=Tick;Application.runInBackground=background;File.WriteAllText(StageTools.Output+"/pool-verification.json",JsonUtility.ToJson(new Result{passed=passed,error=error,checks=checks.ToArray()},true));EditorApplication.isPlaying=false;}
         [Serializable]private class Result{public bool passed;public string error;public string[] checks;}
