@@ -39,10 +39,10 @@ namespace SpartaPlanet.Economy
                     row.label.text = account.displayName;
                     row.amount.text = account.Balance.ToString("N0");
                     row.accent.color = account.color;
-                    if (account.type != CurrencyType.ResearchData) total += account.TotalEarned;
+                    if (account.type == CurrencyType.Iron) total += account.TotalEarned;
                 }
             }
-            minedTotal.text = "TOTAL RESOURCES EARNED   " + total.ToString("N0");
+            minedTotal.text = "TOTAL MINED   " + total.ToString("N0");
         }
         private void Update()
         {

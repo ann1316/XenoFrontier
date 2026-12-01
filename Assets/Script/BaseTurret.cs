@@ -16,6 +16,7 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(0.05f)] private float fireInterval = 0.5f;
         [SerializeField, Min(1)] private int baseDamage = 10;
         [SerializeField, Min(1)] private int level = 1;
+        [SerializeField, Range(1, 10)] private int grade = 1;
         [SerializeField] private bool isBaseTurret;
         [SerializeField, Min(1)] private int upgradeBaseCost = 20;
         [SerializeField, Min(1)] private int maximumLevel = 20;
@@ -26,6 +27,9 @@ namespace SpartaPlanet.Combat
         public bool IsBaseTurret => isBaseTurret;
         public bool CanOperate => defendedBase && !defendedBase.IsDestroyed;
         public int Level => level;
+        public int Grade => grade;
+        public event System.Action<BaseTurret> LevelChanged;
+        public static float GradeMultiplier(int value) => Mathf.Pow(1.5f, Mathf.Clamp(value, 1, 10) - 1);
         public int MaximumLevel => maximumLevel;
         public int UpgradeCost => (int)System.Math.Min(int.MaxValue, (long)upgradeBaseCost * level);
         public int Damage => DamageAtLevel(level);
@@ -73,7 +77,14 @@ namespace SpartaPlanet.Combat
         protected virtual void TickAttack(float deltaTime) { }
 
         public void Initialize(DefenseBase station) => defendedBase = station;
-        public void SetLevel(int value) => level = Mathf.Max(1, value);
+        public void SetLevel(int value)
+        {
+            level = Mathf.Clamp(value, 1, maximumLevel);
+            LevelChanged?.Invoke(this);
+        }
+        public void SetGrade(int value) => grade = Mathf.Clamp(value, 1, 10);
+        public int PreviewDamage(int itemGrade, int itemLevel) => Mathf.Max(1,
+            Mathf.RoundToInt(baseDamage * itemLevel * GradeMultiplier(itemGrade) * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))));
 
         public void ResetForStage()
         {
@@ -117,8 +128,7 @@ namespace SpartaPlanet.Combat
         private float ResearchBonus(ResearchEffectKind effect) => isBaseTurret && PermanentUpgradeManager.Instance
             ? PermanentUpgradeManager.Instance.Effect(effect) : 0f;
 
-        private int DamageAtLevel(int targetLevel) => Mathf.Max(1,
-            Mathf.RoundToInt(baseDamage * targetLevel * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))));
+        private int DamageAtLevel(int targetLevel) => PreviewDamage(grade, targetLevel);
 
         protected void OnDrawGizmosSelected()
         {

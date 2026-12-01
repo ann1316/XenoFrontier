@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace SpartaPlanet.Economy
 {
-    public enum CurrencyType { Iron, Copper, Crystal, AncientAlloy, ResearchData }
+    // Keep existing numeric IDs for old scenes/saves. Only Iron is mined in the current economy.
+    public enum CurrencyType { Iron = 0, Copper = 1, Crystal = 2, AncientAlloy = 3, ResearchData = 4, SupplyPoints = 5 }
 
     [Serializable]
     public sealed class CurrencyAccount
@@ -30,10 +31,8 @@ namespace SpartaPlanet.Economy
     {
         public static CurrencyManager Instance { get; private set; }
         [SerializeField] private CurrencyAccount[] accounts = {
-            new CurrencyAccount(CurrencyType.Iron, "Iron", new Color(.65f,.8f,.9f)),
-            new CurrencyAccount(CurrencyType.Copper, "Copper", new Color(1f,.65f,.35f)),
-            new CurrencyAccount(CurrencyType.Crystal, "Crystal", new Color(.3f,.9f,1f)),
-            new CurrencyAccount(CurrencyType.AncientAlloy, "Ancient Alloy", new Color(.8f,.55f,1f)),
+            new CurrencyAccount(CurrencyType.Iron, "Minerals", new Color(.65f,.8f,.9f)),
+            new CurrencyAccount(CurrencyType.SupplyPoints, "Supply Points", new Color(1f,.72f,.3f)),
             new CurrencyAccount(CurrencyType.ResearchData, "Research Data", new Color(.5f,1f,.65f))
         };
         public event Action<CurrencyType> Changed;

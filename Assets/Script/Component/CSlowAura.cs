@@ -8,7 +8,9 @@ public sealed class CSlowAura : MonoBehaviour
     [SerializeField,Range(0,.9f)] private float reduction=.35f;
     [SerializeField] private SpriteRenderer rangeVisual;
     private BaseTurret turret;private float nextPulse;
-    public float Radius=>radius+.15f*(turret?Mathf.Max(0,turret.Level-1):0);
+    public float Radius=>PreviewRadius(turret?turret.Grade:1,turret?turret.Level:1);
+    public float Reduction=>reduction;
+    public float PreviewRadius(int grade,int level)=>(radius+.15f*Mathf.Max(0,level-1))*(1+.15f*Mathf.Max(0,grade-1));
     private void Awake()=>turret=GetComponent<BaseTurret>();
     private void OnEnable()=>nextPulse=0;
     private void Update()

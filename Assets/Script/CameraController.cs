@@ -41,13 +41,14 @@ public sealed class CameraController : MonoBehaviour
     {
         if(!view)view=GetComponent<Camera>();
         if(!view.orthographic || !pointer || !construction){ResetGesture();return;}
+        if(construction.InventoryDragging){ResetGesture();return;}
         if(!pointer.IsInsideView(view,screen) || pointer.IsOverUI(screen)){ResetGesture();return;}
         if(wheelSteps!=0)
         {
             ZoomAt(screen,wheelSteps);
             if(tracking)previousPoint=screen;
         }
-        if(construction.IsBuilding || construction.Selected || construction.ResearchOpen){ResetGesture();return;}
+        if(construction.IsBuilding || construction.InventoryDragging || construction.Selected || construction.ResearchOpen){ResetGesture();return;}
         if(pressed){tracking=true;dragging=false;pressPoint=previousPoint=screen;}
         if(released || !held){ResetGesture();return;}
         if(!tracking)return;

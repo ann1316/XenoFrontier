@@ -155,6 +155,8 @@ namespace SpartaPlanet.Editor
         [MenuItem("Tools/SpartaPlanet/Rebuild Compact Arsenal UI")]
         public static void RebuildUI()
         {
+            if(UnityEngine.Object.FindAnyObjectByType<TurretInventoryManager>())
+                throw new InvalidOperationException("Supply storage is installed. Edit ArsenalCanvas and TurretInventorySlot; the legacy weapon UI was not restored.");
             var scene=SceneManager.GetActiveScene();
             var old=UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>();
             var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();

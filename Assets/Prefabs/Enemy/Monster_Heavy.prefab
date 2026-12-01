@@ -189,7 +189,6 @@ MonoBehaviour:
   attackRange: 1.45
   attackDamage: 5
   attackInterval: 1
-  fragmentPrefab: {fileID: 0}
   healthFill: {fileID: 2286685351366329600}
   currentHP: 0
   finalMaxHP: 0
@@ -261,8 +260,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CReward
   wallet: {fileID: 0}
-  currency: 4
+  currency: 5
   amount: 4
+  additionalRewards:
+  - currency: 4
+    amount: 4
 --- !u!114 &2975003381100103298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,7 +272,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4776181023901171768}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e8889252810d653458be8a43eabc9129, type: 3}
   m_Name: 

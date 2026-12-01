@@ -14,7 +14,7 @@ namespace SpartaPlanet.World
         [SerializeField] private BaseTurret starterTurret;
         [SerializeField] private TurretConstructionManager construction;
         [SerializeField] private CurrencyManager wallet;
-        [SerializeField] private WeaponInventoryManager inventory;
+        [SerializeField] private TurretInventoryManager inventory;
         [SerializeField] private ResourceCollector collector;
         [SerializeField] private CameraController cameraControl;
         [SerializeField] private ArsenalHUD arsenalHUD;

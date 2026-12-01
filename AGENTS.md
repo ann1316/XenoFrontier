@@ -32,3 +32,13 @@
 - 자식 클래스에서 Unity의 Awake/OnEnable/OnDisable/Update/FixedUpdate를 숨기지 않는다. 부모가 제공하는 OnSpawned/OnDespawned/OnDeath/AttackBase, ConfigureProjectile, ResetImpactState/ConfigureImpact/ResolveImpact 등의 확장 지점을 사용한다.
 - 풀 재사용 상태는 초기 활성화뿐 아니라 반환 시에도 정리한다. 연쇄 공격의 피격 목록은 몬스터 참조와 SpawnVersion을 함께 사용한다. 분열은 치명타 사망에서만 실행하고 스테이지 정리·풀 반환에서 실행하지 않는다.
 - 구조 변경 후 Tools/SpartaPlanet/Verify Combat Inheritance로 전투, 풀링, 연구·건설·저장 회귀 검증을 실행한다. 이 검증은 저장된 SampleScene을 다시 열므로 미저장 씬 수정이 있으면 먼저 보존한다. 실제 플레이어 연구 저장과 분리된 검증용 저장 키를 사용한다.
+
+## 보급 및 포탑 보관함 규칙
+
+- 현재 경제는 채굴 광물(Iron ID 유지), 몬스터 처치 보급 포인트(SupplyPoints), 별도 영구 연구 데이터(ResearchData)로 구성한다. 사용하지 않는 과거 자원 enum ID는 직렬화 호환 때문에 재배정하지 않는다.
+- 포탑 획득은 보급 포인트로만 요청한다. TurretInventoryManager가 고유 ID, 종류, 등급, 회차 강화 레벨 및 배치 상태를 관리한다. 건설 관리자는 보유 포탑을 배치하며 광물로 새 포탑을 구매하지 않는다.
+- 배치 중인 포탑도 보관 한도에 포함한다. 동일 종류·등급의 미배치 포탑 2개를 드래그 합성하며 최대 등급을 넘길 수 없다. 배치 중인 포탑은 먼저 회수해야 한다. 합성은 높은 쪽 회차 강화 레벨을 유지한다.
+- 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·회차 강화·광물·보급 포인트는 초기화한다. 연구와 연구 데이터는 유지한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
+- 공유 UI 포인터 이벤트는 CUIItemPointer, 배치 객체와 보관 정보 연결은 CStoredTurret를 재사용한다. 추가 UI 슬롯의 런타임 생성도 CClone을 사용한다.
+- 현재 보급·배치·합성·재화·행성 이동·저장 검증은 Tools/SpartaPlanet/Verify Supply and Turret Storage를 실행한다. 이전 무기 보관함 및 직접 구매를 전제로 한 검증은 현재 경제 규칙 검증으로 사용하지 않는다. 검증 저장은 실제 플레이어 저장과 분리한다.
+- UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자는 비활성화되어 있으며 자동으로 다시 연결하지 않는다.

@@ -10,7 +10,7 @@ public sealed class CWeaponDrop : MonoBehaviour
     private void OnEnable() => rolled = false;
     public bool Roll()
     {
-        if(rolled)return false;rolled=true;
+        if(!isActiveAndEnabled || rolled)return false;rolled=true;
         if(!pickupPrefab || !WeaponInventoryManager.Instance || chance<=0 || (chance<1 && Random.value>=chance))return false;
         var pickup=GetComponent<CClone>().Create(pickupPrefab,transform.position,Quaternion.identity);
         pickup.Initialize((WeaponKind)Random.Range(0,3),1,WeaponInventoryManager.Instance);
