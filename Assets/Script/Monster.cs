@@ -60,6 +60,33 @@ namespace SpartaPlanet.Combat
         public DefenseBase TargetBase => targetBase;
         public CPathFollower Path => path;
 
+        [System.Serializable]
+        public sealed class Progress
+        {
+            public MonsterKind kind;
+            public bool fragment;
+            public Vector3 position;
+            public int health, difficulty, routeIndex;
+            public float attackTimer;
+            public MonsterStatBonus bonus;
+            public Vector2[] route;
+            public Vector3 poison;
+            public Vector2 slow;
+        }
+        public Progress CaptureProgress() => new Progress {
+            kind=kind,fragment=isFragment,position=transform.position,health=currentHP,difficulty=difficulty,
+            routeIndex=path.Index,attackTimer=attackTimer,bonus=statBonus,route=path.CaptureRoute(),
+            poison=GetComponent<CDamageOverTime>().CaptureProgress(),slow=slow.CaptureProgress()
+        };
+        public void RestoreProgress(Progress state, DefenseBase station)
+        {
+            Initialize(station);ConfigureRoute(state.route,state.difficulty,state.bonus);
+            path.SetRoute(state.route,state.routeIndex);
+            currentHP=Mathf.Clamp(state.health,1,finalMaxHP);attackTimer=Mathf.Clamp(state.attackTimer,0,finalAttackInterval);
+            body.position=state.position;transform.position=state.position;
+            GetComponent<CDamageOverTime>().RestoreProgress(state.poison);slow.RestoreProgress(state.slow);RefreshBar();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRegistry() => active.Clear();
 
@@ -144,7 +171,7 @@ namespace SpartaPlanet.Combat
 
         protected void FixedUpdate()
         {
-            if (IsDead || !targetBase || targetBase.IsDestroyed)
+            if (IsDead || !targetBase || targetBase.IsDestroyed || (SaveManager.Instance && SaveManager.Instance.IsRestoring))
                 return;
 
             float distance = Vector2.Distance(body.position, targetBase.transform.position);

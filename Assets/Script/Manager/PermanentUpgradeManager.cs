@@ -38,7 +38,7 @@ public sealed class PermanentUpgradeManager : MonoBehaviour
     {
         if(Instance && Instance!=this){enabled=false;return;}
         Instance=this;if(!wallet)wallet=CurrencyManager.Instance;
-        RebuildCatalog();LoadProgress();
+        RebuildCatalog();if(!SaveManager.Instance)LoadProgress();
     }
     private void OnEnable(){if(wallet)wallet.Changed+=WalletChanged;}
     private void OnDisable(){if(wallet)wallet.Changed-=WalletChanged;}
@@ -137,8 +137,12 @@ public sealed class PermanentUpgradeManager : MonoBehaviour
     public void SaveProgress(bool flush)
     {
         if(Instance!=this || !wallet)return;
+        if(SaveManager.Instance){SaveManager.Instance.RequestSave();return;}
         PlayerPrefs.SetString(SaveKey,ExportProgress());if(flush)PlayerPrefs.Save();
     }
+    public void ResetAll()
+    { levels.Clear();explosiveEnabled=false;Recalculate();LastMessage="Research survives planet resets.";Changed?.Invoke(); }
+    public void DeleteLegacySave()=>PlayerPrefs.DeleteKey(SaveKey);
     public void LoadProgress()
     {
         if(PlayerPrefs.HasKey(SaveKey) && !ImportProgress(PlayerPrefs.GetString(SaveKey)))

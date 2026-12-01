@@ -8,6 +8,8 @@ public sealed class CDamageOverTime : MonoBehaviour
     private int tickDamage;
     private float expiresAt,nextTick;
     public bool IsPoisoned => tickDamage>0;
+    public Vector3 CaptureProgress() => new Vector3(tickDamage, Mathf.Max(0,expiresAt-Time.time), Mathf.Max(0,nextTick-Time.time));
+    public void RestoreProgress(Vector3 state) { tickDamage=Mathf.Max(0,Mathf.RoundToInt(state.x));expiresAt=Time.time+Mathf.Max(0,state.y);nextTick=Time.time+Mathf.Max(0,state.z); }
     public void Clear(){tickDamage=0;expiresAt=nextTick=0;}
     private void OnDisable()=>Clear();
     private void Awake() => victim=GetComponent<Monster>();

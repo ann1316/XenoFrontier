@@ -7,6 +7,7 @@ public sealed class CPathFollower : MonoBehaviour
     private Vector2[] points=System.Array.Empty<Vector2>();
     private int index;
     public int Index=>index;
+    public Vector2[] CaptureRoute() => (Vector2[])points.Clone();
     public bool Complete=>index>=points.Length;
     public void SetRoute(Vector2[] route,int start=0)
     {points=route ?? System.Array.Empty<Vector2>();index=Mathf.Clamp(start,0,points.Length);}

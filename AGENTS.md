@@ -42,3 +42,12 @@
 - 공유 UI 포인터 이벤트는 CUIItemPointer, 배치 객체와 보관 정보 연결은 CStoredTurret를 재사용한다. 추가 UI 슬롯의 런타임 생성도 CClone을 사용한다.
 - 현재 보급·배치·합성·재화·행성 이동·저장 검증은 Tools/SpartaPlanet/Verify Supply and Turret Storage를 실행한다. 이전 무기 보관함 및 직접 구매를 전제로 한 검증은 현재 경제 규칙 검증으로 사용하지 않는다. 검증 저장은 실제 플레이어 저장과 분리한다.
 - UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자는 비활성화되어 있으며 자동으로 다시 연결하지 않는다.
+
+## 전체 진행 저장 및 새 게임
+
+- SaveManager가 존재하는 플레이에서는 전체 진행 JSON을 단일 저장 원본으로 사용한다. 연구/포탑 매니저는 개별 PlayerPrefs 저장 대신 SaveManager.RequestSave를 호출한다. 기존 연구·포탑 저장은 전체 저장 파일이 없는 첫 실행에만 가져온다.
+- 저장 위치는 Application.persistentDataPath/SpartaPlanet.Progress.v1.json이다. 임시 파일 작성 후 교체하며 .bak 파일을 유지한다. 종료·일시정지·포커스 상실 시 저장하고, 기본 10초 주기 및 중요한 변경 후에도 자동 저장한다. 복원·맵 전환 중의 불완전한 상태를 저장하지 않는다.
+- 재실행은 다음 행성 이동과 다르다. 재실행에서는 같은 스테이지/시드, 재화와 누적 획득량, 연구, 포탑 소유/등급/강화/배치, 기지 체력, 채굴 진행, 몬스터 상태/경로, 비콘 생성 진행, 카메라를 복원한다. 비행 중 투사체 및 선택/드래그/UI 열림 상태는 일시 상태로 간주한다. 오프라인 보상 계산은 아직 수행하지 않는다.
+- NEXT PLANET은 기존 환생/행성 이동 규칙을 유지한다. SaveCanvas의 NEW GAME / RESET ALL은 별도 확인 후 연구와 보유 포탑까지 초기화한다. PlayerPrefs.DeleteAll을 사용하지 않는다. 초기화한 기본 저장과 백업 및 초기화 의도 표식을 함께 처리해 이전 저장이 되살아나지 않게 한다.
+- 자동 복원은 기본 저장이 손상된 경우 백업을 시도한다. 둘 다 손상되면 자동 저장으로 덮어쓰지 않고 명시적인 새 게임을 기다린다.
+- 저장/초기화 변경은 Tools/SpartaPlanet/Verify Progress Save and Reset으로 검증한다. 검증 파일과 레거시 저장 키는 .Verification으로 실제 진행과 분리한다. 기존 개별 기능 검증에서는 전체 진행 자동 복원을 끄고 각 검증의 독립된 초기 상태를 유지한다.

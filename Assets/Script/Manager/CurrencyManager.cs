@@ -25,7 +25,7 @@ namespace SpartaPlanet.Economy
         { this.type = type; displayName = name; this.color = color; }
     }
 
-    // One wallet per game scene. Saving and planet travel can be connected later.
+    // One wallet per game scene; SaveManager owns persistent snapshots.
     [DefaultExecutionOrder(-100), DisallowMultipleComponent]
     public sealed class CurrencyManager : MonoBehaviour
     {
@@ -49,6 +49,8 @@ namespace SpartaPlanet.Economy
         private void OnDestroy() { if (Instance == this) Instance = null; }
         public void ResetForStage(){foreach(var account in accounts){if(account.type==CurrencyType.ResearchData)continue;account.Initialize();Changed?.Invoke(account.type);}}
         public void RestoreResearch(int balance,long earned){Find(CurrencyType.ResearchData)?.Restore(balance,earned);Changed?.Invoke(CurrencyType.ResearchData);}
+        public void RestoreAccount(CurrencyType type,int balance,long earned){Find(type)?.Restore(balance,earned);Changed?.Invoke(type);}
+        public void ResetAll(){foreach(var account in accounts){account.Initialize();Changed?.Invoke(account.type);}}
         private CurrencyAccount Find(CurrencyType type) => Array.Find(accounts, x => x.type == type);
         public int GetBalance(CurrencyType type) => Find(type)?.Balance ?? 0;
         public long GetTotalEarned(CurrencyType type) => Find(type)?.TotalEarned ?? 0;

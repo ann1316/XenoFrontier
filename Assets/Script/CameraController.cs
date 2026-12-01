@@ -19,6 +19,8 @@ public sealed class CameraController : MonoBehaviour
     public bool IsDragging=>dragging;
     public float MinimumSize=>minimumSize;
     public float MaximumSize=>maximumSize;
+    public void RestoreView(Vector3 position,float size)
+    { if(!view)view=GetComponent<Camera>();ResetGesture();transform.position=position;view.orthographicSize=Mathf.Clamp(size,minimumSize,maximumSize);ClampToTerrain(); }
     private void Awake()=>view=GetComponent<Camera>();
     private void OnDisable()=>ResetGesture();
     private void OnApplicationFocus(bool focused){if(!focused)ResetGesture();}

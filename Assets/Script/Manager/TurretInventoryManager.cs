@@ -65,7 +65,7 @@ namespace SpartaPlanet.Combat
             }
         }
 
-        private void Awake() => LoadProgress();
+        private void Awake() { if (!SaveManager.Instance) LoadProgress(); }
         private void OnApplicationPause(bool paused) { if (paused) SaveProgress(); }
         private void OnApplicationQuit() => SaveProgress();
 
@@ -257,7 +257,12 @@ namespace SpartaPlanet.Combat
         }
 
         public void SaveProgress()
-        { PlayerPrefs.SetString(SaveKey, ExportProgress()); PlayerPrefs.Save(); }
+        {
+            if (SaveManager.Instance) { SaveManager.Instance.RequestSave(); return; }
+            PlayerPrefs.SetString(SaveKey, ExportProgress()); PlayerPrefs.Save();
+        }
+        public void ClearProgress() { items.Clear(); LastMessage="Defeat enemies to earn Supply Points.";Changed?.Invoke(); }
+        public void DeleteLegacySave() => PlayerPrefs.DeleteKey(SaveKey);
         public void LoadProgress()
         {
             if (PlayerPrefs.HasKey(SaveKey) && !ImportProgress(PlayerPrefs.GetString(SaveKey)))

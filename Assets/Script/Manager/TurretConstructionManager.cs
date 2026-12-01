@@ -130,9 +130,12 @@ namespace SpartaPlanet.Combat
             Mathf.Round(position.x / gridSize) * gridSize, Mathf.Round(position.y / gridSize) * gridSize);
 
         public bool CanPlace(int index, Vector2 position, out string reason)
+            => CanPlaceInternal(index, position, false, out reason);
+
+        private bool CanPlaceInternal(int index, Vector2 position, bool restoring, out string reason)
         {
             reason = "";
-            if (!CanAct) { reason = "Placement unavailable."; return false; }
+            if (!restoring && !CanAct) { reason = "Placement unavailable."; return false; }
             if (index < 0 || index >= plans.Length || !plans[index].prefab || !terrain)
             { reason = "Placement configuration missing."; return false; }
 
@@ -153,13 +156,19 @@ namespace SpartaPlanet.Combat
         }
 
         public bool TryDeploy(string id, Vector2 position, out BaseTurret built)
+            => Deploy(id, position, false, out built);
+
+        internal bool RestoreDeployment(string id, Vector2 position, out BaseTurret built)
+            => Deploy(id, position, true, out built);
+
+        private bool Deploy(string id, Vector2 position, bool restoring, out BaseTurret built)
         {
             built = null;
             var item = inventory ? inventory.Find(id) : null;
-            if (!CanAct || item == null || item.IsDeployed) { Say("This turret is not available in storage."); return false; }
+            if ((!restoring && !CanAct) || item == null || item.IsDeployed) { Say("This turret is not available in storage."); return false; }
             int index = PlanIndex(item.Kind);
             position = Snap(position);
-            if (!CanPlace(index, position, out string reason)) { Say(reason); return false; }
+            if (!CanPlaceInternal(index, position, restoring, out string reason)) { Say(reason); return false; }
 
             var instance = cloning.Create(plans[index].prefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
             instance.Initialize(station);

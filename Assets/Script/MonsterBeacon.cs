@@ -15,11 +15,14 @@ namespace SpartaPlanet.Combat
         private int nextType;
         public event System.Action<Monster> Spawned;
         public float SpawnInterval => spawnInterval;
+        public float Elapsed => timer;
+        public int NextType => nextType;
+        public void RestoreProgress(float seconds,int next) { timer=Mathf.Clamp(seconds,0,spawnInterval);nextType=Mathf.Max(0,next); }
         private void Awake() => cloning = GetComponent<CClone>();
         private void OnEnable() { timer = 0; nextType = 0; }
         private void Update()
         {
-            if (!targetBase || targetBase.IsDestroyed) return;
+            if (!targetBase || targetBase.IsDestroyed || (SaveManager.Instance && SaveManager.Instance.IsRestoring)) return;
             timer += Time.deltaTime;
             if (timer < spawnInterval) return;
             timer -= spawnInterval;

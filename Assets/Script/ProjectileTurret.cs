@@ -14,6 +14,8 @@ namespace SpartaPlanet.Combat
 
         private CClone cloning;
         private float cooldown;
+        public override float AttackCooldown => cooldown;
+        public override void RestoreCooldown(float seconds) => cooldown = Mathf.Clamp(seconds, 0, EffectiveInterval);
 
         public override float EffectiveBlastRadius => blastRadius * Equipment.BlastMultiplier;
         protected virtual TurretBullet ProjectilePrefab => bulletPrefab;

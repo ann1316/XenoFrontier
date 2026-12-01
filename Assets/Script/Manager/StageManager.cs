@@ -31,15 +31,27 @@ namespace SpartaPlanet.World
         private int transitionFrame=-1;
         private void Start()
         {
+            if(SaveManager.Instance){SaveManager.Instance.StartSession();return;}
             sessionSeed=randomizeSeedOnStart?Guid.NewGuid().GetHashCode():initialSeed;
             BeginStage(1);
+        }
+        public void StartNewRun(Action afterMapCreated=null)
+        {
+            sessionSeed=randomizeSeedOnStart?Guid.NewGuid().GetHashCode():initialSeed;
+            BeginStage(1,afterMapCreated);
+        }
+        public void RestoreRun(int stage,int seed,Action afterMapCreated)
+        {
+            sessionSeed=unchecked(seed-stage*104729);
+            BeginStage(stage,afterMapCreated);
         }
         public void NextStage()
         {
             if(IsTransitioning || Time.frameCount==transitionFrame)return;
+            if(SaveManager.Instance)SaveManager.Instance.SaveNow();
             BeginStage(CurrentStage+1);
         }
-        private void BeginStage(int next)
+        private void BeginStage(int next,Action afterMapCreated=null)
         {
             if(!map || !station || !starterTurret || !construction || !wallet || !inventory || !collector || !cameraControl)
             {LastError="Stage references are incomplete.";Debug.LogError(LastError,this);Changed?.Invoke();return;}
@@ -57,6 +69,7 @@ namespace SpartaPlanet.World
             starterTurret.ResetForStage();station.RestoreHealth();inventory.ResetForStage();wallet.ResetForStage();collector.ResetForStage();
             map.Apply(layout);CurrentStage=next;CurrentSeed=seed;LastError="";
             cameraControl.ResetForMap(map.MapBounds);
+            afterMapCreated?.Invoke();
             if(arsenalHUD)arsenalHUD.ResetForStage();
             StartCoroutine(FinishTransition());
         }

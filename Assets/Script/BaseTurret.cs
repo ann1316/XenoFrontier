@@ -41,6 +41,8 @@ namespace SpartaPlanet.Combat
         public CWeaponSlot Equipment => equipment ? equipment : GetComponent<CWeaponSlot>();
         public Monster CurrentTarget { get; protected set; }
         public int ShotsFired { get; protected set; }
+        public virtual float AttackCooldown => 0f;
+        public virtual void RestoreCooldown(float seconds) { }
 
         protected DefenseBase DefendedBase => defendedBase;
         protected bool HasExplosiveResearch => isBaseTurret && PermanentUpgradeManager.Instance
@@ -63,7 +65,7 @@ namespace SpartaPlanet.Combat
 
         protected void Update()
         {
-            if (!CanOperate)
+            if (!CanOperate || (SaveManager.Instance && SaveManager.Instance.IsRestoring))
             {
                 CurrentTarget = null;
                 return;
