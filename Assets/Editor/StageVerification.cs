@@ -58,7 +58,7 @@ namespace SpartaPlanet.Editor
             for(int iteration=0;iteration<6;iteration++)
             {
                 collector.enabled=false;foreach(var beacon in map.Beacons)beacon.enabled=false;
-                wallet.TryAdd(CurrencyType.Iron,500);wallet.TryAdd(CurrencyType.ResearchData,10);
+                wallet.TryAdd(CurrencyType.Iron,500);wallet.TryAdd(CurrencyType.MutationPoints,10);
                 inventory.Add(WeaponKind.RapidFire,1);inventory.Add(WeaponKind.Venom,2);
                 Check(inventory.TryEquip(starter.Equipment,0,WeaponKind.RapidFire,1),"Unable to prepare equipped weapon");starter.SetLevel(4);station.TakeDamage(20);
                 BaseTurret built=null;
@@ -66,7 +66,7 @@ namespace SpartaPlanet.Editor
                 {var pos=map.Layout.World(x,y);if(build.CanPlace(0,pos,out _))build.TryBuild(0,pos,out built);}
                 Check(built,"No valid real construction site");
                 foreach(var beacon in map.Beacons)Check(!build.CanPlace(0,beacon.transform.position,out _),"Beacon road accepted construction");
-                int researchPoints=wallet.GetBalance(CurrencyType.ResearchData);
+                int researchPoints=wallet.GetBalance(CurrencyType.MutationPoints);
                 int oldStage=stage.CurrentStage,oldSeed=stage.CurrentSeed;next.onClick.Invoke();next.onClick.Invoke();
                 Check(stage.CurrentStage==oldStage+1 && stage.IsTransitioning,"Double reset advanced twice or transition failed");
                 while(stage.IsTransitioning)yield return null;
@@ -77,7 +77,7 @@ namespace SpartaPlanet.Editor
                 Check(!build.Selected && !build.IsBuilding && starter.Level==1 && station.CurrentHP==station.MaxHP,"Selection, upgrade or base HP did not reset");
                 for(int slot=0;slot<3;slot++)Check(!starter.Equipment.Get(slot).equipped,"Equipment survived reset");
                 for(int kind=0;kind<3;kind++)for(int grade=1;grade<=5;grade++)Check(inventory.Count((WeaponKind)kind,grade)==0,"Inventory survived reset");
-                for(int i=0;i<wallet.AccountCount;i++){var account=wallet.GetAccount(i);if(account.type==CurrencyType.ResearchData){Check(account.Balance==researchPoints,"Research points were reset");continue;}Check(account.Balance==account.startingAmount && account.TotalEarned==0,"Run currency survived reset");}
+                for(int i=0;i<wallet.AccountCount;i++){var account=wallet.GetAccount(i);if(account.type==CurrencyType.MutationPoints){Check(account.Balance==researchPoints,"Research points were reset");continue;}Check(account.Balance==account.startingAmount && account.TotalEarned==0,"Run currency survived reset");}
                 Check(Monster.Active.Count==0 && UnityEngine.Object.FindObjectsByType<TurretBullet>().Length==0 && UnityEngine.Object.FindObjectsByType<WeaponPickup>().Length==0,"Combat leftovers survived reset");
                 Check(UnityEngine.Object.FindObjectsByType<MonsterBeacon>().Length==map.Layout.Beacons.Count,"Old beacons survived reset");
                 Check(UnityEngine.Object.FindObjectsByType<Transform>().Count(t=>t.name=="GeneratedMap")==1,"Generated roots leaked");

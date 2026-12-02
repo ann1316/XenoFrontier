@@ -89,6 +89,7 @@ namespace SpartaPlanet.Editor
         [MenuItem("Tools/SpartaPlanet/Verify Progress Save and Reset")]
         public static void Verify()
         {
+            if (ProgressionTools.WarnLegacyVerification()) return;
             if(EditorApplication.isPlayingOrWillChangePlaymode)return;
             if(!Find<SaveManager>())throw new InvalidOperationException("Install SaveManager first.");
             Directory.CreateDirectory(Output);

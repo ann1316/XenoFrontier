@@ -144,6 +144,7 @@ GameObject:
   - component: {fileID: 3632522427450328005}
   - component: {fileID: 3065036913298254059}
   - component: {fileID: 300742847874348671}
+  - component: {fileID: 5342595119935091844}
   m_Layer: 0
   m_Name: Monster_Heavy
   m_TagString: Untagged
@@ -262,9 +263,7 @@ MonoBehaviour:
   wallet: {fileID: 0}
   currency: 5
   amount: 4
-  additionalRewards:
-  - currency: 4
-    amount: 4
+  additionalRewards: []
 --- !u!114 &2975003381100103298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,6 +326,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11d2e0753b5c5134aa5284bd53a78a1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CSlowEffect
+--- !u!114 &5342595119935091844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4776181023901171768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c65ac4f1c2624bd4fb89aed3bb23cb87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CStagePointReward
+  pointsPerUnit: 25
 --- !u!1 &6503932268129527671
 GameObject:
   m_ObjectHideFlags: 0

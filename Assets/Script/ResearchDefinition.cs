@@ -3,7 +3,12 @@ using UnityEngine;
 
 namespace SpartaPlanet.Research
 {
-    public enum ResearchEffectKind { MiningSpeed, BaseRange, BaseFireRate, BaseDamage, UnlockSlowTurret, BaseExplosive }
+    public enum ResearchEffectKind
+    {
+        MiningSpeed = 0, BaseRange = 1, BaseFireRate = 2, BaseDamage = 3,
+        UnlockSlowTurret = 4, BaseExplosive = 5,
+        AdditionalProjectileDamage = 6, SupplyReward = 7, AllTurretDamage = 8, AllTurretFireRate = 9
+    }
     [Serializable] public struct ResearchEffect
     {
         public ResearchEffectKind kind;

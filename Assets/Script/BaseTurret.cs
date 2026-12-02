@@ -8,7 +8,7 @@ namespace SpartaPlanet.Combat
 
     /// <summary>Shared ownership, upgrades and targeting contract for all turrets.</summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(CWeaponSlot))]
+    [RequireComponent(typeof(CWeaponSlot), typeof(CCombatPower))]
     public abstract class BaseTurret : MonoBehaviour
     {
         [SerializeField] private DefenseBase defendedBase;
@@ -36,7 +36,8 @@ namespace SpartaPlanet.Combat
         public int NextDamage => DamageAtLevel(Mathf.Min(level + 1, maximumLevel));
         public float EffectiveRange => range + ResearchBonus(ResearchEffectKind.BaseRange);
         public float EffectiveInterval => Mathf.Max(0.02f,
-            fireInterval / (Equipment.FireRateMultiplier + ResearchBonus(ResearchEffectKind.BaseFireRate)));
+            fireInterval / (Equipment.FireRateMultiplier + ResearchBonus(ResearchEffectKind.BaseFireRate))
+                / (RunUpgradeManager.Instance ? RunUpgradeManager.Instance.FireRateMultiplier : 1f));
         public virtual float EffectiveBlastRadius => 0f;
         public CWeaponSlot Equipment => equipment ? equipment : GetComponent<CWeaponSlot>();
         public Monster CurrentTarget { get; protected set; }
@@ -45,6 +46,7 @@ namespace SpartaPlanet.Combat
         public virtual void RestoreCooldown(float seconds) { }
 
         protected DefenseBase DefendedBase => defendedBase;
+        public DefenseBase GetDefendedBase() => defendedBase;
         protected bool HasExplosiveResearch => isBaseTurret && PermanentUpgradeManager.Instance
             && PermanentUpgradeManager.Instance.BaseExplosiveEnabled;
 
@@ -86,7 +88,8 @@ namespace SpartaPlanet.Combat
         }
         public void SetGrade(int value) => grade = Mathf.Clamp(value, 1, 10);
         public int PreviewDamage(int itemGrade, int itemLevel) => Mathf.Max(1,
-            Mathf.RoundToInt(baseDamage * itemLevel * GradeMultiplier(itemGrade) * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))));
+            Mathf.RoundToInt(baseDamage * itemLevel * GradeMultiplier(itemGrade) * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))
+                * (RunUpgradeManager.Instance ? RunUpgradeManager.Instance.DamageMultiplier : 1f)));
 
         public void ResetForStage()
         {

@@ -76,8 +76,6 @@ namespace SpartaPlanet.Combat
         {
             if (index < 0 || index >= plans.Length) return false;
             var manager = PermanentUpgradeManager.Instance;
-            if (plans[index].kind == TurretKind.Slow
-                && (!manager || manager.Effect(SpartaPlanet.Research.ResearchEffectKind.UnlockSlowTurret) <= 0)) return false;
             return !plans[index].requiredResearch
                 || (manager && manager.IsInCatalog(plans[index].requiredResearch) && manager.Level(plans[index].requiredResearch) > 0);
         }

@@ -48,7 +48,7 @@ namespace SpartaPlanet.Editor
 
         private static void StartVerification()
         {
-
+            if (ProgressionTools.WarnLegacyVerification()) return;
             Directory.CreateDirectory(Output);
             foreach (string file in new[] { "result.json", "combat.json", "pool.json", "research.json" })
                 if (File.Exists(Output + "/" + file)) File.Delete(Output + "/" + file);

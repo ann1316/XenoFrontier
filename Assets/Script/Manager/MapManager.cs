@@ -78,7 +78,7 @@ namespace SpartaPlanet.World
                 var cell=layout.Beacons[i];var beacon=cloning.Create(beaconPrefab,layout.World(cell.x,cell.y),Quaternion.identity);
                 beacon.transform.SetParent(generatedRoot,true);beacon.name="Beacon_"+(i+1);
                 // Divide the total spawn budget across beacons rather than multiplying it by their count.
-                beacon.Configure(station,layout.Routes[i],layout.Difficulty,layout.Beacons.Count,i);
+                beacon.Configure(station,layout.Routes[i],StageManager.Instance ? StageManager.Instance.StageLevel : 1,layout.Beacons.Count,i);
                 beacons.Add(beacon);
             }
         }

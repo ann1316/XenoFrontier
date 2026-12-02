@@ -323,6 +323,8 @@ GameObject:
   - component: {fileID: 3480509467915677655}
   - component: {fileID: 9068949926838376506}
   - component: {fileID: 7030644212072908699}
+  - component: {fileID: 4320481922927853187}
+  - component: {fileID: 8022617677093948087}
   m_Layer: 0
   m_Name: Turret_Slow
   m_TagString: Untagged
@@ -396,20 +398,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.SlowTurret
   defendedBase: {fileID: 0}
-  head: {fileID: 6425428840141385764}
-  muzzle: {fileID: 2646060107792306617}
-  bulletPrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
   range: 6
   fireInterval: 0.5
   baseDamage: 10
-  bulletSpeed: 10
   level: 1
-  kind: 3
+  grade: 1
   isBaseTurret: 0
-  blastRadius: 1.5
-  chainRange: 3
-  chainTargets: 3
-  chainMultiplier: 1.2
   upgradeBaseCost: 20
   maximumLevel: 20
 --- !u!114 &9068949926838376506
@@ -440,6 +434,32 @@ MonoBehaviour:
   radius: 3
   reduction: 0.35
   rangeVisual: {fileID: 2604215421895980697}
+--- !u!114 &4320481922927853187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5430838679363550217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34feb31ad1ca894bb1af86a9c1afc40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CAdditionalProjectile
+  projectilePrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
+  speed: 10
+--- !u!114 &8022617677093948087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5430838679363550217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1a4de33853c4048a16fd3d97576925, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CCombatPower
 --- !u!1 &7925682136296565571
 GameObject:
   m_ObjectHideFlags: 0

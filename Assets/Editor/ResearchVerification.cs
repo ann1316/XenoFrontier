@@ -64,8 +64,8 @@ namespace SpartaPlanet.Editor
             Check(!build.Selected && !build.IsBuilding,"Research and turret selection conflict");
             hud.TryToggleAt(station.transform.position);Check(!hud.IsOpen,"Repeated base click did not close research");
             Check(!build.IsPlanUnlocked(3),"Slow turret starts unlocked");
-            wallet.RestoreResearch(0,0);Check(!research.TryPurchase(defs[0]) && research.Level(defs[0])==0,"Insufficient funds purchase succeeded");
-            wallet.TryAdd(CurrencyType.ResearchData,5000);Check(!research.TryPurchase(defs[4]),"Unique ignored threshold");
+            wallet.RestoreMutationPoints(0,0);Check(!research.TryPurchase(defs[0]) && research.Level(defs[0])==0,"Insufficient funds purchase succeeded");
+            wallet.TryAdd(CurrencyType.MutationPoints,5000);Check(!research.TryPurchase(defs[4]),"Unique ignored threshold");
             float interval=collector.Interval,range=turret.EffectiveRange,fire=turret.EffectiveInterval;int damage=turret.Damage;
             int expectedPoints=5000;
             int[] counts={3,3,2,2};
@@ -75,9 +75,9 @@ namespace SpartaPlanet.Editor
                 if(d==0 && i==0){hud.Rows[0].PurchaseButton.onClick.Invoke();Check(research.Level(defs[0])==1,"UI purchase was not connected");}
                 else Check(research.TryPurchase(defs[d]),"Repeat purchase failed");
             }
-            Check(research.RepeatLevels==10 && wallet.GetBalance(CurrencyType.ResearchData)==expectedPoints,"Levels/cost mismatch");
+            Check(research.RepeatLevels==10 && wallet.GetBalance(CurrencyType.MutationPoints)==expectedPoints,"Levels/cost mismatch");
             Check(Mathf.Abs(collector.Interval-interval/1.3f)<.001f && Mathf.Abs(turret.EffectiveRange-range-1.5f)<.001f && Mathf.Abs(turret.EffectiveInterval-fire/1.2f)<.001f && turret.Damage==Mathf.RoundToInt(damage*1.2f),"Research stats incorrect");
-            for(int d=4;d<6;d++){Check(research.TryPurchase(defs[d]),"Unique purchase failed");int balance=wallet.GetBalance(CurrencyType.ResearchData);Check(!research.TryPurchase(defs[d]) && balance==wallet.GetBalance(CurrencyType.ResearchData),"Unique was charged twice");}
+            for(int d=4;d<6;d++){Check(research.TryPurchase(defs[d]),"Unique purchase failed");int balance=wallet.GetBalance(CurrencyType.MutationPoints);Check(!research.TryPurchase(defs[d]) && balance==wallet.GetBalance(CurrencyType.MutationPoints),"Unique was charged twice");}
             research.ToggleBaseAttack();Check(turret.Kind==TurretKind.Explosive,"Base attack mode did not change");
             Check(build.Plan(0).prefab.Kind==TurretKind.Basic && build.Plan(0).prefab.Damage==10,"Research changed ordinary turret prefab");
             checks.Add("Base toggle UI; insufficient funds/threshold guards; repeat costs/stats; unique one-time purchases; base-only effects and explosive mode.");
@@ -119,10 +119,10 @@ namespace SpartaPlanet.Editor
             UnityEngine.Object.Destroy(debug.gameObject);yield return null;Check(wallet.TryAdd(CurrencyType.Iron,1),"Debug removal broke wallet");
             }
             checks.Add("Catalog removal/re-add updates UI/effects while preserving IDs; isolated debug add/remove validates amounts and can be deleted.");
-            int points=wallet.GetBalance(CurrencyType.ResearchData);stage.NextStage();while(stage.IsTransitioning)yield return null;
+            int points=wallet.GetBalance(CurrencyType.MutationPoints);stage.NextStage();while(stage.IsTransitioning)yield return null;
             foreach(var beacon in stage.Map.Beacons)beacon.enabled=false;
-            Check(research.RepeatLevels==10 && wallet.GetBalance(CurrencyType.ResearchData)==points && research.BaseExplosiveEnabled && !slow && turret.Level==1,"Stage reset lost research or retained built turret");
-            string saved=research.ExportProgress();wallet.TrySpend(CurrencyType.ResearchData,1);Check(research.ImportProgress(saved) && research.ExportProgress()==saved,"Save round trip failed");
+            Check(research.RepeatLevels==10 && wallet.GetBalance(CurrencyType.MutationPoints)==points && research.BaseExplosiveEnabled && !slow && turret.Level==1,"Stage reset lost research or retained built turret");
+            string saved=research.ExportProgress();wallet.TrySpend(CurrencyType.MutationPoints,1);Check(research.ImportProgress(saved) && research.ExportProgress()==saved,"Save round trip failed");
             Check(!research.ImportProgress("broken json"),"Invalid save accepted");research.SaveProgress(true);
             SessionState.SetString("ResearchExpected",research.ExportProgress());
             checks.Add("Planet reset retains research/points while resetting run turrets; serialized progress round-trip and malformed input checked.");

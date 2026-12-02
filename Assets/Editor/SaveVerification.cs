@@ -73,15 +73,15 @@ namespace SpartaPlanet.Editor
             int phase=SessionState.GetInt(SaveTools.PhaseKey,0);
             if(phase==1)
             {
-                Check(!save.LoadedExisting && inventory.Find("legacy")?.Grade==2 && wallet.GetBalance(CurrencyType.ResearchData)==40,"First launch migrates previous turret and research saves");
+                Check(!save.LoadedExisting && inventory.Find("legacy")?.Grade==2 && wallet.GetBalance(CurrencyType.MutationPoints)==40,"First launch migrates previous turret and research saves");
                 Check(File.Exists(save.SavePath) && File.Exists(save.BackupPath),"Initial coherent save and backup are created");
                 stage.NextStage();while(!stage.Ready)yield return null;
                 yield return null;stage.NextStage();while(!stage.Ready)yield return null;Freeze();
                 Check(stage.CurrentStage==3,"Prepare stage 3 for a real restart");
                 Check(inventory.ImportProgress("{\"version\":1,\"items\":[{\"id\":\"deployed\",\"kind\":0,\"grade\":3,\"upgradeLevel\":4},{\"id\":\"stored\",\"kind\":1,\"grade\":2,\"upgradeLevel\":2}]}"),"Prepare graded/upgraded inventory");
-                wallet.TryAdd(CurrencyType.ResearchData,500);
+                wallet.TryAdd(CurrencyType.MutationPoints,500);
                 Check(research.TryPurchase(research.Catalog[0]) && research.TryPurchase(research.Catalog[0]),"Prepare permanent research progress");
-                wallet.RestoreAccount(CurrencyType.Iron,1234,2000);wallet.RestoreAccount(CurrencyType.SupplyPoints,567,900);wallet.RestoreAccount(CurrencyType.ResearchData,890,1200);
+                wallet.RestoreAccount(CurrencyType.Iron,1234,2000);wallet.RestoreAccount(CurrencyType.SupplyPoints,567,900);wallet.RestoreAccount(CurrencyType.MutationPoints,890,1200);
                 Check(build.TryDeploy("deployed",Free(build,0),out var turret),"Prepare a real deployed turret");
                 turret.enabled=false;turret.RestoreCooldown(.35f);
                 starter.SetLevel(5);starter.RestoreCooldown(.4f);station.RestoreSnapshot(743);collector.RestoreProgress(1.25f);
@@ -123,14 +123,14 @@ namespace SpartaPlanet.Editor
                 hud.NewGameButton.onClick.Invoke();hud.ConfirmButton.onClick.Invoke();
                 while(!save.IsReady)yield return null;Freeze();
                 Check(stage.CurrentStage==1 && inventory.Count==0 && research.RepeatLevels==0 && station.CurrentHP==station.MaxHP && starter.Level==1,"Confirm reset clears stage, all turrets, research and run upgrades");
-                Check(wallet.GetBalance(CurrencyType.Iron)==0 && wallet.GetBalance(CurrencyType.SupplyPoints)==0 && wallet.GetBalance(CurrencyType.ResearchData)==0 && Monster.Active.Count==0,"Full reset clears every currency and all active monsters");
+                Check(wallet.GetBalance(CurrencyType.Iron)==0 && wallet.GetBalance(CurrencyType.SupplyPoints)==0 && wallet.GetBalance(CurrencyType.MutationPoints)==0 && Monster.Active.Count==0,"Full reset clears every currency and all active monsters");
                 Check(!PlayerPrefs.HasKey("SpartaPlanet.Turrets.v1.Verification") && !PlayerPrefs.HasKey("SpartaPlanet.Research.v1.Verification"),"Full reset also removes legacy saves; unrelated PlayerPrefs are not deleted");
                 Check(File.ReadAllText(save.SavePath)==File.ReadAllText(save.BackupPath),"Reset replaces both primary and backup so old progress cannot reappear");
                 Next(3);yield break;
             }
             if(phase==3)
             {
-                Check(save.LoadedExisting && inventory.Count==0 && research.RepeatLevels==0 && stage.CurrentStage==1 && wallet.GetBalance(CurrencyType.ResearchData)==0,"Restart after full reset stays a fresh game");
+                Check(save.LoadedExisting && inventory.Count==0 && research.RepeatLevels==0 && stage.CurrentStage==1 && wallet.GetBalance(CurrencyType.MutationPoints)==0,"Restart after full reset stays a fresh game");
                 wallet.TryAdd(CurrencyType.Iron,345);Check(save.SaveNow() && save.SaveNow(),"Prepare matching valid primary and backup");
                 Next(4);yield break;
             }

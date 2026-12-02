@@ -5,6 +5,7 @@ namespace SpartaPlanet.Combat
     public sealed class SplitterMonster : MeleeMonster
     {
         [SerializeField] private Monster fragmentPrefab;
+        public Monster FragmentPrefab => fragmentPrefab;
 
         protected override void OnDeath()
         {

@@ -23,6 +23,9 @@ public sealed class SaveManager : MonoBehaviour
     [SerializeField] private BaseTurret starterTurret;
     [SerializeField] private ResourceCollector collector;
     [SerializeField] private CameraController cameraControl;
+    [SerializeField] private OfflineProgressManager offline;
+    private DateTime checkpointUtc = DateTime.MinValue;
+    private double offlinePointRemainder;
     [Tooltip("Normal, Heavy, Splitter and Fragment prefabs. Creation uses CClone and the existing pool.")]
     [SerializeField] private Monster[] monsterPrefabs;
     [SerializeField, Min(1)] private float autoSaveInterval = 10;
@@ -76,7 +79,27 @@ public sealed class SaveManager : MonoBehaviour
         if (TryRead(SavePath,out Progress progress) || TryBackup(out progress))
         {
             LoadedExisting=true;
-            try { stages.RestoreRun(progress.stage,progress.seed,()=>Restore(progress)); }
+            try
+            {
+                bool settle = offline;
+#if UNITY_EDITOR
+                // Older feature suites deliberately require a frozen, exact restart fixture.
+                settle &= !Verification || UnityEditor.SessionState.GetBool("SpartaPlanet.Offline.Test", false);
+#endif
+                if (settle)
+                {
+                    var settled = JsonUtility.FromJson<Progress>(JsonUtility.ToJson(progress));
+                    var receipt = offline.Calculate(settled, DateTime.UtcNow);
+                    settled.version = 4;
+                    // Commit reward and checkpoint together before exposing either to gameplay.
+                    WriteProgress(settled, true);
+                    progress = settled;
+                    offline.Publish(receipt);
+                }
+                if (DateTime.TryParse(progress.savedUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime timestamp))
+                    checkpointUtc = timestamp.ToUniversalTime();
+                stages.RestoreRun(progress.stage, progress.seed, () => Restore(progress), Math.Max(1, progress.stageLevel), progress.stagePoints);
+            }
             catch(Exception e)
             {
                 blocked=true;Fail("Restore failed: " + e.Message);
@@ -137,15 +160,7 @@ public sealed class SaveManager : MonoBehaviour
         if(Instance!=this || !IsReady || blocked || quitting)return false;
         try
         {
-            string payload=JsonUtility.ToJson(Capture());
-            string json=JsonUtility.ToJson(new Envelope { payload=payload,checksum=Hash(payload) },true);
-            Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
-            string temporary=SavePath+".tmp";
-            File.WriteAllText(temporary,json,Encoding.UTF8);
-            // Commit the complete file at once; a partially written temporary file is never loaded.
-            if(File.Exists(SavePath))File.Replace(temporary,SavePath,preserveBackupOnce?null:BackupPath);
-            else File.Move(temporary,SavePath);
-            if(resetPending || !File.Exists(BackupPath))File.Copy(SavePath,BackupPath,true);
+            WriteProgress(Capture(), resetPending);
             if(resetPending)
             {
                 inventory.DeleteLegacySave();research.DeleteLegacySave();PlayerPrefs.Save();
@@ -156,6 +171,32 @@ public sealed class SaveManager : MonoBehaviour
         }
         catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
         { nextSave=Time.unscaledTime+5;dirty=false;Fail("Save failed: " + e.Message);return false; }
+    }
+
+    private void WriteProgress(Progress progress, bool mirrorBackup)
+    {
+        string payload = JsonUtility.ToJson(progress);
+        string json = JsonUtility.ToJson(new Envelope { payload = payload, checksum = Hash(payload) }, true);
+        Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
+        string temporary = SavePath + ".tmp";
+        File.WriteAllText(temporary, json, Encoding.UTF8);
+        if (File.Exists(SavePath))
+            File.Replace(temporary, SavePath, preserveBackupOnce ? null : BackupPath);
+        else
+            File.Move(temporary, SavePath);
+        // Never leave an unsettled backup that could award the same offline interval again.
+        if (mirrorBackup || !File.Exists(BackupPath))
+            File.Copy(SavePath, BackupPath, true);
+    }
+
+    public void ResetOfflineRemainder() => offlinePointRemainder = 0;
+
+    private string CaptureTimestamp()
+    {
+        var now = DateTime.UtcNow;
+        if (now > checkpointUtc)
+            checkpointUtc = now;
+        return checkpointUtc.ToString("O");
     }
 
     /// <summary>Called only after the dedicated new-game confirmation. Never deletes unrelated PlayerPrefs.</summary>
@@ -176,6 +217,8 @@ public sealed class SaveManager : MonoBehaviour
     {
         IsRestoring=true;ready=false;blocked=false;resetPending=reset;LoadedExisting=false;
         construction.Cancel();
+        checkpointUtc = DateTime.MinValue;
+        if (offline) offline.ClearResult();
         starterTurret.SetGrade(1);
         research.ResetAll();inventory.ClearProgress();wallet.ResetAll();
         Status="Starting a new game...";Changed?.Invoke();
@@ -185,15 +228,19 @@ public sealed class SaveManager : MonoBehaviour
 
     public Progress Capture()
     {
+        var offlineSnapshot = offline ? offline.Capture() : null;
         var data=new Progress {
-            savedUtc=DateTime.UtcNow.ToString("O"),stage=stages.CurrentStage,seed=stages.CurrentSeed,
+            savedUtc=CaptureTimestamp(),stage=stages.CurrentStage,seed=stages.CurrentSeed,
             inventory=inventory.ExportProgress(),research=research.ExportProgress(),baseHealth=station.CurrentHP,
+            stageLevel=stages.StageLevel,stagePoints=stages.StagePoints,
+            offline=offlineSnapshot,hasOfflineSnapshot=offlineSnapshot != null,offlinePointRemainder=offlinePointRemainder,
+            runUpgrades=RunUpgradeManager.Instance ? RunUpgradeManager.Instance.ExportProgress() : "",
             baseLevel=starterTurret.Level,baseGrade=starterTurret.Grade,baseCooldown=starterTurret.AttackCooldown,
             miningElapsed=collector.Elapsed,cameraPosition=cameraControl.transform.position,
             cameraSize=cameraControl.GetComponent<Camera>().orthographicSize
         };
         for(int i=0;i<wallet.AccountCount;i++)
-        {var account=wallet.GetAccount(i);data.accounts.Add(new Account {type=account.type,balance=account.Balance,earned=account.TotalEarned});}
+        {var account=wallet.GetAccount(i);data.accounts.Add(new Account {type=account.type,balance=account.Balance,earned=account.TotalEarned,remainder=account.Remainder});}
         foreach(var item in inventory.Items)
             if(item.IsDeployed)data.deployments.Add(new Deployment {id=item.Id,position=item.Deployed.transform.position,cooldown=item.Deployed.AttackCooldown});
         foreach(var monster in Monster.Active)if(monster && !monster.IsDead)data.monsters.Add(monster.CaptureProgress());
@@ -202,8 +249,15 @@ public sealed class SaveManager : MonoBehaviour
     }
     private void Restore(Progress data)
     {
-        if(!research.ImportProgress(data.research) || !inventory.ImportProgress(data.inventory))throw new InvalidDataException("Inventory/research data is invalid.");
-        foreach(var account in data.accounts)wallet.RestoreAccount(account.type,account.balance,account.earned);
+        offlinePointRemainder = data.offlinePointRemainder;
+        foreach(var account in data.accounts)
+        {
+            wallet.RestoreAccount(account.type,account.balance,account.earned);
+            wallet.RestoreRemainder(account.type,account.remainder);
+        }
+        if(!research.ImportProgress(data.research) || !inventory.ImportProgress(data.inventory))throw new InvalidDataException("Inventory/mutation data is invalid.");
+        if(RunUpgradeManager.Instance && !string.IsNullOrEmpty(data.runUpgrades) && !RunUpgradeManager.Instance.ImportProgress(data.runUpgrades))
+            throw new InvalidDataException("Run upgrade data is invalid.");
         starterTurret.SetGrade(data.baseGrade);starterTurret.SetLevel(data.baseLevel);starterTurret.RestoreCooldown(data.baseCooldown);
         collector.RestoreProgress(data.miningElapsed);
         foreach(var deployment in data.deployments)
@@ -219,6 +273,7 @@ public sealed class SaveManager : MonoBehaviour
             if(!prefab)throw new InvalidDataException("Monster prefab missing: " + state.kind);
             var monster=clone.Create(prefab,state.position,Quaternion.identity);
             monster.RestoreProgress(state,station);
+            if(data.version==1 || state.difficulty!=stages.StageLevel)monster.ApplyStageLevel(stages.StageLevel);
         }
         for(int i=0;i<Mathf.Min(data.beacons.Count,stages.Map.Beacons.Count);i++)stages.Map.Beacons[i].RestoreProgress(data.beacons[i].elapsed,data.beacons[i].nextType);
         station.RestoreSnapshot(data.baseHealth);
@@ -236,23 +291,40 @@ public sealed class SaveManager : MonoBehaviour
             var envelope=JsonUtility.FromJson<Envelope>(File.ReadAllText(path));
             if(envelope==null || envelope.version!=1 || string.IsNullOrEmpty(envelope.payload) || envelope.checksum!=Hash(envelope.payload))return false;
             var parsed=JsonUtility.FromJson<Progress>(envelope.payload);
+            NormalizeLegacySnapshot(parsed);
             if(!Valid(parsed))return false;
             data=parsed;return true;
         }
         catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is ArgumentException){return false;}
     }
     private static bool Finite(float value)=>!float.IsNaN(value) && !float.IsInfinity(value);
+    private static void NormalizeLegacySnapshot(Progress data)
+    {
+        if (data == null)
+            return;
+        // JsonUtility materializes absent inline classes. Null checks cannot identify old snapshots.
+        if (data.version < 3)
+        {
+            data.hasOfflineSnapshot = false;
+            data.offline = null;
+        }
+        else if (data.version == 3)
+            data.hasOfflineSnapshot = true;
+    }
     private static bool Finite(Vector3 value)=>Finite(value.x)&&Finite(value.y)&&Finite(value.z);
     private bool Valid(Progress data)
     {
-        if(data==null || data.version!=1 || data.stage<1 || data.stage>100000 || data.baseHealth<0 || data.baseLevel<1 || data.baseGrade<1
+        if(data==null || data.version<1 || data.version>4 || data.stage<1 || data.stage>100000 || data.baseHealth<0 || data.baseLevel<1 || data.baseGrade<1
+            || data.stageLevel<0 || data.stagePoints<0
+            || double.IsNaN(data.offlinePointRemainder) || double.IsInfinity(data.offlinePointRemainder) || data.offlinePointRemainder<0 || data.offlinePointRemainder>=1
+            || (data.hasOfflineSnapshot && (data.offline==null || !data.offline.IsValid()))
             || !Finite(data.miningElapsed) || !Finite(data.baseCooldown) || !Finite(data.cameraPosition) || !Finite(data.cameraSize)
             || string.IsNullOrEmpty(data.inventory) || string.IsNullOrEmpty(data.research)
             || data.accounts==null || data.deployments==null || data.monsters==null || data.beacons==null
             || data.deployments.Count>128 || data.monsters.Count>1000 || data.beacons.Count>100)return false;
         var currencies=new HashSet<CurrencyType>();
-        foreach(var a in data.accounts)if(a==null || !currencies.Add(a.type) || a.balance<0 || a.earned<0)return false;
-        if(!currencies.Contains(CurrencyType.Iron)||!currencies.Contains(CurrencyType.SupplyPoints)||!currencies.Contains(CurrencyType.ResearchData))return false;
+        foreach(var a in data.accounts)if(a==null || !currencies.Add(a.type) || a.balance<0 || a.earned<0 || double.IsNaN(a.remainder) || double.IsInfinity(a.remainder) || a.remainder<0 || a.remainder>=1)return false;
+        if(!currencies.Contains(CurrencyType.Iron)||!currencies.Contains(CurrencyType.SupplyPoints)||!currencies.Contains(CurrencyType.MutationPoints))return false;
         var ids=new HashSet<string>();
         foreach(var d in data.deployments)if(d==null || string.IsNullOrEmpty(d.id) || !ids.Add(d.id) || !Finite(d.position) || !Finite(d.cooldown))return false;
         foreach(var m in data.monsters)
@@ -265,7 +337,12 @@ public sealed class SaveManager : MonoBehaviour
     [Serializable] private sealed class Envelope { public int version=1;public string checksum,payload; }
     [Serializable] public sealed class Progress
     {
-        public int version=1,stage,seed,baseHealth,baseLevel,baseGrade;
+        public int version=4,stage,seed,baseHealth,baseLevel,baseGrade,stageLevel;
+        public long stagePoints;
+        public OfflineSnapshot offline;
+        public bool hasOfflineSnapshot;
+        public double offlinePointRemainder;
+        public string runUpgrades;
         public string savedUtc,inventory,research;
         public float miningElapsed,baseCooldown,cameraSize;
         public Vector3 cameraPosition;
@@ -274,7 +351,7 @@ public sealed class SaveManager : MonoBehaviour
         public List<Monster.Progress> monsters=new List<Monster.Progress>();
         public List<Beacon> beacons=new List<Beacon>();
     }
-    [Serializable] public sealed class Account { public CurrencyType type;public int balance;public long earned; }
+    [Serializable] public sealed class Account { public CurrencyType type;public int balance;public long earned;public double remainder; }
     [Serializable] public sealed class Deployment { public string id;public Vector3 position;public float cooldown; }
     [Serializable] public sealed class Beacon { public float elapsed;public int nextType; }
 }

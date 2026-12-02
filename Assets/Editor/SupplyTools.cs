@@ -107,7 +107,7 @@ namespace SpartaPlanet.Editor
             var accounts = s.FindProperty("accounts");
             int minerals = accounts.GetArrayElementAtIndex(0).FindPropertyRelative("startingAmount").intValue;
             accounts.arraySize = 3;
-            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.ResearchData };
+            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.MutationPoints };
             var names = new[] { "Minerals", "Supply Points", "Research Data" };
             var colors = new[] { new Color(0.65f, 0.8f, 0.9f), new Color(1f, 0.72f, 0.3f), new Color(0.5f, 1f, 0.65f) };
             for (int i = 0; i < 3; i++)
@@ -143,7 +143,7 @@ namespace SpartaPlanet.Editor
                     reward.FindProperty("currency").intValue = (int)CurrencyType.SupplyPoints;
                     var extra = reward.FindProperty("additionalRewards");
                     extra.arraySize = 1;
-                    extra.GetArrayElementAtIndex(0).FindPropertyRelative("currency").intValue = (int)CurrencyType.ResearchData;
+                    extra.GetArrayElementAtIndex(0).FindPropertyRelative("currency").intValue = (int)CurrencyType.MutationPoints;
                     extra.GetArrayElementAtIndex(0).FindPropertyRelative("amount").intValue = previousAmount;
                     reward.ApplyModifiedPropertiesWithoutUndo();
                     root.GetComponent<CWeaponDrop>().enabled = false;
@@ -161,7 +161,7 @@ namespace SpartaPlanet.Editor
             var s = new SerializedObject(hud);
             var rows = s.FindProperty("rows");
             rows.arraySize = 3;
-            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.ResearchData };
+            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.MutationPoints };
             var names = new[] { "Minerals", "Supply Points", "Research Data" };
             for (int i = 0; i < 3; i++)
             {
@@ -284,6 +284,7 @@ namespace SpartaPlanet.Editor
         [MenuItem("Tools/SpartaPlanet/Verify Supply and Turret Storage")]
         public static void Verify()
         {
+            if (ProgressionTools.WarnLegacyVerification()) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!UnityEngine.Object.FindAnyObjectByType<TurretInventoryManager>())
                 throw new InvalidOperationException("Install supply storage first.");

@@ -45,6 +45,8 @@ namespace SpartaPlanet.Combat
         {
             if (!inventory || !construction || !wallet) return;
             inventory.Changed += Refresh;
+            if (RunUpgradeManager.Instance) RunUpgradeManager.Instance.Changed += Refresh;
+            if (PermanentUpgradeManager.Instance) PermanentUpgradeManager.Instance.Changed += Refresh;
             construction.Changed += Refresh;
             wallet.Changed += OnWalletChanged;
             Refresh();
@@ -53,6 +55,8 @@ namespace SpartaPlanet.Combat
         private void OnDisable()
         {
             if (inventory) inventory.Changed -= Refresh;
+            if (RunUpgradeManager.Instance) RunUpgradeManager.Instance.Changed -= Refresh;
+            if (PermanentUpgradeManager.Instance) PermanentUpgradeManager.Instance.Changed -= Refresh;
             if (construction) construction.Changed -= Refresh;
             if (wallet) wallet.Changed -= OnWalletChanged;
             EndItemDrag();

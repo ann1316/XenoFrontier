@@ -61,7 +61,7 @@ namespace SpartaPlanet.Editor
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try {
                     var reward = root.GetComponent<CReward>() ?? root.AddComponent<CReward>();
-                    SetReward(reward, CurrencyType.ResearchData, name == "Heavy" ? 4 : 1, null);
+                    SetReward(reward, CurrencyType.MutationPoints, name == "Heavy" ? 4 : 1, null);
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 } finally { PrefabUtility.UnloadPrefabContents(root); }
             }

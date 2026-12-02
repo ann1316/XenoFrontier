@@ -161,10 +161,13 @@ namespace SpartaPlanet.Combat
         private void CalculateStats(int stage, MonsterStatBonus bonus)
         {
             // Recalculate from Inspector base values, never from the previous pool lease's results.
-            int growth = Mathf.Clamp(stage - 1, 0, 100);
-            finalMaxHP = Mathf.Max(1, Mathf.RoundToInt(maxHP + maxHP * 0.18f * growth + bonus.hp));
-            finalAttackDamage = Mathf.Max(1, Mathf.RoundToInt(attackDamage + attackDamage * 0.1f * growth + bonus.attackDamage));
-            finalMoveSpeed = Mathf.Max(0.01f, moveSpeed + bonus.moveSpeed);
+            var stages = SpartaPlanet.World.StageManager.Instance;
+            float healthMultiplier = stages ? stages.HealthMultiplier(stage) : 1f + .18f * Mathf.Max(0, stage - 1);
+            float damageMultiplier = stages ? stages.DamageMultiplier(stage) : 1f + .1f * Mathf.Max(0, stage - 1);
+            float speedMultiplier = stages ? stages.SpeedMultiplier(stage) : 1f + .02f * Mathf.Max(0, stage - 1);
+            finalMaxHP = Mathf.Max(1, Mathf.RoundToInt(maxHP * healthMultiplier + bonus.hp));
+            finalAttackDamage = Mathf.Max(1, Mathf.RoundToInt(attackDamage * damageMultiplier + bonus.attackDamage));
+            finalMoveSpeed = Mathf.Max(0.01f, moveSpeed * speedMultiplier + bonus.moveSpeed);
             finalAttackRange = Mathf.Max(0f, attackRange + bonus.attackRange);
             finalAttackInterval = Mathf.Max(0.05f, attackInterval + bonus.attackInterval);
         }
@@ -188,6 +191,15 @@ namespace SpartaPlanet.Combat
                 attackTimer -= finalAttackInterval;
                 AttackBase(targetBase, finalAttackDamage);
             }
+        }
+
+        public void ApplyStageLevel(int level)
+        {
+            float remainingHealth = finalMaxHP > 0 ? currentHP / (float)finalMaxHP : 1f;
+            difficulty = Mathf.Max(1, level);
+            CalculateStats(difficulty, statBonus);
+            currentHP = Mathf.Clamp(Mathf.RoundToInt(finalMaxHP * remainingHealth), 1, finalMaxHP);
+            RefreshBar();
         }
 
         private void MoveTowardBase(float baseDistance)
@@ -223,6 +235,7 @@ namespace SpartaPlanet.Combat
             try
             {
                 GetComponent<CReward>().Grant();
+                GetComponent<CStagePointReward>()?.Grant();
                 GetComponent<CWeaponDrop>().Roll();
                 OnDeath();
             }
@@ -237,7 +250,8 @@ namespace SpartaPlanet.Combat
         {
             var child = cloning.Create(prefab, position, Quaternion.identity);
             child.Initialize(targetBase);
-            child.ConfigureRoute(null, difficulty, statBonus);
+            int childLevel = SpartaPlanet.World.StageManager.Instance ? SpartaPlanet.World.StageManager.Instance.StageLevel : difficulty;
+            child.ConfigureRoute(null, childLevel, statBonus);
             path.CopyRemainingTo(child.Path);
             return child;
         }

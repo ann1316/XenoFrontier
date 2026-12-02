@@ -17,6 +17,17 @@ namespace SpartaPlanet.Combat
         public float SpawnInterval => spawnInterval;
         public float Elapsed => timer;
         public int NextType => nextType;
+        public System.Collections.Generic.IReadOnlyList<Monster> MonsterPrefabs => monsterPrefabs;
+        public void ApplyStageLevel(int level, int beaconCount)
+        {
+            float progress = spawnInterval > 0 ? timer / spawnInterval : 0;
+            difficulty = Mathf.Max(1, level);
+            var stages = SpartaPlanet.World.StageManager.Instance;
+            float multiplier = stages ? stages.SpawnRateMultiplier : 1f + .08f * (difficulty - 1);
+            spawnInterval = Mathf.Max(.1f, Mathf.Max(1, beaconCount) * 5f / multiplier);
+            maxAlive = Mathf.Clamp(30 + difficulty * 3, 30, 90);
+            timer = Mathf.Clamp01(progress) * spawnInterval;
+        }
         public void RestoreProgress(float seconds,int next) { timer=Mathf.Clamp(seconds,0,spawnInterval);nextType=Mathf.Max(0,next); }
         private void Awake() => cloning = GetComponent<CClone>();
         private void OnEnable() { timer = 0; nextType = 0; }
@@ -31,8 +42,7 @@ namespace SpartaPlanet.Combat
                 public void Configure(DefenseBase station,Vector2[] points,int stage,int beaconCount,int index)
         {
             targetBase=station;route=points;difficulty=stage;
-            spawnInterval=beaconCount*Mathf.Max(1.2f,5f/(1+.08f*(stage-1)));
-            maxAlive=Mathf.Clamp(30+stage*3,30,90);
+            ApplyStageLevel(stage,beaconCount);
             timer=spawnInterval*(index/(float)beaconCount);nextType=index;
         }
         public Monster SpawnNext()

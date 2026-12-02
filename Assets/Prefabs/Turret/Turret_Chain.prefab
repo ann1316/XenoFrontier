@@ -320,6 +320,8 @@ GameObject:
   - component: {fileID: 6536075160558670640}
   - component: {fileID: 1818295671661649261}
   - component: {fileID: 7683153104626108029}
+  - component: {fileID: 7965596521240747730}
+  - component: {fileID: 3436616248900020337}
   m_Layer: 0
   m_Name: Turret_Chain
   m_TagString: Untagged
@@ -392,15 +394,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.ChainTurret
   defendedBase: {fileID: 0}
-  head: {fileID: 8270728556961244234}
-  muzzle: {fileID: 6729051861836461312}
-  bulletPrefab: {fileID: 3649612405253404179, guid: e4333edf9a1b466cae4024bfedeab27f, type: 3}
   range: 6
   fireInterval: 1
   baseDamage: 10
-  bulletSpeed: 10
   level: 1
-  kind: 2
+  grade: 1
+  isBaseTurret: 0
+  upgradeBaseCost: 20
+  maximumLevel: 20
+  head: {fileID: 8270728556961244234}
+  muzzle: {fileID: 6729051861836461312}
+  bulletPrefab: {fileID: 3649612405253404179, guid: e4333edf9a1b466cae4024bfedeab27f, type: 3}
+  bulletSpeed: 10
   blastRadius: 1.5
   chainRange: 3
   chainTargets: 3
@@ -418,6 +423,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CBuildFootprint
   radius: 0.6
+--- !u!114 &7965596521240747730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7097820704203654075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34feb31ad1ca894bb1af86a9c1afc40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CAdditionalProjectile
+  projectilePrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
+  speed: 10
+--- !u!114 &3436616248900020337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7097820704203654075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1a4de33853c4048a16fd3d97576925, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CCombatPower
 --- !u!1 &7400293043440832493
 GameObject:
   m_ObjectHideFlags: 0

@@ -180,6 +180,7 @@ namespace SpartaPlanet.Editor
         [MenuItem("Tools/SpartaPlanet/Verify Research")]
         public static void Verify()
         {
+            if (ProgressionTools.WarnLegacyVerification()) return;
             if(EditorApplication.isPlayingOrWillChangePlaymode)return;
             PlayerPrefs.DeleteKey("SpartaPlanet.Research.v1.Verification");
             SessionState.SetBool(TestKey,true);SessionState.SetInt(PhaseKey,1);EditorApplication.isPlaying=true;

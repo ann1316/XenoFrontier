@@ -136,6 +136,8 @@ GameObject:
   - component: {fileID: 8642456389183847815}
   - component: {fileID: 7141499227425096509}
   - component: {fileID: 3459536157139847628}
+  - component: {fileID: 550741724613631179}
+  - component: {fileID: 955437902340402132}
   m_Layer: 0
   m_Name: Turret_Basic
   m_TagString: Untagged
@@ -208,19 +210,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Combat.BasicTurret
   defendedBase: {fileID: 0}
-  head: {fileID: 5490872310019678129}
-  muzzle: {fileID: 9053940191283286113}
-  bulletPrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
   range: 6
   fireInterval: 0.5
   baseDamage: 10
-  bulletSpeed: 10
   level: 1
-  kind: 0
+  grade: 1
+  isBaseTurret: 0
+  upgradeBaseCost: 20
+  maximumLevel: 20
+  head: {fileID: 5490872310019678129}
+  muzzle: {fileID: 9053940191283286113}
+  bulletPrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
+  bulletSpeed: 10
   blastRadius: 1.5
-  chainRange: 3
-  chainTargets: 3
-  chainMultiplier: 1.2
   explosiveBulletPrefab: {fileID: 3649612405253404179, guid: bd8e4d3717ed40018a90a2b5979cbbe3, type: 3}
 --- !u!114 &3459536157139847628
 MonoBehaviour:
@@ -235,6 +237,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CBuildFootprint
   radius: 0.6
+--- !u!114 &550741724613631179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5055868378817336644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34feb31ad1ca894bb1af86a9c1afc40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CAdditionalProjectile
+  projectilePrefab: {fileID: 3649612405253404179, guid: 4b9ae047a009ee642acf07fe4cd391da, type: 3}
+  speed: 10
+--- !u!114 &955437902340402132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5055868378817336644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1a4de33853c4048a16fd3d97576925, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CCombatPower
 --- !u!1 &5531001761130538237
 GameObject:
   m_ObjectHideFlags: 0

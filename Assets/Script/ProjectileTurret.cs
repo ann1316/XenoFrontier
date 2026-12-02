@@ -13,6 +13,7 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(0.1f)] private float blastRadius = 1.5f;
 
         private CClone cloning;
+        private CAdditionalProjectile additionalProjectile;
         private float cooldown;
         public override float AttackCooldown => cooldown;
         public override void RestoreCooldown(float seconds) => cooldown = Mathf.Clamp(seconds, 0, EffectiveInterval);
@@ -20,7 +21,11 @@ namespace SpartaPlanet.Combat
         public override float EffectiveBlastRadius => blastRadius * Equipment.BlastMultiplier;
         protected virtual TurretBullet ProjectilePrefab => bulletPrefab;
 
-        protected sealed override void OnInitialized() => cloning = GetComponent<CClone>();
+        protected sealed override void OnInitialized()
+        {
+            cloning = GetComponent<CClone>();
+            additionalProjectile = GetComponent<CAdditionalProjectile>();
+        }
         protected sealed override void ResetAttackState() => cooldown = 0f;
 
         protected sealed override void TickAttack(float deltaTime)
@@ -44,6 +49,8 @@ namespace SpartaPlanet.Combat
             var bullet = cloning.Create(ProjectilePrefab, position, Quaternion.identity);
             bullet.Launch(CurrentTarget, Damage, bulletSpeed, DefendedBase);
             ConfigureProjectile(bullet);
+            if (additionalProjectile)
+                additionalProjectile.Fire(CurrentTarget, position);
             cooldown = EffectiveInterval;
             ShotsFired++;
         }

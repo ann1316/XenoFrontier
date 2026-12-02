@@ -9,6 +9,8 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(1)] private float chainMultiplier = 1.2f;
 
         public override TurretKind Kind => TurretKind.Chain;
+        public int ChainTargets => chainTargets;
+        public float ChainMultiplier => chainMultiplier;
 
         protected override void ConfigureProjectile(TurretBullet bullet)
         {

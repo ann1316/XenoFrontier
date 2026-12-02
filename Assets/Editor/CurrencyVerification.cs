@@ -64,22 +64,22 @@ namespace SpartaPlanet.Editor
             {
                 var prefab=AssetDatabase.LoadAssetAtPath<Monster>(CurrencySetup.MonsterPath(kind));
                 var monster=clone.Create(prefab,station.transform.position+Vector3.right*3,Quaternion.identity);monster.Initialize(station);
-                int before=wallet.GetBalance(CurrencyType.ResearchData);
+                int before=wallet.GetBalance(CurrencyType.MutationPoints);
                 monster.TakeDamage(monster.MaxHP-1);
-                Check(wallet.GetBalance(CurrencyType.ResearchData)==before,"Nonlethal damage paid a reward.");
+                Check(wallet.GetBalance(CurrencyType.MutationPoints)==before,"Nonlethal damage paid a reward.");
                 monster.TakeDamage(1); monster.TakeDamage(999);
-                Check(wallet.GetBalance(CurrencyType.ResearchData)==before+(kind=="Heavy"?4:1),"Death reward wrong or duplicated.");
+                Check(wallet.GetBalance(CurrencyType.MutationPoints)==before+(kind=="Heavy"?4:1),"Death reward wrong or duplicated.");
                 yield return null;
                 if(kind=="Splitter") {
                     var children=Monster.Active.Where(x=>x && x.IsFragment).ToArray(); Check(children.Length==2,"Expected two fragments.");
                     foreach(var child in children){child.TakeDamage(999);child.TakeDamage(999);}
-                    Check(wallet.GetBalance(CurrencyType.ResearchData)==before+3,"Splitter family must pay exactly 3.");
+                    Check(wallet.GetBalance(CurrencyType.MutationPoints)==before+3,"Splitter family must pay exactly 3.");
                     yield return null;
                 }
             }
             var cleanup=clone.Create(AssetDatabase.LoadAssetAtPath<Monster>(CurrencySetup.MonsterPath("Normal")),Vector3.zero,Quaternion.identity);
-            int prior=wallet.GetBalance(CurrencyType.ResearchData); UnityEngine.Object.Destroy(cleanup.gameObject); yield return null;
-            Check(prior==wallet.GetBalance(CurrencyType.ResearchData),"Despawn incorrectly pays a reward.");
+            int prior=wallet.GetBalance(CurrencyType.MutationPoints); UnityEngine.Object.Destroy(cleanup.gameObject); yield return null;
+            Check(prior==wallet.GetBalance(CurrencyType.MutationPoints),"Despawn incorrectly pays a reward.");
             checks.Add("Normal=1, Heavy=4, Splitter parent + two fragments=3; repeated lethal damage and cleanup never duplicate rewards.");
             int iron=wallet.GetBalance(CurrencyType.Iron); collector.enabled=true;
             float end=Time.time+collector.Interval+.1f; while(Time.time<end)yield return null;

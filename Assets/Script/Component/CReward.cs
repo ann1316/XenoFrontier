@@ -12,16 +12,22 @@ public sealed class CReward : MonoBehaviour
         [Min(1)] public int amount;
     }
     [SerializeField] private CurrencyManager wallet;
-    [SerializeField] private CurrencyType currency = CurrencyType.ResearchData;
+    [SerializeField] private CurrencyType currency = CurrencyType.Iron;
     [SerializeField, Min(1)] private int amount = 1;
     [SerializeField] private ExtraReward[] additionalRewards = System.Array.Empty<ExtraReward>();
     public CurrencyType Currency => currency;
     public int Amount => amount;
-    public bool Grant()
+    public int LastGrantedAmount { get; private set; }
+    public bool Grant(float multiplier = 1f)
     {
+        LastGrantedAmount = 0;
         var recipient = wallet ? wallet : CurrencyManager.Instance;
-        if (!recipient) return false;
-        bool granted = recipient.TryAdd(currency, amount);
+        if (!recipient)
+            return false;
+        if (currency == CurrencyType.SupplyPoints && PermanentUpgradeManager.Instance)
+            multiplier *= PermanentUpgradeManager.Instance.SupplyMultiplier;
+        bool granted = recipient.TryAddScaled(currency, amount, multiplier, out int paid);
+        LastGrantedAmount = paid;
         foreach (var extra in additionalRewards)
             granted |= recipient.TryAdd(extra.currency, extra.amount);
         return granted;
