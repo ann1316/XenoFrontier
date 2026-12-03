@@ -12,6 +12,7 @@ public sealed class OfflineProgressHUD : MonoBehaviour
     [SerializeField] private Button close;
     private float previousTimeScale;
     private float nextPowerRefresh;
+    private OfflineProgressResult shownResult;
     public bool IsOpen => panel && panel.activeSelf;
 
     private void Awake()
@@ -25,6 +26,8 @@ public sealed class OfflineProgressHUD : MonoBehaviour
 
     private void Update()
     {
+        if (manager.LastResult != shownResult)
+            Show();
         if (!power || Time.unscaledTime < nextPowerRefresh)
             return;
         nextPowerRefresh = Time.unscaledTime + .5f;
@@ -43,6 +46,8 @@ public sealed class OfflineProgressHUD : MonoBehaviour
     private void Show()
     {
         var result = manager.LastResult;
+        if (GameFlowManager.Instance && !GameFlowManager.Instance.IsPlaying)
+            return;
         if (result == null || result.elapsedSeconds < manager.Settings.resultPopupSeconds || IsOpen)
             return;
         summary.text = "자동 탐사시간: " + Duration(result.elapsedSeconds)
@@ -50,8 +55,9 @@ public sealed class OfflineProgressHUD : MonoBehaviour
             + (result.capped ? " (보상 누적한도)" : "")
             + "\n스테이지 " + result.startLevel + "  ->  " + result.endLevel
             + "\n광물  +" + result.minerals.ToString("N0")
-            + "\n연구 표본 +" + result.supplyPoints.ToString("N0");
+            + "\n연구표본 +" + result.researchSpecimens.ToString("N0");
         previousTimeScale = Time.timeScale;
+        shownResult = result;
         Time.timeScale = 0;
         panel.SetActive(true);
     }

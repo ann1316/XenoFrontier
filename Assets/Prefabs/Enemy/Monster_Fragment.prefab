@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 202703215344335581}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.32, y: 0.32, z: 0.32}
+  m_LocalPosition: {x: 0, y: -0.16, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3030243366138219091}
@@ -81,8 +81,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 2ebce3ece1cdc8d4aba6997b71a1eed0, type: 3}
-  m_Color: {r: 0.72, g: 0.35, b: 0.9, a: 1}
+  m_Sprite: {fileID: 1765141952, guid: b436a25d8aa031344bedfc3af900b2fa, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -291,7 +291,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4635990442366542126
 Transform:
   m_ObjectHideFlags: 0
@@ -325,7 +325,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2874644805746411838
 Transform:
   m_ObjectHideFlags: 0
@@ -421,6 +421,9 @@ GameObject:
   - component: {fileID: 5430536331493321281}
   - component: {fileID: 6575890554917531164}
   - component: {fileID: 7993709198559108913}
+  - component: {fileID: 688551686775786689}
+  - component: {fileID: 1279070180881555679}
+  - component: {fileID: 4756506415924073863}
   m_Layer: 0
   m_Name: Monster_Fragment
   m_TagString: Untagged
@@ -614,3 +617,56 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CStagePointReward
   pointsPerUnit: 3
+--- !u!95 &688551686775786689
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8174881569157637392}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ee0375b38267cfd44bd893e5a93a6abc, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1279070180881555679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8174881569157637392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a739f38ffbd710b41974c8d3d4c1e417, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CSpriteAnimation
+  animator: {fileID: 688551686775786689}
+  spriteRenderer: {fileID: 6442183387630848267}
+  attackClip: {fileID: 7400000, guid: d067ba1ea28f79b4fab308476378ac78, type: 2}
+  deathClip: {fileID: 7400000, guid: 7fdb2626391414747b32464ff066647f, type: 2}
+  artworkFacesLeft: 0
+  attackImpactFraction: 0.5
+  corpseHoldSeconds: 0.25
+--- !u!114 &4756506415924073863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8174881569157637392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2742a981d038fe4c86ad8c98c45041d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHealthBar

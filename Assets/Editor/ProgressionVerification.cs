@@ -191,7 +191,7 @@ namespace SpartaPlanet.Editor
             Check(mutation.ImportProgress(originalMutation), "Restore the isolated fixture after migration checks");
             long points = TotalPoints(stages);
             wallet.TryAdd(CurrencyType.Iron, 100);
-            wallet.TryAdd(CurrencyType.SupplyPoints, 10);
+            wallet.TryAdd(CurrencyType.ResearchSpecimens, 10);
             Check(TotalPoints(stages) == points, "Debug wallet changes do not grant mining/kill stage points");
             int minerals = wallet.GetBalance(CurrencyType.Iron);
             collector.Produce();
@@ -249,12 +249,12 @@ namespace SpartaPlanet.Editor
             wallet.TryAdd(CurrencyType.MutationPoints, 50);
             Check(mutation.TryPurchase(mutation.Catalog[0]) && mutation.TryPurchase(mutation.Catalog[1]), "Mutation points purchase both repeatable effects");
             Check(TotalPoints(stages) == points, "Buying upgrades never grants stage points");
-            wallet.RestoreAccount(CurrencyType.SupplyPoints, 0, 0);
-            wallet.RestoreRemainder(CurrencyType.SupplyPoints, 0);
+            wallet.RestoreAccount(CurrencyType.ResearchSpecimens, 0, 0);
+            wallet.RestoreRemainder(CurrencyType.ResearchSpecimens, 0);
             var rewardEnemy = Spawn("Normal", new Vector3(100, 100));
             for (int i = 0; i < 10; i++)
                 rewardEnemy.GetComponent<CReward>().Grant();
-            Check(wallet.GetBalance(CurrencyType.SupplyPoints) == 11,
+            Check(wallet.GetBalance(CurrencyType.ResearchSpecimens) == 11,
                 "A +10% supply multiplier pays 11 points for ten base-1 rewards without rounding every kill away");
             ClearEnemies();
 
@@ -311,7 +311,7 @@ namespace SpartaPlanet.Editor
                 run.TryPurchase(definition);
             Check(build.TryDeploy("saved", FreePosition(build, 0), out var storedTurret), "Deploy an owned turret before saving");
             storedTurret.enabled = false;
-            wallet.RestoreRemainder(CurrencyType.SupplyPoints, .6);
+            wallet.RestoreRemainder(CurrencyType.ResearchSpecimens, .6);
             Check(save.SaveNow(), "New stage and upgrade state is saved atomically");
             Check(hud.TryToggleAt(station.transform.position) && hud.IsOpen, "Base click opens the new five-upgrade UI");
             Canvas.ForceUpdateCanvases();

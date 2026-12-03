@@ -16,8 +16,19 @@ namespace SpartaPlanet.Combat
         private bool launched;
         private bool hit;
         private int poisonDamage;
+        private CImpactEmitter impactEmitter;
+        private SpriteRenderer visual;
 
-        public abstract TurretKind Kind { get; }
+        protected void Awake()
+        {
+            impactEmitter = GetComponent<CImpactEmitter>();
+            visual = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        public abstract TurretKind Kind
+        {
+            get;
+        }
         protected Monster Target => target;
         protected int TargetVersion => targetVersion;
         protected int Damage => damage;
@@ -39,7 +50,9 @@ namespace SpartaPlanet.Combat
             ResetImpactState();
         }
 
-        protected virtual void ResetImpactState() { }
+        protected virtual void ResetImpactState()
+        {
+        }
 
         // Retain the public configuration contract, but reject a mismatched concrete prefab.
         public void Configure(TurretKind attackKind, float radius, float bounceRange, int targets, float multiplier, int poison)
@@ -49,13 +62,13 @@ namespace SpartaPlanet.Combat
 
             poisonDamage = poison;
             ConfigureImpact(radius, bounceRange, targets, multiplier);
-            var sprite = GetComponentInChildren<SpriteRenderer>();
-            if (sprite)
-                sprite.color = ProjectileColor;
+            if (visual)
+                visual.color = Color.white;
         }
 
-        protected virtual Color ProjectileColor => Color.yellow;
-        protected virtual void ConfigureImpact(float radius, float bounceRange, int targets, float multiplier) { }
+        protected virtual void ConfigureImpact(float radius, float bounceRange, int targets, float multiplier)
+        {
+        }
 
         public void Launch(Monster victim, int amount, float moveSpeed, DefenseBase owner)
         {
@@ -78,10 +91,16 @@ namespace SpartaPlanet.Combat
                 return;
             }
 
+            Vector2 direction = target.transform.position - transform.position;
+            if (direction.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             Vector2 next = Vector2.MoveTowards(transform.position, target.transform.position, speed * Time.deltaTime);
             transform.position = new Vector3(next.x, next.y, transform.position.z);
             if ((next - (Vector2)target.transform.position).sqrMagnitude <= 0.01f)
+            {
+                impactEmitter?.Emit(target.transform.position);
                 ResolveImpact(target.transform.position);
+            }
         }
 
         protected abstract void ResolveImpact(Vector2 position);

@@ -9,7 +9,10 @@ namespace SpartaPlanet.World
     [DefaultExecutionOrder(-90), DisallowMultipleComponent]
     public sealed class StageManager : MonoBehaviour
     {
-        public static StageManager Instance { get; private set; }
+        public static StageManager Instance
+        {
+            get; private set;
+        }
         [Header("Scene references")]
         [SerializeField] private MapManager map;
         [SerializeField] private DefenseBase station;
@@ -38,12 +41,24 @@ namespace SpartaPlanet.World
         private int sessionSeed;
         private int transitionFrame = -1;
         public event Action Changed;
-        public int CurrentPlanet { get; private set; }
+        public int CurrentPlanet
+        {
+            get; private set;
+        }
         public int CurrentStage => CurrentPlanet; // Serialized v1 saves and existing Editor callers use this as planet index.
         public int StageLevel { get; private set; } = 1;
-        public long StagePoints { get; private set; }
-        public int CurrentSeed { get; private set; }
-        public bool IsTransitioning { get; private set; }
+        public long StagePoints
+        {
+            get; private set;
+        }
+        public int CurrentSeed
+        {
+            get; private set;
+        }
+        public bool IsTransitioning
+        {
+            get; private set;
+        }
         public string LastError { get; private set; } = "";
         public MapManager Map => map;
         public bool Ready => CurrentPlanet > 0 && !IsTransitioning;
@@ -74,6 +89,8 @@ namespace SpartaPlanet.World
 
         private void Start()
         {
+            if (GameFlowManager.Instance && !GameFlowManager.Instance.IsBypassed)
+                return;
             if (SaveManager.Instance)
                 SaveManager.Instance.StartSession();
             else
@@ -94,6 +111,16 @@ namespace SpartaPlanet.World
 
         public void NextStage() => NextPlanet();
         public void NextPlanet()
+        {
+            if (GameFlowManager.Instance && !GameFlowManager.Instance.IsBypassed)
+            {
+                GameFlowManager.Instance.Travel();
+                return;
+            }
+            CommitNextPlanet();
+        }
+
+        public void CommitNextPlanet()
         {
             if (!Ready || Time.frameCount == transitionFrame)
                 return;
@@ -191,6 +218,8 @@ namespace SpartaPlanet.World
                 CPooledObject.Release(monster.gameObject);
             foreach (var bullet in FindObjectsByType<TurretBullet>())
                 CPooledObject.Release(bullet.gameObject);
+            foreach (var effect in FindObjectsByType<CImpactEffect>())
+                CPooledObject.Release(effect.gameObject);
             foreach (var pickup in FindObjectsByType<WeaponPickup>(FindObjectsInactive.Include))
                 Remove(pickup.gameObject);
             foreach (var turret in FindObjectsByType<BaseTurret>(FindObjectsInactive.Include))

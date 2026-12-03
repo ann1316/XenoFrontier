@@ -18,6 +18,9 @@ namespace SpartaPlanet.Combat
         [SerializeField] private TurretInventorySlot slotPrefab;
         [SerializeField] private List<TurretInventorySlot> slots = new List<TurretInventorySlot>();
         [SerializeField] private Text capacityLabel, supplyLabel, messageLabel, tooltipText, dragText, detailText;
+        [SerializeField] private Image dragIcon;
+        [SerializeField] private UITheme theme;
+        private Text toggleLabel;
         private string draggingId;
         private string tooltipId;
         private bool wasAbleToAct;
@@ -30,13 +33,15 @@ namespace SpartaPlanet.Combat
 
         private void Awake()
         {
-            if (!inventory || !construction || !inventoryPanel) return;
+            if (!inventory || !construction || !inventoryPanel)
+                return;
             toggleButton.onClick.AddListener(Toggle);
             closeButton.onClick.AddListener(Close);
             supplyButton.onClick.AddListener(RequestSupply);
             upgradeButton.onClick.AddListener(UpgradeSelected);
             recallButton.onClick.AddListener(RecallSelected);
             EnsureSlots();
+            toggleLabel = toggleButton.GetComponentInChildren<Text>();
             HideTooltip();
             EndItemDrag();
             inventoryPanel.SetActive(false);
@@ -44,10 +49,13 @@ namespace SpartaPlanet.Combat
 
         private void OnEnable()
         {
-            if (!inventory || !construction || !wallet) return;
+            if (!inventory || !construction || !wallet)
+                return;
             inventory.Changed += Refresh;
-            if (RunUpgradeManager.Instance) RunUpgradeManager.Instance.Changed += Refresh;
-            if (PermanentUpgradeManager.Instance) PermanentUpgradeManager.Instance.Changed += Refresh;
+            if (RunUpgradeManager.Instance)
+                RunUpgradeManager.Instance.Changed += Refresh;
+            if (PermanentUpgradeManager.Instance)
+                PermanentUpgradeManager.Instance.Changed += Refresh;
             construction.Changed += Refresh;
             wallet.Changed += OnWalletChanged;
             Refresh();
@@ -55,11 +63,16 @@ namespace SpartaPlanet.Combat
 
         private void OnDisable()
         {
-            if (inventory) inventory.Changed -= Refresh;
-            if (RunUpgradeManager.Instance) RunUpgradeManager.Instance.Changed -= Refresh;
-            if (PermanentUpgradeManager.Instance) PermanentUpgradeManager.Instance.Changed -= Refresh;
-            if (construction) construction.Changed -= Refresh;
-            if (wallet) wallet.Changed -= OnWalletChanged;
+            if (inventory)
+                inventory.Changed -= Refresh;
+            if (RunUpgradeManager.Instance)
+                RunUpgradeManager.Instance.Changed -= Refresh;
+            if (PermanentUpgradeManager.Instance)
+                PermanentUpgradeManager.Instance.Changed -= Refresh;
+            if (construction)
+                construction.Changed -= Refresh;
+            if (wallet)
+                wallet.Changed -= OnWalletChanged;
             EndItemDrag();
             HideTooltip();
         }
@@ -68,10 +81,12 @@ namespace SpartaPlanet.Combat
 
         public void Toggle()
         {
-            if (IsOpen) Close();
+            if (IsOpen)
+                Close();
             else
             {
-                if (researchHUD) researchHUD.Close();
+                if (researchHUD)
+                    researchHUD.Close();
                 inventoryPanel.SetActive(true);
                 Refresh();
             }
@@ -109,14 +124,16 @@ namespace SpartaPlanet.Combat
         private void RecallSelected()
         {
             var item = inventory.FindDeployed(construction.Selected);
-            if (item != null) inventory.TryRecall(item.Id);
+            if (item != null)
+                inventory.TryRecall(item.Id);
             Refresh();
         }
 
         public void ClickItem(string id)
         {
             HideTooltip();
-            if (inventory.Find(id) == null || !construction.CanAct) return;
+            if (inventory.Find(id) == null || !construction.CanAct)
+                return;
             construction.BeginPlacement(id);
             Refresh();
         }
@@ -124,41 +141,67 @@ namespace SpartaPlanet.Combat
         public void BeginItemDrag(string id, Vector2 screenPosition)
         {
             var item = inventory.Find(id);
-            if (item == null || item.IsDeployed || !inventory.CanAct) return;
+            if (item == null || !inventory.CanAct)
+                return;
             construction.Cancel();
             draggingId = id;
             construction.SetInventoryDragging(true);
             HideTooltip();
             dragGhost.gameObject.SetActive(true);
             dragGhost.SetAsLastSibling();
-            dragText.text = item.Kind + " G" + item.Grade;
+            dragText.text = UITheme.TurretName(item.Kind) + " G" + item.Grade;
+            if (dragIcon)
+            {
+                dragIcon.sprite = theme ? theme.TurretIcon(item.Kind) : construction.Plan(construction.PlanIndex(item.Kind)).icon;
+                dragIcon.color = Color.white;
+                dragIcon.preserveAspect = true;
+            }
             MoveItemDrag(screenPosition);
         }
 
         public void MoveItemDrag(Vector2 screenPosition)
         {
-            if (IsDragging) PositionOverlay(dragGhost, screenPosition);
+            if (IsDragging)
+                PositionOverlay(dragGhost, screenPosition);
         }
 
         public void DropItem(string targetId)
         {
-            if (!IsDragging) return;
+            var target = inventory.Find(targetId);
+            if (target != null)
+                DropOnSlot(target.SlotIndex);
+        }
+
+        public void DropOnSlot(int index)
+        {
+            if (!IsDragging)
+                return;
             string source = draggingId;
             EndItemDrag();
-            inventory.TryMerge(source, targetId);
+            var target = inventory.AtSlot(index);
+            if (target != null && inventory.CanMerge(source, target.Id, out _))
+                inventory.TryMerge(source, target.Id);
+            else
+                inventory.TryMoveToSlot(source, index);
             Refresh();
         }
 
         public void EndItemDrag()
         {
             draggingId = null;
-            if (dragGhost) dragGhost.gameObject.SetActive(false);
-            if (construction) construction.SetInventoryDragging(false);
+            if (dragGhost)
+                dragGhost.gameObject.SetActive(false);
+            if (construction)
+                construction.SetInventoryDragging(false);
         }
 
         public void ShowTooltip(string id, Vector2 screenPosition)
         {
-            if (IsDragging || !IsOpen || inventory.Find(id) == null) { HideTooltip(); return; }
+            if (IsDragging || !IsOpen || inventory.Find(id) == null)
+            {
+                HideTooltip();
+                return;
+            }
             tooltipId = id;
             tooltipText.text = Describe(id);
             tooltip.gameObject.SetActive(true);
@@ -169,15 +212,18 @@ namespace SpartaPlanet.Combat
         public void HideTooltip()
         {
             tooltipId = null;
-            if (tooltip) tooltip.gameObject.SetActive(false);
+            if (tooltip)
+                tooltip.gameObject.SetActive(false);
         }
 
         public string Describe(string id)
         {
             var item = inventory.Find(id);
-            if (item == null) return "";
+            if (item == null)
+                return "";
             int index = construction.PlanIndex(item.Kind);
-            if (index < 0) return "포탑 정보를 찾을 수 없습니다.";
+            if (index < 0)
+                return "포탑 정보를 찾을 수 없습니다.";
             var prefab = construction.Plan(index).prefab;
             string stats = item.Kind == TurretKind.Slow
                 ? "감속 범위: " + prefab.GetComponent<CSlowAura>().PreviewRadius(item.Grade, item.UpgradeLevel).ToString("0.00")
@@ -214,7 +260,8 @@ namespace SpartaPlanet.Combat
                 slot.transform.SetParent(slotRoot, false);
                 slots.Add(slot);
             }
-            for (int i = 0; i < slots.Count; i++) slots[i].gameObject.SetActive(i < wanted);
+            for (int i = 0; i < slots.Count; i++)
+                slots[i].gameObject.SetActive(i < wanted);
             var grid = slotRoot.GetComponent<GridLayoutGroup>();
             int columns = Mathf.Max(1, grid.constraintCount);
             int rows = Mathf.CeilToInt(wanted / (float)columns);
@@ -223,26 +270,30 @@ namespace SpartaPlanet.Combat
 
         private void Refresh()
         {
-            if (!inventory || !construction || !wallet || !inventoryPanel) return;
+            if (!inventory || !construction || !wallet || !inventoryPanel)
+                return;
             EnsureSlots();
             for (int i = 0; i < slots.Count; i++)
             {
-                var item = i < inventory.Count ? inventory.Items[i] : null;
+                var item = inventory.AtSlot(i);
                 int index = item != null ? construction.PlanIndex(item.Kind) : -1;
                 slots[i].Bind(this, item, index >= 0 ? construction.Plan(index) : null,
-                    item != null && construction.PendingItemId == item.Id);
+                    item != null && construction.PendingItemId == item.Id, i);
             }
             capacityLabel.text = "보급 · 보관함   " + inventory.Count + " / " + inventory.Capacity;
-            supplyLabel.text = "보급 요청 · " + inventory.SupplyCost + " SP";
-            toggleButton.GetComponentInChildren<Text>().text = "보급 · 보관함   " + inventory.Count + "/" + inventory.Capacity;
+            supplyLabel.text = "보급 요청 · 연구표본 " + inventory.ResearchSpecimenCost + "개";
+            if (toggleLabel)
+                toggleLabel.text = "보급 · 보관함   " + inventory.Count + "/" + inventory.Capacity;
             supplyButton.interactable = inventory.CanRequestSupply(out string reason);
             messageLabel.text = inventory.Count >= inventory.Capacity ? reason
                 : construction.IsBuilding ? construction.Message : inventory.LastMessage;
             RefreshSelectedTurret();
             if (!string.IsNullOrEmpty(tooltipId))
             {
-                if (inventory.Find(tooltipId) == null) HideTooltip();
-                else tooltipText.text = Describe(tooltipId);
+                if (inventory.Find(tooltipId) == null)
+                    HideTooltip();
+                else
+                    tooltipText.text = Describe(tooltipId);
             }
         }
 
@@ -250,7 +301,8 @@ namespace SpartaPlanet.Combat
         {
             var turret = construction.Selected;
             detailPanel.gameObject.SetActive(turret && !construction.IsBuilding);
-            if (!turret) return;
+            if (!turret)
+                return;
             var item = inventory.FindDeployed(turret);
             detailText.text = UITheme.TurretName(turret.Kind) + " · G" + turret.Grade + " · Lv." + turret.Level
                 + (turret.Kind == TurretKind.Slow ? "\n감속 범위 " + turret.GetComponent<CSlowAura>().Radius.ToString("0.00")
@@ -265,26 +317,38 @@ namespace SpartaPlanet.Combat
 
         private void Update()
         {
-            if (!construction || !inventoryPanel) return;
-            if (wasAbleToAct != construction.CanAct) { wasAbleToAct = construction.CanAct; Refresh(); }
+            if (!construction || !inventoryPanel)
+                return;
+            if (wasAbleToAct != construction.CanAct)
+            {
+                wasAbleToAct = construction.CanAct;
+                Refresh();
+            }
             if (!construction.CanAct || construction.ResearchOpen)
             {
                 EndItemDrag();
                 HideTooltip();
-                if (construction.ResearchOpen) inventoryPanel.SetActive(false);
+                if (construction.ResearchOpen)
+                    inventoryPanel.SetActive(false);
             }
-            if (IsDragging && !construction.InventoryDragging) EndItemDrag();
+            if (IsDragging && !construction.InventoryDragging)
+                EndItemDrag();
         }
 
         public static Color GradeColor(int grade)
         {
             switch (grade)
             {
-                case 1: return new Color(0.5f, 0.65f, 0.75f);
-                case 2: return new Color(0.25f, 0.8f, 0.45f);
-                case 3: return new Color(0.2f, 0.6f, 1f);
-                case 4: return new Color(0.75f, 0.4f, 1f);
-                default: return new Color(1f, 0.7f, 0.2f);
+                case 1:
+                    return new Color(0.5f, 0.65f, 0.75f);
+                case 2:
+                    return new Color(0.25f, 0.8f, 0.45f);
+                case 3:
+                    return new Color(0.2f, 0.6f, 1f);
+                case 4:
+                    return new Color(0.75f, 0.4f, 1f);
+                default:
+                    return new Color(1f, 0.7f, 0.2f);
             }
         }
 

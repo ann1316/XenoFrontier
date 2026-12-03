@@ -12,7 +12,6 @@ namespace SpartaPlanet.Combat
         private int remainingTargets = 1;
 
         public override TurretKind Kind => TurretKind.Chain;
-        protected override Color ProjectileColor => new Color(0.75f, 0.4f, 1f);
 
         protected override void ResetImpactState()
         {

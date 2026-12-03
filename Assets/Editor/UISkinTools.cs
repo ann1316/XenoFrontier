@@ -17,7 +17,7 @@ namespace SpartaPlanet.Editor
         public static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/UISkin"));
         private static UITheme theme;
         private static readonly string[] FrameNames = { "Panel", "Cyan", "Amber", "Violet", "Slot", "Selected", "Track", "Fill" };
-        private static readonly string[] IconNames = { "Mineral", "Supply", "Mutation", "Base", "Basic", "Explosive", "Chain", "Slow", "Damage", "Speed", "Mining", "ExtraBullet" };
+        private static readonly string[] IconNames = { "Mineral", "ResearchSpecimen", "Mutation", "Base", "Basic", "Explosive", "Chain", "Slow", "Damage", "Speed", "Mining", "ExtraBullet" };
 
         static UISkinTools() => EditorApplication.update += Poll;
 
@@ -293,7 +293,7 @@ namespace SpartaPlanet.Editor
             foreach (string child in new[] { "TopLine", "Title", "Subtitle" })
                 panel.Find(child).gameObject.SetActive(false);
             var accounts = new SerializedObject(Find<CurrencyManager>());
-            string[] names = { "광물", "보급", "돌연변이" };
+            string[] names = { "광물", "연구표본", "돌연변이" };
             Color[] colors = { new Color(0.45f, 0.88f, 1f), new Color(1f, 0.75f, 0.3f), new Color(0.83f, 0.5f, 1f) };
             for (int i = 0; i < 3; i++)
             {
@@ -358,7 +358,7 @@ namespace SpartaPlanet.Editor
             Frame(panel, UIFrameKind.Panel);
             TextAt("Capacity", panel, 20, 12, 468, 32, "보급 · 보관함  0 / 24", 21);
             ButtonAt("Close", panel, 502, 14, 32, 32, "×", UIFrameKind.Slot);
-            ButtonAt("RequestSupply", panel, 20, 52, 512, 42, "보급 요청 · 5 SP", UIFrameKind.Amber);
+            ButtonAt("RequestSupply", panel, 20, 52, 512, 42, "보급 요청 · 연구표본 5개", UIFrameKind.Amber);
             TextAt("Hint", panel, 20, 493, 512, 22, "같은 종류 · 등급의 미배치 포탑을 드래그하여 합성", 12);
             var viewport = Rect("Viewport", panel, 20, 108, 512, 378);
             viewport.GetComponent<Image>().color = new Color(0.02f, 0.04f, 0.07f, 0.3f);
@@ -367,7 +367,7 @@ namespace SpartaPlanet.Editor
             grid.cellSize = new Vector2(78, 88);
             grid.spacing = new Vector2(8, 8);
             grid.constraintCount = 6;
-            TextAt("Message", panel, 20, 516, 512, 18, "몬스터를 처치하여 보급 포인트를 획득하세요.", 11);
+            TextAt("Message", panel, 20, 516, 512, 18, "몬스터를 처치하여 연구표본을 획득하세요.", 11);
             var detail = Rect("TurretDetails", hud.transform, 0, 0, 430, 142);
             Place(detail, Vector2.zero, Vector2.zero, new Vector2(278, 18), new Vector2(430, 142));
             Frame(detail, UIFrameKind.Panel);
@@ -449,9 +449,9 @@ namespace SpartaPlanet.Editor
 
         private static void ConfigureLabels()
         {
-            string[] files = { "Run_AllDamage", "Run_AllFireRate", "Run_MiningSpeed", "Mutation_AdditionalProjectile", "Mutation_SupplyReward" };
-            string[] names = { "포탑 공격력", "포탑 공격속도", "채굴 속도", "추가 투사체", "보급 보상" };
-            string[] descriptions = { "모든 포탑의 피해량 증가", "모든 포탑의 공격속도 증가", "자원 생산 주기 단축", "추가 탄환의 피해 배율 증가", "몬스터 처치 보급량 증가" };
+            string[] files = { "Run_AllDamage", "Run_AllFireRate", "Run_MiningSpeed", "Mutation_AdditionalProjectile", "Mutation_ResearchSpecimenReward" };
+            string[] names = { "포탑 공격력", "포탑 공격속도", "채굴 속도", "추가 투사체", "연구표본 획득량" };
+            string[] descriptions = { "모든 포탑의 피해량 증가", "모든 포탑의 공격속도 증가", "자원 생산 주기 단축", "추가 탄환의 피해 배율 증가", "몬스터 처치 연구표본 획득량 증가" };
             for (int i = 0; i < files.Length; i++)
             {
                 var definition = AssetDatabase.LoadAssetAtPath<SpartaPlanet.Research.ResearchDefinition>("Assets/Settings/" + files[i] + ".asset");

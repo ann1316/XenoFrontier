@@ -38,12 +38,19 @@ namespace SpartaPlanet.Combat
         private CPointerInput pointer;
         private string pendingItemId;
 
-        public BaseTurret Selected { get; private set; }
+        public BaseTurret Selected
+        {
+            get; private set;
+        }
         public string Message { get; private set; } = "Request supplies, then click a stored turret to place it.";
         public event Action Changed;
-        public bool CanAct => !transitionLocked && station && !station.IsDestroyed;
+        public bool CanAct => !transitionLocked && station && !station.IsDestroyed
+            && (!GameFlowManager.Instance || GameFlowManager.Instance.IsPlaying);
         public bool IsBuilding => !string.IsNullOrEmpty(pendingItemId);
-        public bool InventoryDragging { get; private set; }
+        public bool InventoryDragging
+        {
+            get; private set;
+        }
         public bool ResearchOpen => researchHUD && researchHUD.IsOpen;
         public string PendingItemId => pendingItemId;
         public int PlanCount => plans.Length;
@@ -59,22 +66,29 @@ namespace SpartaPlanet.Combat
         private void Start()
         {
             Select(null);
-            if (preview) preview.enabled = false;
+            if (preview)
+                preview.enabled = false;
         }
 
         public void SetTransitionLocked(bool value)
         {
             transitionLocked = value;
-            if (value) Cancel();
+            if (value)
+                Cancel();
             Changed?.Invoke();
         }
 
         public void SetInventoryDragging(bool value) => InventoryDragging = value;
-        public void Say(string value) { Message = value; Changed?.Invoke(); }
+        public void Say(string value)
+        {
+            Message = value;
+            Changed?.Invoke();
+        }
 
         public bool IsPlanUnlocked(int index)
         {
-            if (index < 0 || index >= plans.Length) return false;
+            if (index < 0 || index >= plans.Length)
+                return false;
             var manager = PermanentUpgradeManager.Instance;
             return !plans[index].requiredResearch
                 || (manager && manager.IsInCatalog(plans[index].requiredResearch) && manager.Level(plans[index].requiredResearch) > 0);
@@ -83,17 +97,24 @@ namespace SpartaPlanet.Combat
         public bool BeginPlacement(string id)
         {
             var item = inventory ? inventory.Find(id) : null;
-            if (!CanAct || item == null) return false;
+            if (!CanAct || item == null)
+                return false;
             if (item.IsDeployed)
             {
                 Cancel();
                 Select(item.Deployed);
                 return false;
             }
-            if (PlanIndex(item.Kind) < 0) { Say("Turret definition missing."); return false; }
-            if (researchHUD) researchHUD.Close();
+            if (PlanIndex(item.Kind) < 0)
+            {
+                Say("Turret definition missing.");
+                return false;
+            }
+            if (researchHUD)
+                researchHUD.Close();
             Selected = null;
             pendingItemId = id;
+            ConfigurePreview(plans[PlanIndex(item.Kind)]);
             Say("Place " + item.Kind + " G" + item.Grade + " on green ground. Right-click / Esc cancels.");
             return true;
         }
@@ -101,9 +122,14 @@ namespace SpartaPlanet.Combat
         // Compatibility for callers that select by type; only an already-owned turret can be placed.
         public void BeginBuild(int index)
         {
-            if (!inventory || index < 0 || index >= plans.Length) return;
+            if (!inventory || index < 0 || index >= plans.Length)
+                return;
             var item = inventory.FindUndeployed(plans[index].kind);
-            if (item == null) { Say("Request supplies to acquire this turret first."); return; }
+            if (item == null)
+            {
+                Say("Request supplies to acquire this turret first.");
+                return;
+            }
             BeginPlacement(item.Id);
         }
 
@@ -111,8 +137,10 @@ namespace SpartaPlanet.Combat
         {
             pendingItemId = null;
             InventoryDragging = false;
-            if (preview) preview.enabled = false;
-            if (researchHUD) researchHUD.Close();
+            if (preview)
+                preview.enabled = false;
+            if (researchHUD)
+                researchHUD.Close();
             Select(null);
             Say("Placement cancelled. Stored turrets are kept.");
         }
@@ -120,7 +148,8 @@ namespace SpartaPlanet.Combat
         public void Select(BaseTurret turret)
         {
             Selected = turret;
-            if (turret && researchHUD) researchHUD.Close();
+            if (turret && researchHUD)
+                researchHUD.Close();
             Changed?.Invoke();
         }
 
@@ -133,23 +162,41 @@ namespace SpartaPlanet.Combat
         private bool CanPlaceInternal(int index, Vector2 position, bool restoring, out string reason)
         {
             reason = "";
-            if (!restoring && !CanAct) { reason = "Placement unavailable."; return false; }
+            if (!restoring && !CanAct)
+            {
+                reason = "Placement unavailable.";
+                return false;
+            }
             if (index < 0 || index >= plans.Length || !plans[index].prefab || !terrain)
-            { reason = "Placement configuration missing."; return false; }
+            {
+                reason = "Placement configuration missing.";
+                return false;
+            }
 
             var footprint = plans[index].prefab.GetComponent<CBuildFootprint>();
-            if (!footprint) { reason = "Turret footprint missing."; return false; }
+            if (!footprint)
+            {
+                reason = "Turret footprint missing.";
+                return false;
+            }
             float radius = footprint.Radius;
             var bounds = map && map.Layout != null ? map.MapBounds : terrain.bounds;
-            if (map && !map.CanBuild(position, radius, out reason)) return false;
+            if (map && !map.CanBuild(position, radius, out reason))
+                return false;
             if (position.x - radius < bounds.min.x || position.x + radius > bounds.max.x
                 || position.y - radius < bounds.min.y || position.y + radius > bounds.max.y)
-            { reason = "Outside the build area."; return false; }
+            {
+                reason = "Outside the build area.";
+                return false;
+            }
 
-            foreach (var obstacle in FindObjectsByType<CBuildFootprint>(FindObjectsInactive.Include))
+            foreach (var obstacle in CBuildFootprint.Active)
                 if (obstacle.gameObject.activeInHierarchy
-                    && Vector2.Distance(position, obstacle.transform.position) < radius + obstacle.Radius + 0.05f)
-                { reason = "Space occupied. Keep turrets apart."; return false; }
+                    && (position - (Vector2)obstacle.transform.position).sqrMagnitude < Mathf.Pow(radius + obstacle.Radius + 0.05f, 2f))
+                {
+                    reason = "Space occupied. Keep turrets apart.";
+                    return false;
+                }
             return true;
         }
 
@@ -163,10 +210,18 @@ namespace SpartaPlanet.Combat
         {
             built = null;
             var item = inventory ? inventory.Find(id) : null;
-            if ((!restoring && !CanAct) || item == null || item.IsDeployed) { Say("This turret is not available in storage."); return false; }
+            if ((!restoring && !CanAct) || item == null || item.IsDeployed)
+            {
+                Say("This turret is not available in storage.");
+                return false;
+            }
             int index = PlanIndex(item.Kind);
             position = Snap(position);
-            if (!CanPlaceInternal(index, position, restoring, out string reason)) { Say(reason); return false; }
+            if (!CanPlaceInternal(index, position, restoring, out string reason))
+            {
+                Say(reason);
+                return false;
+            }
 
             var instance = cloning.Create(plans[index].prefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
             instance.Initialize(station);
@@ -178,7 +233,8 @@ namespace SpartaPlanet.Combat
             }
             built = instance;
             pendingItemId = null;
-            if (preview) preview.enabled = false;
+            if (preview)
+                preview.enabled = false;
             Select(built);
             Say(item.Kind + " G" + item.Grade + " deployed. No placement cost.");
             return true;
@@ -187,9 +243,11 @@ namespace SpartaPlanet.Combat
         public bool TryBuild(int index, Vector2 position, out BaseTurret built)
         {
             built = null;
-            if (!inventory || index < 0 || index >= plans.Length) return false;
+            if (!inventory || index < 0 || index >= plans.Length)
+                return false;
             var item = inventory.Find(pendingItemId);
-            if (item == null || item.Kind != plans[index].kind) item = inventory.FindUndeployed(plans[index].kind);
+            if (item == null || item.Kind != plans[index].kind)
+                item = inventory.FindUndeployed(plans[index].kind);
             return item != null && TryDeploy(item.Id, position, out built);
         }
 
@@ -198,44 +256,87 @@ namespace SpartaPlanet.Combat
             if (selection)
             {
                 selection.enabled = Selected;
-                if (Selected) selection.transform.position = Selected.transform.position;
+                if (Selected)
+                    selection.transform.position = Selected.transform.position;
             }
-            if (!CanAct) { if (preview) preview.enabled = false; return; }
-            if (Mouse.current == null || !worldCamera || InventoryDragging) return;
+            if (!CanAct)
+            {
+                if (preview)
+                    preview.enabled = false;
+                return;
+            }
+            if (Mouse.current == null || !worldCamera || InventoryDragging)
+                return;
             if (Mouse.current.rightButton.wasPressedThisFrame
                 || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame))
-            { Cancel(); return; }
+            {
+                Cancel();
+                return;
+            }
 
             Vector2 screen = Mouse.current.position.ReadValue();
-            if (!pointer.IsInsideView(worldCamera, screen)) return;
+            if (!pointer.IsInsideView(worldCamera, screen))
+            {
+                if (preview)
+                    preview.enabled = false;
+                return;
+            }
             bool overUI = pointer.IsOverUI(screen);
             Vector2 point = pointer.GroundPoint(worldCamera, screen);
             if (IsBuilding)
             {
                 var item = inventory.Find(pendingItemId);
-                if (item == null || item.IsDeployed) { Cancel(); return; }
-                point = Snap(point);
-                bool valid = CanPlace(PlanIndex(item.Kind), point, out _);
-                if (preview)
+                if (item == null || item.IsDeployed)
                 {
-                    preview.enabled = !overUI;
-                    preview.transform.position = new Vector3(point.x, point.y, 0f);
-                    preview.color = valid ? new Color(0.25f, 1f, 0.4f, 0.4f) : new Color(1f, 0.2f, 0.2f, 0.45f);
+                    Cancel();
+                    return;
                 }
-                if (!overUI && Mouse.current.leftButton.wasPressedThisFrame) TryDeploy(item.Id, point, out _);
+                point = Snap(point);
+                RefreshPreview(point, overUI);
+                if (!overUI && Mouse.current.leftButton.wasPressedThisFrame)
+                    TryDeploy(item.Id, point, out _);
                 return;
             }
 
-            if (overUI || !Mouse.current.leftButton.wasPressedThisFrame) return;
-            if (researchHUD && researchHUD.TryToggleAt(point)) return;
+            if (overUI || !Mouse.current.leftButton.wasPressedThisFrame)
+                return;
+            if (researchHUD && researchHUD.TryToggleAt(point))
+                return;
             BaseTurret nearest = null;
             float best = 0.75f;
-            foreach (var turret in FindObjectsByType<BaseTurret>())
+            foreach (var turret in BaseTurret.Active)
             {
                 float distance = Vector2.Distance(point, turret.transform.position);
-                if (distance < best) { nearest = turret; best = distance; }
+                if (distance < best)
+                {
+                    nearest = turret;
+                    best = distance;
+                }
             }
             Select(nearest == Selected ? null : nearest);
+        }
+
+        private void ConfigurePreview(TurretPlan plan)
+        {
+            if (!preview || !plan.icon)
+                return;
+            preview.sprite = plan.icon;
+            preview.drawMode = SpriteDrawMode.Simple;
+            preview.sortingOrder = 90;
+            float width = plan.prefab.GetComponent<CBuildFootprint>().Radius * 2f;
+            preview.transform.localScale = Vector3.one * (width / Mathf.Max(0.01f, plan.icon.bounds.size.x));
+        }
+
+        public void RefreshPreview(Vector2 point, bool overUI)
+        {
+            var item = inventory.Find(pendingItemId);
+            if (!preview || item == null)
+                return;
+            point = Snap(point);
+            bool valid = CanPlace(PlanIndex(item.Kind), point, out _);
+            preview.enabled = !overUI && CanAct;
+            preview.transform.position = new Vector3(point.x, point.y, 0f);
+            preview.color = valid ? new Color(0.3f, 1f, 0.5f, 0.7f) : new Color(1f, 0.2f, 0.2f, 0.7f);
         }
     }
 }

@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8812843421412116862}
   - component: {fileID: 3649612405253404179}
   - component: {fileID: 2739954663860504816}
+  - component: {fileID: 3490291226593677429}
+  - component: {fileID: 3817796206246662333}
   m_Layer: 0
   m_Name: ExplosiveBullet
   m_TagString: Untagged
@@ -29,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.18, y: 0.18, z: 0.18}
+  m_LocalScale: {x: 0.35, y: 0.35, z: 0.35}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -83,8 +85,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 50
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 2ebce3ece1cdc8d4aba6997b71a1eed0, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.16, a: 1}
+  m_Sprite: {fileID: 1650243805, guid: 42422811f3e782b43bba8f6e27578df9, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -118,3 +120,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fef85ebcd5cd364bb56bb0bf7841369, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPooledObject
+--- !u!114 &3490291226593677429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8982547133281218912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5992fcb8790a57b41813b757bd3df480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CClone
+--- !u!114 &3817796206246662333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8982547133281218912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9508f94af84e4bb47a76478106aa4fbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CImpactEmitter
+  prefab: {fileID: 642822258163923, guid: 119541fe9a398c547b2260c824a665bc, type: 3}

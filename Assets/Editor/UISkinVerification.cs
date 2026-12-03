@@ -35,6 +35,11 @@ namespace SpartaPlanet.Editor
                 if (state == PlayModeStateChange.EnteredEditMode)
                 {
                     routine = null;
+                    if (SessionState.GetBool(PendingKey, false))
+                    {
+                        SessionState.SetBool(ResearchTools.TestKey, false);
+                        SessionState.SetBool(SaveTools.TestKey, false);
+                    }
                     SessionState.SetBool(PendingKey, false);
                 }
             };
@@ -121,7 +126,7 @@ namespace SpartaPlanet.Editor
             Check(!SaveManager.Instance && !Find<SaveManager>().enabled, "Player save manager is disabled for isolated verification");
             var wallet = Find<CurrencyManager>();
             wallet.TryAdd(CurrencyType.Iron, 100000);
-            wallet.TryAdd(CurrencyType.SupplyPoints, 10000);
+            wallet.TryAdd(CurrencyType.ResearchSpecimens, 10000);
             wallet.TryAdd(CurrencyType.MutationPoints, 10000);
             var inventory = Find<TurretInventoryManager>();
             var hud = Find<ArsenalHUD>();
@@ -131,6 +136,7 @@ namespace SpartaPlanet.Editor
             var permanent = Find<PermanentUpgradeManager>();
             run.ResetAll();
             permanent.ResetAll();
+            VerifyResearchSpecimens(wallet, inventory, permanent);
             string[] items = Enumerable.Range(0, 8).Select(i => "{\"id\":\"ui" + i + "\",\"kind\":" + (i < 2 ? 0 : i % 4) + ",\"grade\":" + (i < 2 ? 1 : 1 + i % 4) + ",\"upgradeLevel\":1}").ToArray();
             Check(inventory.ImportProgress("{\"version\":1,\"items\":[" + string.Join(",", items) + "]}"), "Test inventory imported");
             yield return null;
@@ -143,10 +149,10 @@ namespace SpartaPlanet.Editor
             yield return null;
             Check(hud.IsOpen && hud.Slots.Count == 24, "Storage opens with 24 slots");
             Check(hud.Slots[0].GetComponent<CUIFrame>() != null, "Runtime slots use themed prefab");
-            int before = wallet.GetBalance(CurrencyType.SupplyPoints);
+            int before = wallet.GetBalance(CurrencyType.ResearchSpecimens);
             CheckClickable(hud.SupplyButton, "Supply button receives pointer input without overlays");
             hud.SupplyButton.onClick.Invoke();
-            Check(inventory.Count == 9 && wallet.GetBalance(CurrencyType.SupplyPoints) == before - inventory.SupplyCost, "Supply button grants turret and charges exact cost");
+            Check(inventory.Count == 9 && wallet.GetBalance(CurrencyType.ResearchSpecimens) == before - inventory.ResearchSpecimenCost, "Supply button grants turret and charges exact cost");
             hud.ShowTooltip("ui0", new Vector2(Screen.width * .6f, Screen.height * .6f));
             Check(hud.TooltipVisible, "Turret information tooltip opens");
             capture = Capture("02-storage");
@@ -195,6 +201,89 @@ namespace SpartaPlanet.Editor
             Check(hud.IsOpen && !research.IsOpen, "Storage closes upgrade panel to avoid overlap");
             hud.Close();
             Finish(true);
+        }
+
+        private static void VerifyResearchSpecimens(CurrencyManager wallet, TurretInventoryManager inventory, PermanentUpgradeManager permanent)
+        {
+            Check((int)CurrencyType.ResearchSpecimens == 5, "Renamed currency retains the saved numeric ID 5");
+            var account = Enumerable.Range(0, wallet.AccountCount).Select(wallet.GetAccount)
+                .Single(a => a.type == CurrencyType.ResearchSpecimens);
+            Check(account.displayName == "연구표본", "Wallet uses the research specimen display name");
+            Check(inventory.ResearchSpecimenCost == 5, "Existing serialized request cost survives the field rename");
+            var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI_ResearchSpecimen.png");
+            var theme = AssetDatabase.LoadAssetAtPath<UITheme>("Assets/Settings/FrontierUI.asset");
+            Check(icon && theme.Icon(1) == icon, "Currency theme uses the fossil specimen icon");
+
+            var legacy = ReadLegacySpecimenFixture().offline;
+            Check(Math.Abs(legacy.researchSpecimensPerKill - 2.75) < 0.000001, "Old checksummed JSON reward rate migrates without changing the source save");
+            string currentJson = JsonUtility.ToJson(legacy);
+            Check(currentJson.Contains("researchSpecimensPerKill") && !currentJson.Contains("supplyPerKill"), "New snapshots serialize only the new field name");
+
+            var definition = permanent.Catalog.Single(d => d.effects.Any(e => e.kind == SpartaPlanet.Research.ResearchEffectKind.ResearchSpecimenReward));
+            Check(permanent.ImportProgress("{\"version\":2,\"points\":10000,\"earned\":10000,\"entries\":[{\"id\":\"mutation_supply_reward\",\"level\":5}]}"), "Existing upgrade save imports");
+            Check(permanent.Level(definition) == 5 && Mathf.Approximately(permanent.ResearchSpecimenMultiplier, 1.5f), "Purchased specimen reward levels remain active after rename");
+            var rewardObject = new GameObject("Specimen Reward Verification");
+            try
+            {
+                var reward = rewardObject.AddComponent<CReward>();
+                var data = new SerializedObject(reward);
+                data.FindProperty("currency").intValue = (int)CurrencyType.ResearchSpecimens;
+                data.FindProperty("amount").intValue = 10;
+                data.ApplyModifiedPropertiesWithoutUndo();
+                int before = wallet.GetBalance(CurrencyType.ResearchSpecimens);
+                Check(reward.Grant() && wallet.GetBalance(CurrencyType.ResearchSpecimens) == before + 15, "Monster reward applies the preserved specimen multiplier");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(rewardObject);
+                permanent.ResetAll();
+            }
+            var save = Find<SaveManager>();
+            var fixture = save.Capture();
+            var start = new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Utc);
+            fixture.savedUtc = start.ToString("O");
+            fixture.hasOfflineSnapshot = true;
+            fixture.offline.combatPower = 100;
+            fixture.offline.researchSpecimensPerKill = legacy.researchSpecimensPerKill;
+            var result = OfflineProgressCalculator.Calculate(fixture, start.AddMinutes(10), Find<OfflineProgressManager>().Settings);
+            Check(result.researchSpecimens > 0, "Migrated rate still earns research specimens during offline settlement");
+            var hud = Find<ArsenalHUD>();
+            Check(hud.SupplyButton.GetComponentInChildren<Text>().text.Contains("연구표본"), "Request button displays the new resource name");
+            foreach (var label in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Check(!System.Text.RegularExpressions.Regex.IsMatch(label.text, @"Supply\s+Points|보급\s*(포인트|점수)|\bSP\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+                    "No retired currency text on " + label.name);
+            }
+        }
+
+        [Serializable]
+        private sealed class SpecimenEnvelope
+        {
+            public int version = 1;
+            public string payload;
+            public string checksum;
+        }
+
+        private static SaveManager.Progress ReadLegacySpecimenFixture()
+        {
+            var save = Find<SaveManager>();
+            var fixture = save.Capture();
+            fixture.offline.researchSpecimensPerKill = 2.75;
+            string payload = JsonUtility.ToJson(fixture).Replace("\"researchSpecimensPerKill\"", "\"supplyPerKill\"");
+            string checksum;
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                checksum = Convert.ToBase64String(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload)));
+            }
+            string path = Path.Combine(UISkinTools.Output, "legacy-specimen-fixture.json");
+            Directory.CreateDirectory(UISkinTools.Output);
+            string original = JsonUtility.ToJson(new SpecimenEnvelope { payload = payload, checksum = checksum });
+            File.WriteAllText(path, original);
+            var reader = typeof(SaveManager).GetMethod("TryRead", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            object[] arguments = { path, null };
+            Check((bool)reader.Invoke(save, arguments), "Real save reader accepts the old checksummed payload");
+            Check(File.ReadAllText(path) == original, "Loading does not rewrite the legacy save file");
+            return (SaveManager.Progress)arguments[1];
         }
     }
 }

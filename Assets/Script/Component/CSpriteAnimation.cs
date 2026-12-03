@@ -5,7 +5,10 @@ using UnityEngine;
 [DisallowMultipleComponent, RequireComponent(typeof(Animator))]
 public sealed class CSpriteAnimation : MonoBehaviour
 {
-    public enum Motion { Idle, Move, Attack, Death }
+    public enum Motion
+    {
+        Idle, Move, Attack, Death
+    }
 
     [Header("Animator references")]
     [SerializeField] private Animator animator;
@@ -39,20 +42,24 @@ public sealed class CSpriteAnimation : MonoBehaviour
 
     private void Awake()
     {
-        if (!animator) animator = GetComponent<Animator>();
+        if (!animator)
+            animator = GetComponent<Animator>();
     }
 
     private void OnEnable()
     {
-        if (!animator) animator = GetComponent<Animator>();
-        if (animator) animator.enabled = true;
+        if (!animator)
+            animator = GetComponent<Animator>();
+        if (animator)
+            animator.enabled = true;
         ResetPlayback();
     }
 
     private void OnDisable()
     {
         ResetPlayback();
-        if (animator) animator.enabled = false;
+        if (animator)
+            animator.enabled = false;
     }
 
     public void ResetPlayback()
@@ -60,8 +67,10 @@ public sealed class CSpriteAnimation : MonoBehaviour
         onFinished = null;
         corpseElapsed = 0f;
         currentMotion = Motion.Idle;
-        if (spriteRenderer) spriteRenderer.flipX = false;
-        if (!Ready || !gameObject.activeInHierarchy || !animator.enabled) return;
+        if (spriteRenderer)
+            spriteRenderer.flipX = false;
+        if (!Ready || !gameObject.activeInHierarchy || !animator.enabled)
+            return;
         animator.ResetTrigger(AttackParameter);
         animator.ResetTrigger(DeathParameter);
         animator.SetBool(AliveParameter, true);
@@ -73,35 +82,43 @@ public sealed class CSpriteAnimation : MonoBehaviour
 
     public void SetLocomotion(Vector2 direction, bool moving)
     {
-        if (currentMotion == Motion.Death || !Ready) return;
+        if (currentMotion == Motion.Death || !Ready)
+            return;
         SetFacing(direction);
         Motion next = moving ? Motion.Move : Motion.Idle;
-        if (currentMotion == next) return;
+        if (currentMotion == next)
+            return;
         bool interruptingAttack = currentMotion == Motion.Attack;
         currentMotion = next;
         animator.SetBool(MovingParameter, moving);
-        if (interruptingAttack) animator.Play(moving ? MoveState : IdleState, 0, 0f);
+        if (interruptingAttack)
+            animator.Play(moving ? MoveState : IdleState, 0, 0f);
         animator.Update(0f);
     }
 
     /// <summary>Align the clip impact pose with the existing monster damage timer.</summary>
     public void PrepareAttack(Vector2 direction, float timeUntilImpact, float interval)
     {
-        if (currentMotion == Motion.Death || !Ready) return;
+        if (currentMotion == Motion.Death || !Ready)
+            return;
         SetFacing(direction);
-        if (currentMotion == Motion.Attack) return;
+        if (currentMotion == Motion.Attack)
+            return;
         SetLocomotion(direction, false);
-        if (!attackClip) return;
+        if (!attackClip)
+            return;
         float duration = Mathf.Min(attackClip.length, Mathf.Max(0.01f, interval * 0.9f));
         float lead = duration * attackImpactFraction;
-        if (timeUntilImpact > lead) return;
+        if (timeUntilImpact > lead)
+            return;
         StartAction(duration, Mathf.Max(0f, lead - timeUntilImpact) / duration);
     }
 
     /// <summary>React to an action that already happened; animation never applies gameplay damage.</summary>
     public void PlayAction(float duration)
     {
-        if (!isActiveAndEnabled || !Ready || !attackClip || currentMotion == Motion.Death) return;
+        if (!isActiveAndEnabled || !Ready || !attackClip || currentMotion == Motion.Death)
+            return;
         StartAction(Mathf.Max(0.01f, duration), 0f);
     }
 
@@ -121,7 +138,8 @@ public sealed class CSpriteAnimation : MonoBehaviour
 
     public bool PlayDeath(Action completed)
     {
-        if (!HasDeath) return false;
+        if (!HasDeath)
+            return false;
         currentMotion = Motion.Death;
         onFinished = completed;
         corpseElapsed = 0f;
@@ -140,13 +158,16 @@ public sealed class CSpriteAnimation : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!Ready || !animator.enabled) return;
+        if (!Ready || !animator.enabled)
+            return;
         var state = animator.GetCurrentAnimatorStateInfo(0);
         if (currentMotion == Motion.Attack && state.shortNameHash != AttackState && !animator.IsInTransition(0))
             currentMotion = animator.GetBool(MovingParameter) ? Motion.Move : Motion.Idle;
-        if (currentMotion != Motion.Death || state.shortNameHash != DeathState || state.normalizedTime < 1f) return;
+        if (currentMotion != Motion.Death || state.shortNameHash != DeathState || state.normalizedTime < 1f)
+            return;
         corpseElapsed += Time.deltaTime;
-        if (corpseElapsed < corpseHoldSeconds) return;
+        if (corpseElapsed < corpseHoldSeconds)
+            return;
         Action completed = onFinished;
         onFinished = null;
         completed?.Invoke();

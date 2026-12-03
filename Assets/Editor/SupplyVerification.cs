@@ -99,7 +99,7 @@ namespace SpartaPlanet.Editor
             {
                 SessionState.SetBool("SpartaPlanet.Supply.Preview", false);
                 Seed(inventory, Item("previewA", 0, 1), Item("previewB", 0, 1), Item("previewC", 1, 2), Item("previewD", 2, 3));
-                wallet.TryAdd(CurrencyType.SupplyPoints, 100);
+                wallet.TryAdd(CurrencyType.ResearchSpecimens, 100);
                 wallet.TryAdd(CurrencyType.Iron, 200);
                 hud.Toggle();
                 yield break;
@@ -125,24 +125,24 @@ namespace SpartaPlanet.Editor
                 EditorApplication.isPlaying = false;
                 yield break;
             }
-            Check(wallet.AccountCount == 3, "Only Minerals, Supply Points and Research Data accounts are active");
-            int supplyBefore = wallet.GetBalance(CurrencyType.SupplyPoints);
+            Check(wallet.AccountCount == 3, "Only Minerals, 연구표본 and Research Data accounts are active");
+            int specimensBefore = wallet.GetBalance(CurrencyType.ResearchSpecimens);
             int ironBefore = wallet.GetBalance(CurrencyType.Iron);
             Find<ResourceCollector>().GetComponent<CReward>().Grant();
-            Check(wallet.GetBalance(CurrencyType.Iron) > ironBefore && wallet.GetBalance(CurrencyType.SupplyPoints) == supplyBefore, "Mining grants only minerals");
+            Check(wallet.GetBalance(CurrencyType.Iron) > ironBefore && wallet.GetBalance(CurrencyType.ResearchSpecimens) == specimensBefore, "Mining grants only minerals");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ArsenalSetup.PrefabPath("Monster_Normal")).GetComponent<Monster>();
             var monster = build.GetComponent<CClone>().Create(prefab, new Vector3(100, 100), Quaternion.identity);
             monster.Initialize(station);
             int researchBefore = wallet.GetBalance(CurrencyType.MutationPoints);
             int reward = monster.GetComponent<CReward>().Amount;
             monster.TakeDamage(100000); monster.TakeDamage(100000);
-            Check(wallet.GetBalance(CurrencyType.SupplyPoints) == supplyBefore + reward && wallet.GetBalance(CurrencyType.MutationPoints) == researchBefore + reward, "A kill pays separate supply and research rewards exactly once");
+            Check(wallet.GetBalance(CurrencyType.ResearchSpecimens) == specimensBefore + reward && wallet.GetBalance(CurrencyType.MutationPoints) == researchBefore + reward, "A kill pays separate supply and research rewards exactly once");
             Check(!monster.GetComponent<CWeaponDrop>().enabled, "Legacy weapon drops are disabled");
-            wallet.TrySpend(CurrencyType.SupplyPoints, wallet.GetBalance(CurrencyType.SupplyPoints));
+            wallet.TrySpend(CurrencyType.ResearchSpecimens, wallet.GetBalance(CurrencyType.ResearchSpecimens));
             wallet.TryAdd(CurrencyType.Iron, 10000);
             wallet.TryAdd(CurrencyType.MutationPoints, 1000);
             Check(!inventory.TryRequestSupply(out _) && inventory.Count == 0, "Minerals and research cannot pay for supply");
-            wallet.TryAdd(CurrencyType.SupplyPoints, 1000);
+            wallet.TryAdd(CurrencyType.ResearchSpecimens, 1000);
             var settings = new SerializedObject(inventory);
             var weights = settings.FindProperty("gradeWeights");
             for (int i = 0; i < weights.arraySize; i++) weights.GetArrayElementAtIndex(i).intValue = i == 0 ? 1 : 0;
@@ -150,10 +150,10 @@ namespace SpartaPlanet.Editor
             for (int i = 0; i < build.PlanCount; i++) build.Plan(i).supplyWeight = build.Plan(i).kind == TurretKind.Basic ? 1 : 0;
             ironBefore = wallet.GetBalance(CurrencyType.Iron); researchBefore = wallet.GetBalance(CurrencyType.MutationPoints);
             hud.Toggle(); hud.SupplyButton.onClick.Invoke();
-            Check(inventory.Count == 1 && wallet.GetBalance(CurrencyType.SupplyPoints) == 1000 - inventory.SupplyCost, "Supply UI grants one turret and charges only supply points");
+            Check(inventory.Count == 1 && wallet.GetBalance(CurrencyType.ResearchSpecimens) == 1000 - inventory.ResearchSpecimenCost, "Supply UI grants one turret and charges only research specimens");
             for (int i = 1; i < inventory.Capacity; i++) Check(inventory.TryRequestSupply(out _), "Supply acquisition " + (i + 1));
-            supplyBefore = wallet.GetBalance(CurrencyType.SupplyPoints);
-            Check(!inventory.TryRequestSupply(out _) && inventory.Count == inventory.Capacity && wallet.GetBalance(CurrencyType.SupplyPoints) == supplyBefore, "Full storage rejects requests without spending");
+            specimensBefore = wallet.GetBalance(CurrencyType.ResearchSpecimens);
+            Check(!inventory.TryRequestSupply(out _) && inventory.Count == inventory.Capacity && wallet.GetBalance(CurrencyType.ResearchSpecimens) == specimensBefore, "Full storage rejects requests without spending");
             Check(inventory.Items.Select(item => item.Id).Distinct().Count() == inventory.Count, "Every owned turret has a unique identity");
             Check(wallet.GetBalance(CurrencyType.Iron) == ironBefore && wallet.GetBalance(CurrencyType.MutationPoints) == researchBefore, "Supply never spends minerals or research");
 
@@ -220,11 +220,11 @@ namespace SpartaPlanet.Editor
             while (!stage.Ready) yield return null;
             Freeze();
             Check(inventory.Count == count && inventory.Find("merged").Grade == 2 && inventory.Items.All(i => !i.IsDeployed && i.UpgradeLevel == 1), "Planet travel retains ownership and grades, clears placement and resets run levels");
-            Check(wallet.GetBalance(CurrencyType.SupplyPoints) == 0 && wallet.GetBalance(CurrencyType.MutationPoints) == researchBefore, "Travel resets supply while retaining research");
+            Check(wallet.GetBalance(CurrencyType.ResearchSpecimens) == 0 && wallet.GetBalance(CurrencyType.MutationPoints) == researchBefore, "Travel resets supply while retaining research");
             var exported = inventory.ExportProgress();
             Check(!inventory.ImportProgress("{\"version\":1,\"items\":[" + Item("dup", 0, 1) + "," + Item("dup", 0, 1) + "]}") && inventory.ExportProgress() == exported, "Invalid duplicate save identities cannot replace inventory");
             station.TakeDamage(100000);
-            wallet.TryAdd(CurrencyType.SupplyPoints, 100);
+            wallet.TryAdd(CurrencyType.ResearchSpecimens, 100);
             Check(!inventory.TryRequestSupply(out _) && !build.BeginPlacement("merged") && !inventory.TryMerge("maxA", "maxB"), "Defeat locks supply, placement and merging");
             station.RestoreHealth();
             inventory.SaveProgress();

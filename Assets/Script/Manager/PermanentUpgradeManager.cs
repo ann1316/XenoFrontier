@@ -7,7 +7,10 @@ using UnityEngine;
 [DefaultExecutionOrder(-50), DisallowMultipleComponent]
 public sealed class PermanentUpgradeManager : UpgradeManager
 {
-    public static PermanentUpgradeManager Instance { get; private set; }
+    public static PermanentUpgradeManager Instance
+    {
+        get; private set;
+    }
     [SerializeField] private string saveKey = "SpartaPlanet.Research.v1";
     private bool explosiveEnabled;
 
@@ -16,7 +19,7 @@ public sealed class PermanentUpgradeManager : UpgradeManager
     public override bool IsPermanent => true;
     public bool BaseExplosiveEnabled => explosiveEnabled && Effect(ResearchEffectKind.BaseExplosive) > 0;
     public float AdditionalProjectileRatio => Effect(ResearchEffectKind.AdditionalProjectileDamage);
-    public float SupplyMultiplier => 1f + Effect(ResearchEffectKind.SupplyReward);
+    public float ResearchSpecimenMultiplier => 1f + Effect(ResearchEffectKind.ResearchSpecimenReward);
 
     private string SaveKey
     {

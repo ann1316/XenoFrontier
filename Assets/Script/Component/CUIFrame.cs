@@ -27,7 +27,12 @@ public sealed class CUIFrame : MonoBehaviour
             return;
         Image image = GetComponent<Image>();
         image.sprite = theme.Frame(style);
-        image.type = Image.Type.Sliced;
+        image.type = style == UIFrameKind.Fill ? Image.Type.Filled : Image.Type.Sliced;
+        if (style == UIFrameKind.Fill)
+        {
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.fillOrigin = 0;
+        }
         image.pixelsPerUnitMultiplier = borderScale;
         image.color = tint;
     }

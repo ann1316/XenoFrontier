@@ -383,7 +383,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &41460017360849530
 Transform:
   m_ObjectHideFlags: 0
@@ -423,6 +423,7 @@ GameObject:
   - component: {fileID: 5494191983937256505}
   - component: {fileID: 2308687394778558734}
   - component: {fileID: 8771342705189009883}
+  - component: {fileID: 5598490241943555582}
   m_Layer: 0
   m_Name: Monster_Normal
   m_TagString: Untagged
@@ -657,3 +658,15 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5598490241943555582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8189249851056223383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2742a981d038fe4c86ad8c98c45041d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHealthBar

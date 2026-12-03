@@ -30,9 +30,12 @@ public sealed class ResearchHUD : MonoBehaviour
         close.onClick.AddListener(Close);
         manageTurret.onClick.AddListener(SelectBaseTurret);
         attackMode.onClick.AddListener(manager.ToggleBaseAttack);
-        if (toggleButton) toggleButton.onClick.AddListener(Toggle);
-        if (runTab) runTab.onClick.AddListener(ShowRunUpgrades);
-        if (mutationTab) mutationTab.onClick.AddListener(ShowMutations);
+        if (toggleButton)
+            toggleButton.onClick.AddListener(Toggle);
+        if (runTab)
+            runTab.onClick.AddListener(ShowRunUpgrades);
+        if (mutationTab)
+            mutationTab.onClick.AddListener(ShowMutations);
         RebuildRows();
         Close();
     }

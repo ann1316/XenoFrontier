@@ -101,6 +101,11 @@ namespace SpartaPlanet.Editor
 
         private static void ImportSheet(string path, float pixelsPerUnit)
         {
+            string kind = Path.GetFileNameWithoutExtension(path).Replace("Monster_", "");
+            if (MonsterAnimationInstaller.TryRegisterExisting(kind))
+            {
+                return;
+            }
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (!importer)

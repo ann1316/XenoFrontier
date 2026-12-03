@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace SpartaPlanet.Combat
 {
-    public enum MonsterKind { Normal, Heavy, Splitter }
+    public enum MonsterKind
+    {
+        Normal, Heavy, Splitter
+    }
 
     [System.Serializable]
     public struct MonsterStatBonus
@@ -18,6 +21,7 @@ namespace SpartaPlanet.Combat
     [RequireComponent(typeof(CReward), typeof(CSlowEffect))]
     [RequireComponent(typeof(CWeaponDrop), typeof(CDamageOverTime))]
     [RequireComponent(typeof(CTransform), typeof(Rigidbody2D))]
+    [RequireComponent(typeof(CHealthBar))]
     public abstract class Monster : MonoBehaviour
     {
         private static readonly HashSet<Monster> active = new HashSet<Monster>();
@@ -45,6 +49,11 @@ namespace SpartaPlanet.Combat
         private CSlowEffect slow;
         private Rigidbody2D body;
         private CSpriteAnimation spriteAnimation;
+        private CHealthBar healthBar;
+        private CDamageOverTime damageOverTime;
+        private CReward reward;
+        private CStagePointReward stageReward;
+        private CWeaponDrop weaponDrop;
         private bool simulateBody;
         private Collider2D[] hitColliders;
         private bool[] colliderStates;
@@ -52,7 +61,10 @@ namespace SpartaPlanet.Combat
         private float attackTimer;
         private bool dead;
 
-        public int SpawnVersion { get; private set; }
+        public int SpawnVersion
+        {
+            get; private set;
+        }
         public MonsterKind Kind => kind;
         public bool IsFragment => isFragment;
         public bool IsDead => dead || currentHP <= 0;
@@ -77,18 +89,32 @@ namespace SpartaPlanet.Combat
             public Vector3 poison;
             public Vector2 slow;
         }
-        public Progress CaptureProgress() => new Progress {
-            kind=kind,fragment=isFragment,position=transform.position,health=currentHP,difficulty=difficulty,
-            routeIndex=path.Index,attackTimer=attackTimer,bonus=statBonus,route=path.CaptureRoute(),
-            poison=GetComponent<CDamageOverTime>().CaptureProgress(),slow=slow.CaptureProgress()
+        public Progress CaptureProgress() => new Progress
+        {
+            kind = kind,
+            fragment = isFragment,
+            position = transform.position,
+            health = currentHP,
+            difficulty = difficulty,
+            routeIndex = path.Index,
+            attackTimer = attackTimer,
+            bonus = statBonus,
+            route = path.CaptureRoute(),
+            poison = damageOverTime.CaptureProgress(),
+            slow = slow.CaptureProgress()
         };
         public void RestoreProgress(Progress state, DefenseBase station)
         {
-            Initialize(station);ConfigureRoute(state.route,state.difficulty,state.bonus);
-            path.SetRoute(state.route,state.routeIndex);
-            currentHP=Mathf.Clamp(state.health,1,finalMaxHP);attackTimer=Mathf.Clamp(state.attackTimer,0,finalAttackInterval);
-            body.position=state.position;transform.position=state.position;
-            GetComponent<CDamageOverTime>().RestoreProgress(state.poison);slow.RestoreProgress(state.slow);RefreshBar();
+            Initialize(station);
+            ConfigureRoute(state.route, state.difficulty, state.bonus);
+            path.SetRoute(state.route, state.routeIndex);
+            currentHP = Mathf.Clamp(state.health, 1, finalMaxHP);
+            attackTimer = Mathf.Clamp(state.attackTimer, 0, finalAttackInterval);
+            body.position = state.position;
+            transform.position = state.position;
+            damageOverTime.RestoreProgress(state.poison);
+            slow.RestoreProgress(state.slow);
+            RefreshBar();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -103,6 +129,12 @@ namespace SpartaPlanet.Combat
             slow = GetComponent<CSlowEffect>();
             body = GetComponent<Rigidbody2D>();
             spriteAnimation = GetComponent<CSpriteAnimation>();
+            healthBar = GetComponent<CHealthBar>();
+            healthBar.Initialize(healthFill, true);
+            damageOverTime = GetComponent<CDamageOverTime>();
+            reward = GetComponent<CReward>();
+            stageReward = GetComponent<CStagePointReward>();
+            weaponDrop = GetComponent<CWeaponDrop>();
             simulateBody = body.simulated;
             hitColliders = GetComponentsInChildren<Collider2D>(true);
             colliderStates = new bool[hitColliders.Length];
@@ -126,7 +158,7 @@ namespace SpartaPlanet.Combat
             statBonus = default;
             slow.Clear();
             path.SetRoute(null);
-            GetComponent<CDamageOverTime>().Clear();
+            damageOverTime.Clear();
             CalculateStats(1, default);
             currentHP = finalMaxHP;
             body.linearVelocity = Vector2.zero;
@@ -135,8 +167,7 @@ namespace SpartaPlanet.Combat
             body.simulated = simulateBody;
             for (int i = 0; i < hitColliders.Length; i++)
                 hitColliders[i].enabled = colliderStates[i];
-            if (healthFill)
-                healthFill.parent.gameObject.SetActive(true);
+            healthBar.ResetVisibility();
             spriteAnimation?.ResetPlayback();
             RefreshBar();
             active.Add(this);
@@ -154,9 +185,15 @@ namespace SpartaPlanet.Combat
             OnDespawned();
         }
 
-        protected virtual void OnSpawned() { }
-        protected virtual void OnDespawned() { }
-        protected virtual void OnDeath() { }
+        protected virtual void OnSpawned()
+        {
+        }
+        protected virtual void OnDespawned()
+        {
+        }
+        protected virtual void OnDeath()
+        {
+        }
         protected abstract void AttackBase(DefenseBase station, int damage);
 
         public void Initialize(DefenseBase target)
@@ -255,6 +292,7 @@ namespace SpartaPlanet.Combat
                 return;
 
             currentHP = Mathf.Max(0, currentHP - amount);
+            healthBar.SetHealth(currentHP, finalMaxHP, true);
             RefreshBar();
             if (currentHP > 0)
                 return;
@@ -270,9 +308,9 @@ namespace SpartaPlanet.Combat
             // Only a lethal hit grants rewards. Pool return/stage cleanup never calls OnDeath.
             try
             {
-                GetComponent<CReward>().Grant();
-                GetComponent<CStagePointReward>()?.Grant();
-                GetComponent<CWeaponDrop>().Roll();
+                reward.Grant();
+                stageReward?.Grant();
+                weaponDrop.Roll();
                 OnDeath();
             }
             finally
@@ -301,12 +339,7 @@ namespace SpartaPlanet.Combat
 
         private void RefreshBar()
         {
-            if (!healthFill)
-                return;
-
-            float ratio = (float)currentHP / finalMaxHP;
-            healthFill.localScale = new Vector3(ratio, 1f, 1f);
-            healthFill.localPosition = new Vector3((ratio - 1f) * 0.5f, 0f, 0f);
+            healthBar?.SetHealth(currentHP, finalMaxHP, currentHP < finalMaxHP);
         }
     }
 }

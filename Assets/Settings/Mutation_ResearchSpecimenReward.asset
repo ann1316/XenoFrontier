@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e995d9aa964cd0f448eb8ce00b232209, type: 3}
-  m_Name: Mutation_SupplyReward
+  m_Name: Mutation_ResearchSpecimenReward
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Research.ResearchDefinition
   id: mutation_supply_reward
-  displayName: "\uBCF4\uAE09 \uBCF4\uC0C1"
-  description: "\uBAAC\uC2A4\uD130 \uCC98\uCE58 \uBCF4\uAE09\uB7C9 \uC99D\uAC00"
+  displayName: "\uC5F0\uAD6C\uD45C\uBCF8 \uD68D\uB4DD\uB7C9"
+  description: "\uBAAC\uC2A4\uD130 \uCC98\uCE58 \uC2DC \uC5F0\uAD6C\uD45C\uBCF8 \uD68D\uB4DD\uB7C9
+    \uC99D\uAC00"
   maxLevel: 0
   initialCost: 3
   costPerLevel: 2

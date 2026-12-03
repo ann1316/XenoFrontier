@@ -12,7 +12,8 @@ public sealed class OfflineSnapshot
     public double pointsPerMineral;
     public double killsPerSecond;
     public double maximumKillsPerSecond = 100;
-    public double supplyPerKill;
+    [UnityEngine.Serialization.FormerlySerializedAs("supplyPerKill")]
+    public double researchSpecimensPerKill;
     public double pointsPerKill;
     public StageGrowthRules stages;
 
@@ -22,20 +23,23 @@ public sealed class OfflineSnapshot
             && stages.firstLevelPoints > 0 && stages.additionalPointsPerLevel >= 0
             && ValidNumber(stages.miningGrowth) && ValidNumber(stages.spawnRateGrowth)
             && ValidNumber(combatPower) && ValidNumber(mineralsPerSecond) && ValidNumber(pointsPerMineral)
-            && ValidNumber(killsPerSecond) && ValidNumber(maximumKillsPerSecond) && ValidNumber(supplyPerKill) && ValidNumber(pointsPerKill);
+            && ValidNumber(killsPerSecond) && ValidNumber(maximumKillsPerSecond) && ValidNumber(researchSpecimensPerKill) && ValidNumber(pointsPerKill);
     }
 
     private static bool ValidNumber(double value) => !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0 && value <= 1e15;
 }
 
-public enum OfflineStopReason { TimeUsed, DefenseLimit, BaseDestroyed, LegacySave, InvalidClock, ClockRollback }
+public enum OfflineStopReason
+{
+    TimeUsed, DefenseLimit, BaseDestroyed, LegacySave, InvalidClock, ClockRollback
+}
 
 [Serializable]
 public sealed class OfflineProgressResult
 {
     public double elapsedSeconds, acceptedSeconds, progressedSeconds, combatPower, finalRequiredPower;
     public int startLevel, endLevel;
-    public long minerals, supplyPoints;
+    public long minerals, researchSpecimens;
     public bool capped;
     public OfflineStopReason reason;
 }
@@ -81,7 +85,7 @@ public static class OfflineProgressCalculator
         }
 
         var mineral = data.accounts.First(a => a.type == CurrencyType.Iron);
-        var supply = data.accounts.First(a => a.type == CurrencyType.SupplyPoints);
+        var specimens = data.accounts.First(a => a.type == CurrencyType.ResearchSpecimens);
         double remaining = result.acceptedSeconds;
         int level = Math.Clamp(data.stageLevel, 1, profile.stages.maximumLevel);
         double points = data.stagePoints + data.offlinePointRemainder;
@@ -105,7 +109,7 @@ public static class OfflineProgressCalculator
             double duration = Math.Min(remaining, untilLevel);
 
             result.minerals += Credit(mineral, mineralRate * duration);
-            result.supplyPoints += Credit(supply, killRate * profile.supplyPerKill * duration);
+            result.researchSpecimens += Credit(specimens, killRate * profile.researchSpecimensPerKill * duration);
             points += pointRate * duration;
             remaining -= duration;
             result.progressedSeconds += duration;

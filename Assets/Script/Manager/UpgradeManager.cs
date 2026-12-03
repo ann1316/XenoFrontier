@@ -17,11 +17,23 @@ public abstract class UpgradeManager : MonoBehaviour
     private bool buying;
 
     public event Action Changed;
-    public abstract CurrencyType Currency { get; }
-    public abstract string CurrencyLabel { get; }
-    public abstract bool IsPermanent { get; }
+    public abstract CurrencyType Currency
+    {
+        get;
+    }
+    public abstract string CurrencyLabel
+    {
+        get;
+    }
+    public abstract bool IsPermanent
+    {
+        get;
+    }
     public IReadOnlyList<ResearchDefinition> Catalog => valid;
-    public int RepeatLevels { get; private set; }
+    public int RepeatLevels
+    {
+        get; private set;
+    }
     public string LastMessage { get; protected set; } = "Select an upgrade.";
     protected CurrencyManager Wallet => wallet;
     protected bool CanAct => !construction || construction.CanAct;
@@ -58,7 +70,9 @@ public abstract class UpgradeManager : MonoBehaviour
 
     protected abstract void InitializeManager();
     protected abstract void ReleaseManager();
-    public virtual void LoadProgress() { }
+    public virtual void LoadProgress()
+    {
+    }
     public virtual void SaveProgress(bool flush)
     {
         if (SaveManager.Instance)
@@ -210,6 +224,14 @@ public abstract class UpgradeManager : MonoBehaviour
         }
     }
 
-    [Serializable] protected sealed class Entry { public string id; public int level; }
-    [Serializable] private sealed class UpgradeSave { public int version = 1; public List<Entry> entries; }
+    [Serializable]
+    protected sealed class Entry
+    {
+        public string id; public int level;
+    }
+    [Serializable]
+    private sealed class UpgradeSave
+    {
+        public int version = 1; public List<Entry> entries;
+    }
 }

@@ -12,18 +12,20 @@ public sealed class CClone : MonoBehaviour
     /// </summary>
     public T Create<T>(T prefab, Vector3 position, Quaternion rotation) where T : UnityEngine.Object
     {
-        if (!prefab) throw new ArgumentNullException(nameof(prefab), "A prefab must be assigned before cloning.");
-        GameObject source=prefab as GameObject;
-        if(!source && prefab is Component component)source=component.gameObject;
-        if(source && source.GetComponent<CPooledObject>() && PoolManager.Instance)
+        if (!prefab)
+            throw new ArgumentNullException(nameof(prefab), "A prefab must be assigned before cloning.");
+        GameObject source = prefab as GameObject;
+        if (!source && prefab is Component component)
+            source = component.gameObject;
+        if (source && source.GetComponent<CPooledObject>() && PoolManager.Instance)
         {
-            var instance=PoolManager.Instance.Rent(source,position,rotation);
-            return (T)(UnityEngine.Object)(prefab is GameObject?instance:instance.GetComponent(prefab.GetType()));
+            var instance = PoolManager.Instance.Rent(source, position, rotation);
+            return (T)(UnityEngine.Object)(prefab is GameObject ? instance : instance.GetComponent(prefab.GetType()));
         }
-        return CreateRaw(prefab,position,rotation);
+        return CreateRaw(prefab, position, rotation);
     }
-    internal T CreateRaw<T>(T prefab,Vector3 position,Quaternion rotation) where T:UnityEngine.Object
+    internal T CreateRaw<T>(T prefab, Vector3 position, Quaternion rotation) where T : UnityEngine.Object
     {
-        return UnityEngine.Object.Instantiate(prefab,position,rotation);
+        return UnityEngine.Object.Instantiate(prefab, position, rotation);
     }
 }

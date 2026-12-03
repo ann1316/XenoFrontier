@@ -23,9 +23,11 @@ public sealed class CStructureVisual : MonoBehaviour
     {
         get
         {
-            if (!IsReady) return transform.position;
+            if (!IsReady)
+                return transform.position;
             Vector3 offset = muzzleOffset;
-            if (Animation.Renderer.flipX) offset.x = -offset.x;
+            if (Animation.Renderer.flipX)
+                offset.x = -offset.x;
             return Animation.Renderer.transform.TransformPoint(offset);
         }
     }
@@ -45,31 +47,38 @@ public sealed class CStructureVisual : MonoBehaviour
 
     private void Update()
     {
-        if (!IsReady) return;
+        if (!IsReady)
+            return;
         bool operational = turret ? turret.isActiveAndEnabled && turret.CanOperate : station && !station.IsDestroyed;
-        if (SaveManager.Instance && SaveManager.Instance.IsRestoring) operational = false;
-        if (animationPlayer.enabled != operational) animationPlayer.enabled = operational;
+        if (SaveManager.Instance && SaveManager.Instance.IsRestoring)
+            operational = false;
+        if (animationPlayer.enabled != operational)
+            animationPlayer.enabled = operational;
         animationPlayer.Renderer.color = operational ? Color.white : offlineTint;
         if (station)
         {
-            if (operational && station.CurrentHP < previousHealth) animationPlayer.PlayAction(0.4f);
+            if (operational && station.CurrentHP < previousHealth)
+                animationPlayer.PlayAction(0.4f);
             previousHealth = station.CurrentHP;
         }
     }
 
     public void Aim(Vector2 direction)
     {
-        if (mirrorToTarget && IsReady) Animation.SetFacing(direction);
+        if (mirrorToTarget && IsReady)
+            Animation.SetFacing(direction);
     }
 
     public void PlayShot(float interval)
     {
-        if (IsReady) Animation.PlayAction(Mathf.Min(0.32f, Mathf.Max(0.02f, interval * 0.9f)));
+        if (IsReady)
+            Animation.PlayAction(Mathf.Min(0.32f, Mathf.Max(0.02f, interval * 0.9f)));
     }
 
     public void PlayPulse()
     {
-        if (!IsReady || Time.time < nextPulse) return;
+        if (!IsReady || Time.time < nextPulse)
+            return;
         nextPulse = Time.time + pulseInterval;
         Animation.PlayAction(0.45f);
     }

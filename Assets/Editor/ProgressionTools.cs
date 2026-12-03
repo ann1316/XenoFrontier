@@ -135,7 +135,7 @@ namespace SpartaPlanet.Editor
             var mutations = new[]
             {
                 Definition("Mutation_AdditionalProjectile", "mutation_additional_projectile", "Additional projectile", "Each turret fires an extra single-target shot. Damage: 25% per level.", ResearchEffectKind.AdditionalProjectileDamage, .25f, 3, 2),
-                Definition("Mutation_SupplyReward", "mutation_supply_reward", "Supply reward multiplier", "+10% kill Supply Points per level. Fractions carry over between kills.", ResearchEffectKind.SupplyReward, .1f, 3, 2)
+                Definition("Mutation_ResearchSpecimenReward", "mutation_supply_reward", "연구표본 획득 배율", "레벨당 처치 연구표본 +10%. 소수 획득량은 다음 처치에 누적됩니다.", ResearchEffectKind.ResearchSpecimenReward, .1f, 3, 2)
             };
             SetCatalog(run, runDefinitions);
             SetCatalog(permanent, mutations);

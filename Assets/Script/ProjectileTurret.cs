@@ -56,7 +56,8 @@ namespace SpartaPlanet.Combat
                 additionalProjectile.Fire(CurrentTarget, position);
             cooldown = EffectiveInterval;
             ShotsFired++;
-            if (structureVisual) structureVisual.PlayShot(EffectiveInterval);
+            if (structureVisual)
+                structureVisual.PlayShot(EffectiveInterval);
         }
 
         protected abstract void ConfigureProjectile(TurretBullet bullet);

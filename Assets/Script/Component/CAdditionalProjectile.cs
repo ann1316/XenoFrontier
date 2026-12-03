@@ -10,8 +10,14 @@ public sealed class CAdditionalProjectile : MonoBehaviour
     private BaseTurret turret;
     private CClone cloning;
     private float passiveCooldown;
-    public int ShotsFired { get; private set; }
-    public int LastDamage { get; private set; }
+    public int ShotsFired
+    {
+        get; private set;
+    }
+    public int LastDamage
+    {
+        get; private set;
+    }
     public float PassiveCooldown => passiveCooldown;
 
     private void Awake()

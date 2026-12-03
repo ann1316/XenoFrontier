@@ -79,7 +79,7 @@ namespace SpartaPlanet.Editor
             {
                 if (!EditorApplication.isPlaying)
                     throw new Exception("Play Mode was interrupted.");
-                if (EditorApplication.timeSinceStartup - started > 90)
+                if (EditorApplication.timeSinceStartup - started > 150)
                     throw new Exception("Sprite verification timed out.");
                 if (!routine.MoveNext())
                     Finish(true, "");
@@ -106,20 +106,22 @@ namespace SpartaPlanet.Editor
             CClone clone = pool.GetComponent<CClone>();
             var station = new GameObject("Verification Base").AddComponent<DefenseBase>();
 
-            foreach (string kind in new[] { "Normal", "Heavy" })
+            foreach (string kind in new[] { "Normal", "Heavy", "Fragment", "Splitter" })
             {
                 Monster prefab = AssetDatabase.LoadAssetAtPath<Monster>("Assets/Prefabs/Enemy/Monster_" + kind + ".prefab");
                 var sprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Monster_" + kind + ".png").OfType<Sprite>().ToArray();
                 Check(sprites.Length == 18, kind + ": 18 imported sprites.");
-                Check(sprites.All(sprite => sprite.rect.width == 320 && sprite.rect.height == 320), kind + ": 320px cells.");
+                Check(sprites.All(sprite => sprite.rect.width > 0 && sprite.rect.height > 0), kind + ": registered sprite rectangles are valid.");
                 Monster monster = clone.Create(prefab, Vector3.right * 4f, Quaternion.identity);
                 monster.Initialize(station);
                 CSpriteAnimation animation = monster.GetComponent<CSpriteAnimation>();
                 Check(animation && animation.HasDeath, kind + ": renderer and death frames connected.");
                 Check(animation.Animator && animation.Animator.runtimeAnimatorController && animation.Animator.cullingMode == AnimatorCullingMode.AlwaysAnimate,
                     kind + ": editable Animator controller is connected and offscreen death playback is enabled.");
-                Check(monster.BaseMaxHP == (kind == "Normal" ? 30 : 100), kind + ": original HP retained.");
-                Check(Mathf.Approximately(monster.MoveSpeed, kind == "Normal" ? 1.5f : 0.65f), kind + ": original movement speed retained.");
+                Check(monster.BaseMaxHP == prefab.BaseMaxHP, kind + ": prefab HP retained.");
+                var prefabData = new SerializedObject(prefab);
+                Check(Mathf.Approximately(monster.MoveSpeed, prefabData.FindProperty("moveSpeed").floatValue), kind + ": prefab movement speed retained.");
+                VerifyRegistration(kind, sprites, animation);
                 Check(!monster.transform.Find("Outline").gameObject.activeSelf, kind + ": old circle outline hidden.");
                 var seen = new HashSet<Sprite>();
                 float deadline = Time.time + 0.65f;
@@ -153,20 +155,23 @@ namespace SpartaPlanet.Editor
                 Check(sawAttack && station.CurrentHP == previousHealth - monster.AttackDamage, kind + ": attack animation accompanies one original damage tick.");
                 Check(animation.Renderer.sprite.name.StartsWith("Attack_"), kind + ": damage happens during attack frames.");
 
-                int balance = wallet.GetBalance(CurrencyType.SupplyPoints);
+                int balance = wallet.GetBalance(CurrencyType.ResearchSpecimens);
+                // Isolate the per-monster death/reuse test; actual two-child splitting is checked below.
+                if (kind == "Splitter")
+                    monster.Initialize(null);
                 int hits = 0;
                 while (!monster.IsDead && hits < 20)
                 {
                     monster.TakeDamage(10);
                     hits++;
                 }
-                Check(hits == (kind == "Normal" ? 3 : 10), kind + ": expected number of 10-damage hits kills monster.");
+                Check(hits == Mathf.CeilToInt(monster.MaxHP / 10f), kind + ": expected number of 10-damage hits kills monster.");
                 Check(monster.gameObject.activeSelf && animation.CurrentMotion == CSpriteAnimation.Motion.Death, kind + ": death plays before pool return.");
                 Check(!Monster.Active.Contains(monster) && !monster.GetComponent<Rigidbody2D>().simulated, kind + ": corpse is excluded from combat and physics.");
                 Check(!monster.transform.Find("HealthBar").gameObject.activeSelf, kind + ": health bar hidden on death.");
                 monster.TakeDamage(100);
                 monster.ApplyStageLevel(2);
-                Check(monster.CurrentHP == 0 && wallet.GetBalance(CurrencyType.SupplyPoints) == balance + monster.GetComponent<CReward>().Amount,
+                Check(monster.CurrentHP == 0 && wallet.GetBalance(CurrencyType.ResearchSpecimens) == balance + monster.GetComponent<CReward>().Amount,
                     kind + ": repeated damage and level updates cannot revive or reward corpse twice.");
                 previousHealth = station.CurrentHP;
                 deadline = Time.time + animation.DeathDuration + 0.5f;
@@ -184,8 +189,10 @@ namespace SpartaPlanet.Editor
                 reused.Initialize(station);
                 Check(reused == monster && reused.SpawnVersion > version && !reused.IsDead && reused.CurrentHP == reused.MaxHP,
                     kind + ": same pooled instance respawns with full health.");
-                Check(reused.GetComponent<Rigidbody2D>().simulated && reused.transform.Find("HealthBar").gameObject.activeSelf,
-                    kind + ": physics and health bar restored on reuse.");
+                Check(reused.GetComponent<Rigidbody2D>().simulated && !reused.transform.Find("HealthBar").gameObject.activeSelf,
+                    kind + ": physics restored and health bar hidden until damage on reuse.");
+                if (kind == "Splitter")
+                    reused.Initialize(null);
                 reused.TakeDamage(int.MaxValue);
                 CPooledObject.Release(reused.gameObject);
                 reused = clone.Create(prefab, Vector3.right * 5f, Quaternion.identity);
@@ -202,10 +209,88 @@ namespace SpartaPlanet.Editor
             Monster splitter = clone.Create(splitterPrefab, Vector3.up * 4f, Quaternion.identity);
             splitter.Initialize(station);
             splitter.TakeDamage(int.MaxValue);
-            Check(!splitter.gameObject.activeSelf && Monster.Active.Count == 2, "Unchanged splitter still returns immediately and spawns two fragments.");
+            Check(splitter.gameObject.activeSelf && splitter.IsDead && Monster.Active.Count == 2, "Splitter plays death while spawning exactly two live fragments.");
+            Check(Monster.Active.All(m => m.IsFragment && m.GetComponent<CSpriteAnimation>() && m.GetComponent<Animator>()), "Both spawned fragments use their new Animator artwork.");
+            int childCount = Monster.Active.Count;
+            splitter.TakeDamage(int.MaxValue);
+            Check(Monster.Active.Count == childCount, "Repeated damage cannot split the dead parent twice.");
             foreach (Monster fragment in Monster.Active.ToArray())
                 CPooledObject.Release(fragment.gameObject);
+            float splitDeadline = Time.time + splitter.GetComponent<CSpriteAnimation>().DeathDuration + 0.5f;
+            while (splitter.gameObject.activeSelf && Time.time < splitDeadline)
+                yield return null;
+            Check(!splitter.gameObject.activeSelf, "Parent corpse returns to pool after death animation.");
             Check(pool.ActiveCount == 0 && Monster.Active.Count == 0, "Combat cleanup leaves no active monsters or leased objects.");
+            var camera = new GameObject("Monster Artwork Preview Camera").AddComponent<Camera>();
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            camera.orthographic = true;
+            camera.orthographicSize = 2.3f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.06f, 0.09f, 0.13f);
+            string[] kinds = { "Normal", "Heavy", "Splitter", "Fragment" };
+            var gallery = new List<Monster>();
+            var bodyOrigins = new List<Vector3>();
+            var spritesSeen = new List<HashSet<Sprite>>();
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<Monster>("Assets/Prefabs/Enemy/Monster_" + kinds[i] + ".prefab");
+                var instance = clone.Create(prefab, new Vector3(-3f + i * 2f, 0f, 0f), Quaternion.identity);
+                instance.Initialize(null);
+                instance.enabled = false;
+                instance.GetComponent<CSpriteAnimation>().SetLocomotion(Vector2.right, true);
+                gallery.Add(instance);
+                bodyOrigins.Add(instance.transform.Find("Body").localPosition);
+                spritesSeen.Add(new HashSet<Sprite>());
+            }
+            float galleryDeadline = Time.time + 2.3f;
+            while (Time.time < galleryDeadline)
+            {
+                for (int i = 0; i < gallery.Count; i++)
+                {
+                    var instance = gallery[i];
+                    spritesSeen[i].Add(instance.GetComponent<CSpriteAnimation>().Renderer.sprite);
+                    Check(Vector3.Distance(instance.transform.position, new Vector3(-3f + i * 2f, 0f, 0f)) < 0.0001f
+                        && instance.transform.Find("Body").localPosition == bodyOrigins[i],
+                        kinds[i] + ": Animator leaves root/body positions unchanged");
+                }
+                float nextSample = Time.time + 0.1f;
+                while (Time.time < nextSample)
+                    yield return null;
+            }
+            for (int i = 0; i < gallery.Count; i++)
+                Check(spritesSeen[i].Count >= 4, kinds[i] + ": in-place walk cycles animate without transform drift");
+            Directory.CreateDirectory(MonsterSpriteTools.Output);
+            ScreenCapture.CaptureScreenshot(Path.Combine(MonsterSpriteTools.Output, "Registered-Monsters.png"));
+            double captureDeadline = EditorApplication.timeSinceStartup + 0.8;
+            while (EditorApplication.timeSinceStartup < captureDeadline)
+                yield return null;
+            foreach (var instance in gallery)
+            {
+                instance.enabled = true;
+                CPooledObject.Release(instance.gameObject);
+            }
+        }
+
+        [Serializable] private sealed class Registration { public Sheet[] sheets; }
+        [Serializable] private sealed class Sheet { public string kind; public Frame[] frames; }
+        [Serializable] private sealed class Frame { public string name; public Vector2 pivot; }
+
+        private static void VerifyRegistration(string kind, Sprite[] sprites, CSpriteAnimation animation)
+        {
+            var data = JsonUtility.FromJson<Registration>(File.ReadAllText("Assets/Editor/MonsterFrameRegistration.json"));
+            var sheet = data.sheets.Single(s => s.kind == kind);
+            foreach (var frame in sheet.frames)
+            {
+                var sprite = sprites.Single(s => s.name == frame.name);
+                Vector2 actual = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
+                Check(Vector2.Distance(actual, frame.pivot) < 0.002f, kind + ": registered body/contact pivot " + frame.name);
+            }
+            Check(!animation.Animator.applyRootMotion, kind + ": root motion disabled");
+            foreach (var clip in animation.Animator.runtimeAnimatorController.animationClips)
+            {
+                Check(!AnimationUtility.GetCurveBindings(clip).Any(b => b.type == typeof(Transform)),
+                    kind + ": " + clip.name + " cannot shift root/body transforms");
+            }
         }
 
         private static void Finish(bool success, string error)

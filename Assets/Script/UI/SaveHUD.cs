@@ -14,18 +14,28 @@ public sealed class SaveHUD : MonoBehaviour
     public Button CancelButton => cancelButton;
     private void Awake()
     {
-        newGameButton.onClick.AddListener(()=>confirmation.SetActive(true));
-        cancelButton.onClick.AddListener(()=>confirmation.SetActive(false));
-        confirmButton.onClick.AddListener(()=>{if(manager.ResetAllProgress())confirmation.SetActive(false);});
+        newGameButton.onClick.AddListener(() => confirmation.SetActive(true));
+        cancelButton.onClick.AddListener(() => confirmation.SetActive(false));
+        confirmButton.onClick.AddListener(() => { if (manager.ResetAllProgress()) confirmation.SetActive(false); });
         confirmation.SetActive(false);
     }
-    private void OnEnable(){if(manager)manager.Changed+=Refresh;Refresh();}
-    private void OnDisable(){if(manager)manager.Changed-=Refresh;}
+    private void OnEnable()
+    {
+        if (manager)
+            manager.Changed += Refresh;
+        Refresh();
+    }
+    private void OnDisable()
+    {
+        if (manager)
+            manager.Changed -= Refresh;
+    }
     private void Refresh()
     {
-        if(!manager)return;
-        status.text=manager.Status;
-        newGameButton.interactable=!manager.IsRestoring;
-        confirmButton.interactable=!manager.IsRestoring;
+        if (!manager)
+            return;
+        status.text = manager.Status;
+        newGameButton.interactable = !manager.IsRestoring;
+        confirmButton.interactable = !manager.IsRestoring;
     }
 }

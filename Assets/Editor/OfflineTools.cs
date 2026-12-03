@@ -121,7 +121,7 @@ namespace SpartaPlanet.Editor
             panel.gameObject.AddComponent<Image>().color = new Color(.035f, .065f, .10f);
             ResearchTools.Label("Title", panel, 24, 18, 490, 36, "OFFLINE PROGRESS", 24);
             Ref(hud, "summary", ResearchTools.Label("Summary", panel, 24, 70, 490, 265,
-                "Away: 1h 0m\nCombat power: 100\nSTAGE 1 -> 8\nMinerals +500\nSupply Points +100\n\nRewards saved automatically.", 17));
+                "Away: 1h 0m\nCombat power: 100\nSTAGE 1 -> 8\nMinerals +500\n연구표본 +100\n\nRewards saved automatically.", 17));
             Ref(hud, "close", ResearchTools.Button("Continue", panel, 24, 354, 492, 36, "CONTINUE"));
             Ref(hud, "panel", overlay.gameObject);
             overlay.gameObject.SetActive(false);

@@ -17,15 +17,18 @@ public sealed class CReward : MonoBehaviour
     [SerializeField] private ExtraReward[] additionalRewards = System.Array.Empty<ExtraReward>();
     public CurrencyType Currency => currency;
     public int Amount => amount;
-    public int LastGrantedAmount { get; private set; }
+    public int LastGrantedAmount
+    {
+        get; private set;
+    }
     public bool Grant(float multiplier = 1f)
     {
         LastGrantedAmount = 0;
         var recipient = wallet ? wallet : CurrencyManager.Instance;
         if (!recipient)
             return false;
-        if (currency == CurrencyType.SupplyPoints && PermanentUpgradeManager.Instance)
-            multiplier *= PermanentUpgradeManager.Instance.SupplyMultiplier;
+        if (currency == CurrencyType.ResearchSpecimens && PermanentUpgradeManager.Instance)
+            multiplier *= PermanentUpgradeManager.Instance.ResearchSpecimenMultiplier;
         bool granted = recipient.TryAddScaled(currency, amount, multiplier, out int paid);
         LastGrantedAmount = paid;
         foreach (var extra in additionalRewards)

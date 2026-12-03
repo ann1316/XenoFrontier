@@ -101,8 +101,8 @@ namespace SpartaPlanet.Editor
             {
                 Check(save.LoadedExisting && offline.LastResult != null, "Actual restart automatically settles the one-hour saved fixture");
                 var receipt = offline.LastResult;
-                Check(receipt.elapsedSeconds >= 3600 && receipt.endLevel > receipt.startLevel && receipt.minerals > 0 && receipt.supplyPoints > 0,
-                    "Restart awards minerals, supply points and multiple stage levels");
+                Check(receipt.elapsedSeconds >= 3600 && receipt.endLevel > receipt.startLevel && receipt.minerals > 0 && receipt.researchSpecimens > 0,
+                    "Restart awards minerals, research specimens and multiple stage levels");
                 Check(receipt.reason == OfflineStopReason.DefenseLimit && receipt.progressedSeconds < receipt.acceptedSeconds,
                     "Actual restart stops at the combat-power defense limit");
                 Check(stages.StageLevel == receipt.endLevel && wallet.GetBalance(CurrencyType.MutationPoints) == 0,
@@ -200,7 +200,7 @@ namespace SpartaPlanet.Editor
             int monsters = Monster.Active.Count;
             var hour = Copy(fixture);
             var result = OfflineProgressCalculator.Calculate(hour, start.AddHours(1), offline.Settings);
-            Check(result.endLevel > result.startLevel && result.minerals > 0 && result.supplyPoints > 0,
+            Check(result.endLevel > result.startLevel && result.minerals > 0 && result.researchSpecimens > 0,
                 "Pure calculation advances stages and both earned currencies");
             Check(Monster.Active.Count == monsters, "Offline calculation creates no monsters or projectiles");
             var halves = Copy(fixture);
@@ -208,16 +208,16 @@ namespace SpartaPlanet.Editor
             OfflineProgressCalculator.Calculate(halves, start.AddHours(1), offline.Settings);
             Check(hour.stageLevel == halves.stageLevel && hour.stagePoints == halves.stagePoints
                 && Account(hour, CurrencyType.Iron).balance == Account(halves, CurrencyType.Iron).balance
-                && Account(hour, CurrencyType.SupplyPoints).balance == Account(halves, CurrencyType.SupplyPoints).balance
+                && Account(hour, CurrencyType.ResearchSpecimens).balance == Account(halves, CurrencyType.ResearchSpecimens).balance
                 && Math.Abs(hour.offlinePointRemainder - halves.offlinePointRemainder) < .00001,
                 "One hour and two half-hour settlements produce consistent rewards and fractional progress");
             var again = OfflineProgressCalculator.Calculate(hour, start.AddHours(1), offline.Settings);
-            Check(again.minerals == 0 && again.supplyPoints == 0 && again.acceptedSeconds == 0,
+            Check(again.minerals == 0 && again.researchSpecimens == 0 && again.acceptedSeconds == 0,
                 "Identical checkpoint cannot be settled twice");
             var weak = Copy(fixture);
             weak.offline.combatPower = 0;
             result = OfflineProgressCalculator.Calculate(weak, start.AddHours(1), offline.Settings);
-            Check(result.reason == OfflineStopReason.DefenseLimit && result.minerals == 0 && result.supplyPoints == 0,
+            Check(result.reason == OfflineStopReason.DefenseLimit && result.minerals == 0 && result.researchSpecimens == 0,
                 "Below 50 percent required power stops both combat and mining");
             var dead = Copy(fixture);
             dead.baseHealth = 0;
@@ -240,10 +240,10 @@ namespace SpartaPlanet.Editor
             Check(OfflineProgressCalculator.Calculate(invalid, start, offline.Settings).reason == OfflineStopReason.InvalidClock,
                 "Invalid timestamps establish a safe checkpoint without rewards");
             var boosted = Copy(fixture);
-            boosted.offline.supplyPerKill *= 2;
+            boosted.offline.researchSpecimensPerKill *= 2;
             var original = OfflineProgressCalculator.Calculate(Copy(fixture), start.AddMinutes(5), offline.Settings);
             result = OfflineProgressCalculator.Calculate(boosted, start.AddMinutes(5), offline.Settings);
-            Check(result.endLevel == original.endLevel && Math.Abs(result.supplyPoints - original.supplyPoints * 2) <= 1,
+            Check(result.endLevel == original.endLevel && Math.Abs(result.researchSpecimens - original.researchSpecimens * 2) <= 1,
                 "Supply mutation affects payout without multiplying combat power or stage points");
             var fasterMining = Copy(fixture);
             fasterMining.offline.mineralsPerSecond *= 2;

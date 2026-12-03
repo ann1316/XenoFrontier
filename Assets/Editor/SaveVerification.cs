@@ -81,7 +81,7 @@ namespace SpartaPlanet.Editor
                 Check(inventory.ImportProgress("{\"version\":1,\"items\":[{\"id\":\"deployed\",\"kind\":0,\"grade\":3,\"upgradeLevel\":4},{\"id\":\"stored\",\"kind\":1,\"grade\":2,\"upgradeLevel\":2}]}"),"Prepare graded/upgraded inventory");
                 wallet.TryAdd(CurrencyType.MutationPoints,500);
                 Check(research.TryPurchase(research.Catalog[0]) && research.TryPurchase(research.Catalog[0]),"Prepare permanent research progress");
-                wallet.RestoreAccount(CurrencyType.Iron,1234,2000);wallet.RestoreAccount(CurrencyType.SupplyPoints,567,900);wallet.RestoreAccount(CurrencyType.MutationPoints,890,1200);
+                wallet.RestoreAccount(CurrencyType.Iron,1234,2000);wallet.RestoreAccount(CurrencyType.ResearchSpecimens,567,900);wallet.RestoreAccount(CurrencyType.MutationPoints,890,1200);
                 Check(build.TryDeploy("deployed",Free(build,0),out var turret),"Prepare a real deployed turret");
                 turret.enabled=false;turret.RestoreCooldown(.35f);
                 starter.SetLevel(5);starter.RestoreCooldown(.4f);station.RestoreSnapshot(743);collector.RestoreProgress(1.25f);
@@ -123,7 +123,7 @@ namespace SpartaPlanet.Editor
                 hud.NewGameButton.onClick.Invoke();hud.ConfirmButton.onClick.Invoke();
                 while(!save.IsReady)yield return null;Freeze();
                 Check(stage.CurrentStage==1 && inventory.Count==0 && research.RepeatLevels==0 && station.CurrentHP==station.MaxHP && starter.Level==1,"Confirm reset clears stage, all turrets, research and run upgrades");
-                Check(wallet.GetBalance(CurrencyType.Iron)==0 && wallet.GetBalance(CurrencyType.SupplyPoints)==0 && wallet.GetBalance(CurrencyType.MutationPoints)==0 && Monster.Active.Count==0,"Full reset clears every currency and all active monsters");
+                Check(wallet.GetBalance(CurrencyType.Iron)==0 && wallet.GetBalance(CurrencyType.ResearchSpecimens)==0 && wallet.GetBalance(CurrencyType.MutationPoints)==0 && Monster.Active.Count==0,"Full reset clears every currency and all active monsters");
                 Check(!PlayerPrefs.HasKey("SpartaPlanet.Turrets.v1.Verification") && !PlayerPrefs.HasKey("SpartaPlanet.Research.v1.Verification"),"Full reset also removes legacy saves; unrelated PlayerPrefs are not deleted");
                 Check(File.ReadAllText(save.SavePath)==File.ReadAllText(save.BackupPath),"Reset replaces both primary and backup so old progress cannot reappear");
                 Next(3);yield break;

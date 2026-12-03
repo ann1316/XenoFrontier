@@ -5,7 +5,10 @@ using UnityEngine;
 [DefaultExecutionOrder(-45), DisallowMultipleComponent]
 public sealed class RunUpgradeManager : UpgradeManager
 {
-    public static RunUpgradeManager Instance { get; private set; }
+    public static RunUpgradeManager Instance
+    {
+        get; private set;
+    }
     public override CurrencyType Currency => CurrencyType.Iron;
     public override string CurrencyLabel => "MINERALS";
     public override bool IsPermanent => false;

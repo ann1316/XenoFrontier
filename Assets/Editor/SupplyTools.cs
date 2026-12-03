@@ -98,7 +98,7 @@ namespace SpartaPlanet.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            File.WriteAllText(Output + "/setup.txt", "Supply inventory installed and saved in SampleScene: 24 slots, 5 grades, 5 SP per request; grade weights 75/20/5/0/0; equal unlocked-type weights. Existing research rewards retained separately.");
+            File.WriteAllText(Output + "/setup.txt", "Supply inventory installed and saved in SampleScene: 24 slots, 5 grades, 5 research specimens per request; grade weights 75/20/5/0/0; equal unlocked-type weights. Existing research rewards retained separately.");
         }
 
         private static void ConfigureWallet(CurrencyManager wallet)
@@ -107,8 +107,8 @@ namespace SpartaPlanet.Editor
             var accounts = s.FindProperty("accounts");
             int minerals = accounts.GetArrayElementAtIndex(0).FindPropertyRelative("startingAmount").intValue;
             accounts.arraySize = 3;
-            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.MutationPoints };
-            var names = new[] { "Minerals", "Supply Points", "Research Data" };
+            var types = new[] { CurrencyType.Iron, CurrencyType.ResearchSpecimens, CurrencyType.MutationPoints };
+            var names = new[] { "Minerals", "연구표본", "Research Data" };
             var colors = new[] { new Color(0.65f, 0.8f, 0.9f), new Color(1f, 0.72f, 0.3f), new Color(0.5f, 1f, 0.65f) };
             for (int i = 0; i < 3; i++)
             {
@@ -140,7 +140,7 @@ namespace SpartaPlanet.Editor
                 {
                     var reward = new SerializedObject(root.GetComponent<CReward>());
                     int previousAmount = reward.FindProperty("amount").intValue;
-                    reward.FindProperty("currency").intValue = (int)CurrencyType.SupplyPoints;
+                    reward.FindProperty("currency").intValue = (int)CurrencyType.ResearchSpecimens;
                     var extra = reward.FindProperty("additionalRewards");
                     extra.arraySize = 1;
                     extra.GetArrayElementAtIndex(0).FindPropertyRelative("currency").intValue = (int)CurrencyType.MutationPoints;
@@ -161,8 +161,8 @@ namespace SpartaPlanet.Editor
             var s = new SerializedObject(hud);
             var rows = s.FindProperty("rows");
             rows.arraySize = 3;
-            var types = new[] { CurrencyType.Iron, CurrencyType.SupplyPoints, CurrencyType.MutationPoints };
-            var names = new[] { "Minerals", "Supply Points", "Research Data" };
+            var types = new[] { CurrencyType.Iron, CurrencyType.ResearchSpecimens, CurrencyType.MutationPoints };
+            var names = new[] { "Minerals", "연구표본", "Research Data" };
             for (int i = 0; i < 3; i++)
             {
                 var row = rows.GetArrayElementAtIndex(i);
@@ -235,7 +235,7 @@ namespace SpartaPlanet.Editor
             Ref(hud, "inventoryPanel", panel.gameObject);
             Ref(hud, "capacityLabel", Label("Capacity", panel, 14, 10, 340, 28, "TURRET STORAGE   0 / 24", 17));
             Ref(hud, "closeButton", Button("Close", panel, 370, 10, 26, 26, "X"));
-            var supply = Button("RequestSupply", panel, 14, 46, 382, 36, "REQUEST SUPPLY / 5 SP");
+            var supply = Button("RequestSupply", panel, 14, 46, 382, 36, "보급 요청 / 연구표본 5개");
             Ref(hud, "supplyButton", supply); Ref(hud, "supplyLabel", supply.GetComponentInChildren<Text>());
             Label("Hint", panel, 14, 88, 382, 36, "Click: place / Drag: same type + grade to merge\nDeployed turrets count toward capacity. Recall to merge.", 11);
             var viewport = Rect("Viewport", panel, 14, 130, 382, 326);
@@ -259,7 +259,7 @@ namespace SpartaPlanet.Editor
                 slots.GetArrayElementAtIndex(i).objectReferenceValue = slot.GetComponent<TurretInventorySlot>();
             }
             hs.ApplyModifiedPropertiesWithoutUndo();
-            Ref(hud, "messageLabel", Label("Message", panel, 14, 458, 382, 20, "Defeat enemies to earn Supply Points.", 11));
+            Ref(hud, "messageLabel", Label("Message", panel, 14, 458, 382, 20, "몬스터를 처치하여 연구표본을 획득하세요.", 11));
 
             var detail = Panel("TurretDetails", hud.transform, 20, 0, 300, 142);
             detail.anchorMin = detail.anchorMax = new Vector2(0, 0);

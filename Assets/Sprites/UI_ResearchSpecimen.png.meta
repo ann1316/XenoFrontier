@@ -4,7 +4,7 @@ TextureImporter:
   internalIDToNameTable:
   - first:
       213: 1345337965076446839
-    second: UI_Supply_0
+    second: UI_ResearchSpecimen_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: UI_Supply_0
+      name: UI_ResearchSpecimen_0
       rect:
         serializedVersion: 2
         x: 4
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      UI_Supply_0: 1345337965076446839
+      UI_ResearchSpecimen_0: 1345337965076446839
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

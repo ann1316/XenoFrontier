@@ -91,7 +91,7 @@ namespace SpartaPlanet.Editor
                 var settings = AssetDatabase.LoadAssetAtPath<OfflineProgressSettings>("Assets/Settings/OfflineProgress.asset");
                 var copied = JsonUtility.FromJson<SaveManager.Progress>(JsonUtility.ToJson(data));
                 var result = OfflineProgressCalculator.Calculate(copied, DateTime.UtcNow, settings);
-                Check(result.reason == OfflineStopReason.LegacySave && result.minerals == 0 && result.supplyPoints == 0, "JsonUtility round-trip does not invent historical offline rewards");
+                Check(result.reason == OfflineStopReason.LegacySave && result.minerals == 0 && result.researchSpecimens == 0, "JsonUtility round-trip does not invent historical offline rewards");
                 copied.version = 4;
                 var migrated = Read(Write(copied, "migrated-v4"));
                 Check(!migrated.hasOfflineSnapshot && migrated.stage == data.stage && migrated.seed == data.seed && migrated.inventory == data.inventory && migrated.research == data.research,

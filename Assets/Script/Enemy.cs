@@ -7,12 +7,12 @@ public class Enemy : MonoBehaviour
     [SerializeField]
     private float moveSpeed = 5f;
 
-    private Rigidbody2D rb;
+    private CTransform movement;
     private Vector2 moveDirection;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        movement = GetComponent<CTransform>();
     }
 
     private void Update()
@@ -41,10 +41,6 @@ public class Enemy : MonoBehaviour
 
     private void FixedUpdate()
     {
-        Vector2 nextPosition =
-            rb.position +
-            moveDirection * moveSpeed * Time.fixedDeltaTime;
-
-        rb.MovePosition(nextPosition);
+        movement.Move(moveDirection, moveSpeed);
     }
 }

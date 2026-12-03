@@ -35,10 +35,10 @@
 
 ## 보급 및 포탑 보관함 규칙
 
-- 현재 경제는 채굴 광물(Iron ID 유지), 몬스터 처치 보급 포인트(SupplyPoints), 행성 이동 보상 돌연변이 포인트(MutationPoints, 기존 ID 4 유지)로 구성한다. 사용하지 않는 과거 자원 enum ID는 직렬화 호환 때문에 재배정하지 않는다.
-- 포탑 획득은 보급 포인트로만 요청한다. TurretInventoryManager가 고유 ID, 종류, 등급, 회차 강화 레벨 및 배치 상태를 관리한다. 건설 관리자는 보유 포탑을 배치하며 광물로 새 포탑을 구매하지 않는다.
+- 현재 경제는 채굴 광물(Iron ID 유지), 몬스터 처치 연구표본(ResearchSpecimens, 기존 ID 5 유지), 행성 이동 보상 돌연변이 포인트(MutationPoints, 기존 ID 4 유지)로 구성한다. 사용하지 않는 과거 자원 enum ID는 직렬화 호환 때문에 재배정하지 않는다.
+- 포탑 획득은 연구표본로만 요청한다. TurretInventoryManager가 고유 ID, 종류, 등급, 회차 강화 레벨 및 배치 상태를 관리한다. 건설 관리자는 보유 포탑을 배치하며 광물로 새 포탑을 구매하지 않는다.
 - 배치 중인 포탑도 보관 한도에 포함한다. 동일 종류·등급의 미배치 포탑 2개를 드래그 합성하며 최대 등급을 넘길 수 없다. 배치 중인 포탑은 먼저 회수해야 한다. 합성은 높은 쪽 회차 강화 레벨을 유지한다.
-- 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·회차 강화·광물·보급 포인트는 초기화한다. 돌연변이 강화와 포인트는 유지하고 스테이지 레벨·포인트와 일시 강화는 초기화한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
+- 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·회차 강화·광물·연구표본는 초기화한다. 돌연변이 강화와 포인트는 유지하고 스테이지 레벨·포인트와 일시 강화는 초기화한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
 - 공유 UI 포인터 이벤트는 CUIItemPointer, 배치 객체와 보관 정보 연결은 CStoredTurret를 재사용한다. 추가 UI 슬롯의 런타임 생성도 CClone을 사용한다.
 - 현재 보급·배치·합성·재화·행성 이동·저장 검증은 Tools/SpartaPlanet/Verify Supply and Turret Storage를 실행한다. 이전 무기 보관함 및 직접 구매를 전제로 한 검증은 현재 경제 규칙 검증으로 사용하지 않는다. 검증 저장은 실제 플레이어 저장과 분리한다.
 - UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자는 비활성화되어 있으며 자동으로 다시 연결하지 않는다.
@@ -59,15 +59,25 @@
 - Inspector 참조, 설정값, 런타임 상태를 구분한다. 필드는 private camelCase, 공개 메서드·속성은 PascalCase로 작성하고 불필요한 setter를 공개하지 않는다.
 - UI는 표시와 입력 전달을 담당한다. 비용 검증·재화 차감·효과 계산·저장 상태 변경은 해당 Manager가 일관되게 처리한다. 문자열 상태 대신 enum과 안정적인 데이터 ID를 사용한다.
 - 조건이 복잡해지면 의미를 드러내는 보조 함수로 나누고 조기 반환을 사용한다. 공통 부모에 관련 없는 책임을 계속 추가하지 않는다. 이벤트 구독/해제와 풀 초기화/반환은 대칭적으로 관리한다.
-- 기존 코드 전체를 양식만으로 일괄 변경하지 않는다. 수정 범위에서 위 기준을 적용하고 기존 직렬화 필드와 GUID, 사용자 Inspector 설정은 보존한다.
+- 기존 코드 전체를 양식만으로 일괄 변경하지 않는다. 사용자가 전체 정리를 요청한 경우에만 범위를 넓힌다. 수정 범위에서 위 기준을 적용하고 기존 직렬화 필드와 GUID, 사용자 Inspector 설정은 보존한다.
+
+## 게임 흐름 및 시각 피드백
+
+- GameFlowManager가 Title/Loading/Playing/Travelling/Defeat 상태와 시간 정지를 관리한다. GameFlowHUD는 씬에 저장된 화면의 표시와 입력만 담당한다. 타이틀 버튼을 누르기 전에 진행 복원/시뮬레이션/저장을 시작하지 않는다.
+- 새로운 게임과 패배 후 재시작은 영구 강화를 포함한 전체 초기화다. 행성 이동은 기존 환생 보존 규칙을 유지하며 기본 3초의 실제 시간 전환 화면 후 실행한다. 새 게임은 기존 저장이 있으면 확인 UI를 거친다.
+- CHealthBar는 기지/몬스터 체력 표시를 공유한다. 몬스터는 첫 피해 때 표시하고 풀 재사용 시 다시 숨긴다. CImpactEmitter는 CClone으로 CImpactEffect를 생성하며 효과는 Animator로 재생하고 PoolManager에 반환한다.
+- 보관함의 slotIndex는 보유 목록 순서와 독립적이다. 내부 저장 v2는 슬롯 위치를 유지하고 v1은 기존 순서로 이전한다. 합성이 가능하면 대상 슬롯에서 합성하고, 그 외에는 빈 칸 이동 또는 위치 교환을 한다. 배치된 포탑은 이동 가능하나 합성할 수 없다.
+- UIFrameKind.Fill은 Image.Type.Filled/Horizontal을 유지한다. 테마 갱신 시 Sliced로 덮어쓰지 않는다. 배치 가능 여부는 실제 CanPlace와 동일한 검사로 녹색/빨간색 실루엣에 반영한다.
+- 검증 저장 여부는 SaveManager.Awake에서 확정하고 실행 도중 변경하지 않는다. 새 검증은 실제 저장을 먼저 백업하고, 초기화/불러오기 전에 .Verification 저장 경로인지 검사한다. 공용 Editor SessionState 플래그가 다른 검증 도구에 의해 해제될 수 있으므로 재실행 직전 다시 설정한다.
+- 현행 변경 검증은 GameplayPolish.request의 verify, UI 회귀는 Verify Frontier UI, 몬스터 전투/Animator/풀 회귀는 Verify Monster Sprite Art를 사용한다. Android 빌드는 제외한다.
 
 ## 스테이지 성장 및 교체된 강화 규칙
 
 - CurrentPlanet은 맵 순서, StageLevel은 현재 행성 안의 성장 난이도다. 두 값을 혼용하지 않는다. 실제 채굴 지급량과 몬스터 사망만 CStagePointReward를 통해 스테이지 포인트를 지급한다. 디버그 재화 추가·저장 복원·풀 반환은 지급 원인이 아니다.
 - 몬스터 능력치는 프리팹 초기값에서 스테이지 배율과 추가 보너스를 계산한다. 기존 최종 능력치에 난이도를 반복 곱하지 않는다. 살아 있는 몬스터의 레벨 변경은 체력 비율을 유지한다.
-- 기존 연구 목록은 완전히 교체되었다. RunUpgradeManager: 광물로 모든 포탑 공격력·공격속도·채굴속도 3종 반복 강화. PermanentUpgradeManager: 돌연변이 포인트로 추가 투사체 피해 배율·처치 보급 보상 배율 2종 반복 강화. 공통 구매/효과 계산은 UpgradeManager를 상속한다.
+- 기존 연구 목록은 완전히 교체되었다. RunUpgradeManager: 광물로 모든 포탑 공격력·공격속도·채굴속도 3종 반복 강화. PermanentUpgradeManager: 돌연변이 포인트로 추가 투사체 피해 배율·처치 연구표본 보상 배율 2종 반복 강화. 공통 구매/효과 계산은 UpgradeManager를 상속한다.
 - 강화 목록과 비용·증가량은 Assets/Settings의 Run_*.asset, Mutation_*.asset 데이터로 관리한다. 과거 사거리·감속 해금·기지 폭발 연구를 자동으로 다시 연결하지 않는다. 모든 포탑 종류는 보급 후보로 사용한다.
-- 추가 투사체는 CAdditionalProjectile과 기존 CClone/PoolManager를 사용한다. 소수 보급 보상은 CurrencyAccount에 누적하고 저장하여 작은 배율도 여러 처치에 걸쳐 반영한다.
+- 추가 투사체는 CAdditionalProjectile과 기존 CClone/PoolManager를 사용한다. 소수 연구표본 보상은 CurrencyAccount에 누적하고 저장하여 작은 배율도 여러 처치에 걸쳐 반영한다.
 - 기본 행성 이동 보상은 (StageLevel - 1) × 설정값이다. 목적지 생성 검증 후 한 번만 지급하고 일시 진행을 초기화한다. 레벨 1 반복 이동으로 돌연변이 포인트를 획득하지 않는다.
 - 전체 저장 payload v2는 스테이지 레벨·포인트·일시 강화·재화 소수 잔여량을 포함한다. 기존 v1 파일명과 envelope를 유지하며 이전 저장을 읽는다. 구 연구 데이터 ID 4 잔액을 유지하고 v1 연구의 구 목록 투자 비용을 한 번 환급한 뒤 v2로 저장한다. 실제 저장을 테스트로 덮어쓰지 않는다.
 - 현행 통합 검증은 Tools/SpartaPlanet/Verify Stage Growth and Mutations이다. 위에 기록된 과거 Research, Supply, Save, Combat Inheritance 검증은 구 연구 목록을 전제하는 부분이 있으므로 현행 연구 검증으로 그대로 사용하지 않는다. 보급·합성 UI 등을 수정하면 해당 동작의 검사도 현행 규칙에 맞게 갱신한다.
@@ -86,9 +96,9 @@
 
 ## 몬스터 스프라이트 애니메이션
 
-- 일반·중형 몬스터는 Assets/Sprites/Monster_Normal.png, Monster_Heavy.png의 각 18프레임을 사용한다. Assets/Settings/Monster_*.anim과 .controller에서 프레임, 재생 시간, 상태 전환을 편집한다. CSpriteAnimation은 Animator 입력과 재생 완료 통지만 담당하며 프레임을 직접 교체하지 않는다. 이동 방향에 따른 좌우 반전은 SpriteRenderer에만 적용한다.
+- 일반·중형·분열형·조각 몬스터는 Assets/Sprites/Monster_Normal.png, Monster_Heavy.png, Monster_Splitter.png, Monster_Fragment.png의 각 18프레임(이동·공격·사망 각 6개)을 사용한다. Assets/Settings/Monster_*.anim과 .controller에서 프레임, 재생 시간, 상태 전환을 편집한다. CSpriteAnimation은 Animator 입력과 재생 완료 통지만 담당하며 프레임을 직접 교체하지 않는다. 이동 방향에 따른 좌우 반전은 SpriteRenderer에만 적용한다.
 - Monster는 이동·공격·사망 상태를 공통 CSpriteAnimation에 전달한다. 처치 시 전투 목록 제외와 보상 지급은 즉시, 풀 반환은 사망 재생 종료 후 처리한다. 살아 있는지 판단할 때 GameObject 활성 여부 대신 IsDead를 사용한다.
-- 행성 전환 등 강제 풀 반환은 사망 재생 완료 콜백을 취소한다. 재사용 시 이미지·방향·물리·체력바를 복원한다. 분열형과 조각은 스프라이트 컴포넌트가 없으면 기존 즉시 반환 동작을 유지한다.
+- 행성 전환 등 강제 풀 반환은 사망 재생 완료 콜백을 취소한다. 재사용 시 이미지·방향·물리·체력바를 복원한다. 분열형은 처치 순간 조각 2마리를 생성하고 부모는 사망 애니메이션 종료 후 풀로 돌아간다. 조각도 Animator를 사용한다. 스프라이트 컴포넌트가 없는 객체만 즉시 반환한다.
 - Tools/SpartaPlanet/Verify Monster Sprite Art는 빈 임시 씬에서 검사하고 원래 씬을 복원한다. 미저장 씬이 있으면 중단하며 실제 플레이어 저장을 사용하지 않는다. 결과는 Logs/MonsterSprites/verification.json에 기록한다.
 
 ## Animator 애니메이션 지침
@@ -107,3 +117,11 @@
 - CMapSurface는 MapLayout.Routes로 연속된 길 마스크를 만들고 TerrainSurface 머티리얼로 바닥과 길을 섞는다. 이미지 타일마다 길을 개별 배치하지 않는다. 길 폭은 기존 3칸 통행 예약 영역 안에 제한한다.
 - 맵 아트 변경으로 MapLayout.Roads/Blocked/Safe, 시드 생성, 건설 판정을 수정하지 않는다. 외형 선택은 별도 난수열을 사용하고 런타임 오브젝트는 CClone으로 생성한다.
 - 생성된 마스크와 머티리얼은 맵 교체·종료 시 CMapSurface가 해제한다. Tools/SpartaPlanet/Verify Terrain Artwork로 실제 플레이어 저장과 분리하여 행성 전환, 길 폭·연결, 시드, 자원 해제를 검사한다.
+
+- 몬스터 프레임별 사각형과 피벗 기준은 Assets/Editor/MonsterFrameRegistration.json으로 관리한다. 몸통 중심과 접지선을 맞추며 루트/Body의 Transform 위치를 애니메이션으로 보정하지 않는다. MonsterSpriteTools 재설치도 이 등록값을 우선 사용한다. Apply Registered Monster Animations는 분열형·조각 클립을 다시 구성하므로 수동 클립 수정 후에는 의도 없이 재실행하지 않는다.
+
+## 연구표본 재화 명칭
+
+- 몬스터 처치 재화는 연구표본이다. CurrencyType.ResearchSpecimens(5), ResearchSpecimenCost, ResearchSpecimenMultiplier, researchSpecimensPerKill을 사용한다. 포탑 뽑기 행동은 보급 요청으로 유지하고 비용에는 연구표본을 표시한다.
+- 화석 아이콘은 Assets/Sprites/UI_ResearchSpecimen.png이며 UITheme의 두 번째 아이콘이다. 이전 아이콘 GUID를 유지한다.
+- 이전 저장 호환을 위해 supplyCost는 FormerlySerializedAs로 읽고 JSON의 supplyPerKill은 원본 체크섬 검증 후 SaveManager에서 키를 변환하며, 강화의 영속 ID mutation_supply_reward는 유지한다. 화면 이름·새 코드 변수와 영속 저장 ID를 혼동하여 저장 내역을 초기화하지 않는다.

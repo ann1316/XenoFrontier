@@ -16,7 +16,10 @@ public sealed class OfflineProgressManager : MonoBehaviour
 
     public event Action Settled;
     public OfflineProgressSettings Settings => settings;
-    public OfflineProgressResult LastResult { get; private set; }
+    public OfflineProgressResult LastResult
+    {
+        get; private set;
+    }
     public double CurrentRequiredPower => settings.RequiredPower(stages.StageLevel);
 
     public double CombatPower
@@ -81,10 +84,10 @@ public sealed class OfflineProgressManager : MonoBehaviour
         if (weights > 0)
         {
             snapshot.pointsPerKill /= weights;
-            snapshot.supplyPerKill /= weights;
+            snapshot.researchSpecimensPerKill /= weights;
         }
         if (PermanentUpgradeManager.Instance)
-            snapshot.supplyPerKill *= PermanentUpgradeManager.Instance.SupplyMultiplier;
+            snapshot.researchSpecimensPerKill *= PermanentUpgradeManager.Instance.ResearchSpecimenMultiplier;
         return snapshot;
     }
 
@@ -92,8 +95,8 @@ public sealed class OfflineProgressManager : MonoBehaviour
     {
         var reward = prefab.GetComponent<CReward>();
         var points = prefab.GetComponent<CStagePointReward>();
-        if (reward && reward.Currency == CurrencyType.SupplyPoints)
-            snapshot.supplyPerKill += reward.Amount * weight;
+        if (reward && reward.Currency == CurrencyType.ResearchSpecimens)
+            snapshot.researchSpecimensPerKill += reward.Amount * weight;
         if (points)
             snapshot.pointsPerKill += points.PointsPerUnit * weight;
     }

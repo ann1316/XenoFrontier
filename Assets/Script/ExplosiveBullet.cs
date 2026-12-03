@@ -6,8 +6,8 @@ namespace SpartaPlanet.Combat
     public sealed class ExplosiveBullet : TurretBullet
     {
         private float blastRadius;
+        private readonly List<Monster> victims = new List<Monster>();
         public override TurretKind Kind => TurretKind.Explosive;
-        protected override Color ProjectileColor => new Color(1f, 0.55f, 0.15f);
         protected override void ResetImpactState() => blastRadius = 0f;
 
         protected override void ConfigureImpact(float radius, float bounceRange, int targets, float multiplier)
@@ -18,12 +18,14 @@ namespace SpartaPlanet.Combat
         protected override void ResolveImpact(Vector2 position)
         {
             // Death can change the registry or spawn fragments, so iterate a snapshot.
-            var victims = new List<Monster>(Monster.Active);
+            victims.Clear();
+            victims.AddRange(Monster.Active);
             foreach (var victim in victims)
             {
-                if (victim && !victim.IsDead && Vector2.Distance(position, victim.transform.position) <= blastRadius)
+                if (victim && !victim.IsDead && (position - (Vector2)victim.transform.position).sqrMagnitude <= blastRadius * blastRadius)
                     ApplyHit(victim);
             }
+            victims.Clear();
             FinishHit();
         }
     }
