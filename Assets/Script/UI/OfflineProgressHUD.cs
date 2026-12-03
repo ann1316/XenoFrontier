@@ -22,6 +22,7 @@ public sealed class OfflineProgressHUD : MonoBehaviour
     }
 
     private void OnEnable() => manager.Settled += Show;
+    private void OnDestroy() => close.onClick.RemoveListener(Close);
     private void Start() => Show();
 
     private void Update()
@@ -58,7 +59,10 @@ public sealed class OfflineProgressHUD : MonoBehaviour
             + "\n연구표본 +" + result.researchSpecimens.ToString("N0");
         previousTimeScale = Time.timeScale;
         shownResult = result;
-        Time.timeScale = 0;
+        if (GameFlowManager.Instance)
+            GameFlowManager.Instance.SetOverlayPaused(true);
+        else
+            Time.timeScale = 0;
         panel.SetActive(true);
     }
 
@@ -67,7 +71,10 @@ public sealed class OfflineProgressHUD : MonoBehaviour
         if (!IsOpen)
             return;
         panel.SetActive(false);
-        Time.timeScale = previousTimeScale;
+        if (GameFlowManager.Instance)
+            GameFlowManager.Instance.SetOverlayPaused(false);
+        else
+            Time.timeScale = previousTimeScale;
     }
 
     private static string Duration(double seconds)

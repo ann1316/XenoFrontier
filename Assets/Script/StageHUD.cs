@@ -10,6 +10,7 @@ public sealed class StageHUD : MonoBehaviour
     [SerializeField] private Image progress;
 
     private void Awake() => next.onClick.AddListener(stages.NextPlanet);
+    private void OnDestroy() => next.onClick.RemoveListener(stages.NextPlanet);
     private void OnEnable()
     {
         stages.Changed += Refresh;
@@ -33,6 +34,6 @@ public sealed class StageHUD : MonoBehaviour
             progress.fillAmount = (float)((double)stages.StagePoints / System.Math.Max(1, stages.RequiredStagePoints));
 
         next.interactable = stages.Ready;
-        next.GetComponentInChildren<Text>().text = "다음 행성  +" + stages.MutationReward + " MP";
+        next.GetComponentInChildren<Text>().text = "행성 이동";
     }
 }

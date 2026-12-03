@@ -117,10 +117,10 @@ namespace SpartaPlanet.Editor
             var arsenal=UnityEngine.Object.FindAnyObjectByType<ArsenalHUD>();var ars=new SerializedObject(arsenal);var buildPanel=(GameObject)ars.FindProperty("buildPanel").objectReferenceValue;
             var rect=(RectTransform)buildPanel.transform;rect.sizeDelta=new Vector2(rect.sizeDelta.x,162);
             var buttons=ars.FindProperty("buildButtons");buttons.arraySize=last+1;buttons.GetArrayElementAtIndex(last).objectReferenceValue=Button("BuildSlow",rect,10,10+last*36,190,30,"SLOW / RESEARCH LOCKED");ars.ApplyModifiedPropertiesWithoutUndo();
-            BuildResearchUI(manager,wallet,build,station,starter,catalog);BuildDebugUI(wallet);
+            BuildResearchUI(manager,wallet,build,station,starter,catalog);
             var notice=UnityEngine.Object.FindAnyObjectByType<StageHUD>().transform.Find("StagePanel/ResetNotice").GetComponent<Text>();notice.text="Resets run progress / Research and RP are kept";
             EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
-            File.WriteAllText(Output+"/research-setup.txt","Research definitions, permanent manager, base UI, slow turret and independent debug resource UI connected.");
+            File.WriteAllText(Output+"/research-setup.txt","Research definitions, permanent manager, base UI, slow turret connected.");
         }
         private static void BuildResearchUI(PermanentUpgradeManager manager,CurrencyManager wallet,TurretConstructionManager build,DefenseBase station,BaseTurret starter,ResearchDefinition[] catalog)
         {
@@ -149,25 +149,8 @@ namespace SpartaPlanet.Editor
             }
             Ref(hud,"message",Label("Message",panel,20,441,520,28,"Scroll the list. Research is saved automatically.",11));
             Ref(hud,"attackMode",Button("AttackMode",panel,20,478,312,34,"BASE ATTACK: SINGLE / SWITCH"));
-            Ref(hud,"manageTurret",Button("ManageTurret",panel,344,478,196,34,"BASE TURRET / WEAPONS"));
             Label("Hint",panel,20,521,520,24,"Scroll for more / Click the base, X, or Esc to close.",12);
             Ref(build,"researchHUD",hud);panel.gameObject.SetActive(false);
-        }
-        private static void BuildDebugUI(CurrencyManager wallet)
-        {
-            // Optional module: deleting its script must not break research/editor compilation.
-            var debugType=typeof(PermanentUpgradeManager).Assembly.GetType("DebugResourceHUD");if(debugType==null)return;
-            var canvas=Canvas("DebugResourceCanvas",60);var hud=canvas.AddComponent(debugType);Ref(hud,"wallet",wallet);
-            var root=Rect("DebugRoot",canvas.transform,0,0,260,190);root.anchorMin=root.anchorMax=root.pivot=new Vector2(1,0);root.anchoredPosition=new Vector2(-16,16);
-            Ref(hud,"toggle",Button("Toggle",root,0,158,260,32,"TEST RESOURCES [+/-]"));
-            var panel=Rect("Panel",root,0,0,260,150);panel.gameObject.AddComponent<Image>().color=new Color(.1f,.055f,.04f,.97f);Ref(hud,"panel",panel.gameObject);
-            Ref(hud,"selected",Label("Selected",panel,40,8,180,30,"Iron : 0",13));
-            Ref(hud,"previous",Button("Previous",panel,8,8,28,30,"<"));Ref(hud,"next",Button("Next",panel,224,8,28,30,">"));
-            Label("AmountLabel",panel,10,48,64,30,"Amount",12);
-            var inputRect=Rect("Amount",panel,82,48,168,30);inputRect.gameObject.AddComponent<Image>().color=new Color(.15f,.15f,.15f);
-            var input=inputRect.gameObject.AddComponent<InputField>();input.textComponent=Label("Text",inputRect,8,0,152,30,"100",14);input.contentType=InputField.ContentType.IntegerNumber;input.text="100";Ref(hud,"amount",input);
-            Ref(hud,"increase",Button("Increase",panel,10,88,115,30,"+ ADD"));Ref(hud,"decrease",Button("Decrease",panel,135,88,115,30,"- REMOVE"));
-            Label("Notice",panel,10,121,240,24,"DEV ONLY / Research points are saved",10);panel.gameObject.SetActive(false);
         }
         private static void Polish()
         {
@@ -187,3 +170,5 @@ namespace SpartaPlanet.Editor
         }
     }
 }
+
+

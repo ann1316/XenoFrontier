@@ -190,7 +190,6 @@ namespace SpartaPlanet.Editor
             s.FindProperty("turretLabel").objectReferenceValue=Label("SelectedTurret",panel,12,8,256,25,"SELECTED TURRET",16);
             s.FindProperty("closeButton").objectReferenceValue=Button("Close",panel,278,8,30,26,"X");
             s.FindProperty("statsLabel").objectReferenceValue=Label("Stats",panel,12,38,296,38,"LEVEL 1 / DAMAGE 10",14);
-            s.FindProperty("upgradeButton").objectReferenceValue=Button("Upgrade",panel,12,80,296,32,"UPGRADE");
             Label("SlotsTitle",panel,12,118,296,20,"WEAPON SLOTS / SELECT A SLOT",12);
             buttons=s.FindProperty("slotButtons");buttons.arraySize=3;
             for(int i=0;i<3;i++){
@@ -215,3 +214,4 @@ namespace SpartaPlanet.Editor
         public static void Verify(){if(EditorApplication.isPlayingOrWillChangePlaymode)return;SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
     }
 }
+

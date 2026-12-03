@@ -19,7 +19,7 @@ namespace SpartaPlanet.Combat
         public string Id => id;
         public TurretKind Kind => kind;
         public int Grade => grade;
-        public int UpgradeLevel => upgradeLevel;
+        public int UpgradeLevel => 1;
         public int SlotIndex => slotIndex;
         internal void SetSlot(int value) => slotIndex = value;
         public BaseTurret Deployed => deployed;
@@ -30,14 +30,14 @@ namespace SpartaPlanet.Combat
             id = identity;
             kind = type;
             grade = tier;
-            upgradeLevel = level;
+            upgradeLevel = 1;
         }
         internal void Deploy(BaseTurret turret) => deployed = turret;
-        internal void SetLevel(int value) => upgradeLevel = Mathf.Max(1, value);
+        internal void SetLevel(int value) => upgradeLevel = 1;
         internal void MergeFrom(OwnedTurret source)
         {
             grade++;
-            upgradeLevel = Mathf.Max(upgradeLevel, source.upgradeLevel);
+            upgradeLevel = 1;
         }
     }
 
@@ -243,16 +243,6 @@ namespace SpartaPlanet.Combat
             return true;
         }
 
-        internal void RecordLevel(string id, BaseTurret turret)
-        {
-            var item = Find(id);
-            if (item == null || item.Deployed != turret)
-                return;
-            item.SetLevel(turret.Level);
-            SaveProgress();
-            Changed?.Invoke();
-        }
-
         internal void ReleaseDeployment(string id, BaseTurret turret)
         {
             var item = Find(id);
@@ -340,6 +330,7 @@ namespace SpartaPlanet.Combat
                 for (int i = 0; i < data.items.Length; i++)
                 {
                     var item = data.items[i];
+                    item.SetLevel(1);
                     if (data.version == 1)
                         item.SetSlot(i);
                     if (item.SlotIndex < 0 || item.SlotIndex >= Mathf.Max(Capacity, data.items.Length) || !occupied.Add(item.SlotIndex))
@@ -382,3 +373,5 @@ namespace SpartaPlanet.Combat
         }
     }
 }
+
+

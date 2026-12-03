@@ -97,6 +97,67 @@ namespace SpartaPlanet.Editor
             checks.Add(message);
         }
 
+        private static IEnumerator VerifyBeacon(CClone clone, DefenseBase station)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<MonsterBeacon>("Assets/Prefabs/StageBeacon.prefab");
+            var beacon = clone.Create(prefab, new Vector3(8, 0, 0), Quaternion.identity);
+            beacon.Configure(station, null, 1, 1, 0);
+            var animation = beacon.GetComponent<CSpriteAnimation>();
+            var visual = beacon.GetComponent<CStructureVisual>();
+            Vector3 origin = beacon.transform.position;
+            Vector3 scale = beacon.transform.localScale;
+            Check(animation && visual && visual.IsReady, "Burrow beacon reuses shared Animator components");
+            Check(!animation.Animator.applyRootMotion, "Beacon root motion disabled");
+            var seen = new HashSet<Sprite>();
+            float until = Time.time + 1.1f;
+            while (Time.time < until)
+            {
+                seen.Add(animation.Renderer.sprite);
+                yield return null;
+            }
+            Check(seen.Count >= 3, "Beacon breathing advances through multiple sprites");
+            var monster = beacon.SpawnNext();
+            Check(monster && animation.CurrentMotion == CSpriteAnimation.Motion.Attack,
+                "Successful monster spawn starts the beacon action");
+            Check(Vector3.Distance(monster.transform.position, origin) < 0.01f,
+                "Monster spawn stays at original beacon position");
+            monster.Initialize(null);
+            yield return null;
+            Time.timeScale = 0f;
+            float pausedTime = animation.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            double pauseUntil = EditorApplication.timeSinceStartup + 0.2;
+            while (EditorApplication.timeSinceStartup < pauseUntil)
+                yield return null;
+            Check(Mathf.Abs(animation.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime - pausedTime) < 0.001f,
+                "Beacon animation respects game pause");
+            Time.timeScale = 1f;
+            seen.Clear();
+            until = Time.time + 0.9f;
+            while (Time.time < until)
+            {
+                seen.Add(animation.Renderer.sprite);
+                yield return null;
+            }
+            Check(seen.Count >= 3 && animation.CurrentMotion == CSpriteAnimation.Motion.Idle,
+                "Spawn reaction advances and returns to breathing");
+            Check(beacon.transform.position == origin && beacon.transform.localScale == scale,
+                "Beacon animation never moves or scales the spawn root");
+            CPooledObject.Release(monster.gameObject);
+            visual.enabled = false;
+            animation.ResetPlayback();
+            monster = beacon.SpawnNext();
+            Check(monster && animation.CurrentMotion == CSpriteAnimation.Motion.Idle,
+                "Disabled visual unsubscribes from spawn events");
+            CPooledObject.Release(monster.gameObject);
+            visual.enabled = true;
+            monster = beacon.SpawnNext();
+            Check(monster && animation.CurrentMotion == CSpriteAnimation.Motion.Attack,
+                "Re-enabled visual reconnects spawn events");
+            CPooledObject.Release(monster.gameObject);
+            UnityEngine.Object.Destroy(beacon.gameObject);
+            yield return null;
+        }
+
         private static IEnumerator Run()
         {
             Application.runInBackground = true;
@@ -105,6 +166,10 @@ namespace SpartaPlanet.Editor
             var pool = new GameObject("Verification Pool").AddComponent<PoolManager>();
             CClone clone = pool.GetComponent<CClone>();
             var station = new GameObject("Verification Base").AddComponent<DefenseBase>();
+
+            var beaconCheck = VerifyBeacon(clone, station);
+            while (beaconCheck.MoveNext())
+                yield return beaconCheck.Current;
 
             foreach (string kind in new[] { "Normal", "Heavy", "Fragment", "Splitter" })
             {

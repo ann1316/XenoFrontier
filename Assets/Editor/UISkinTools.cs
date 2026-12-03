@@ -89,6 +89,7 @@ namespace SpartaPlanet.Editor
                     text.resizeTextMaxSize = text.fontSize;
                 }
             }
+            if (Find<GameFlowManager>()) UIRevisionTools.Apply();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -316,19 +317,7 @@ namespace SpartaPlanet.Editor
             Ref(baseStatus, "health", TextAt("Health", status, 42, 10, 194, 24, "기지 1,000 / 1,000", 14));
             Icon("BaseIcon", status, 3, 10, 10, 28);
             Ref(baseStatus, "healthFill", Bar("HealthFill", status, 14, 36, 222, new Color(0.2f, 1f, 0.65f)));
-            Get<Text>(hud, "collectorStatus").transform.SetParent(status, false);
-            TextAt("CollectorStatus", status, 14, 54, 222, 24, "채굴 중  3.0초 / 주기", 13);
-            var fill = Get<Image>(hud, "progressFill");
-            fill.transform.SetParent(status, false);
-            Bar(fill.name, status, 14, 82, 222, new Color(0.2f, 0.9f, 1f));
-            Transform oldTrack = panel.Find("ProgressTrack");
-            if (oldTrack) oldTrack.gameObject.SetActive(false);
             Get<Text>(hud, "minedTotal").gameObject.SetActive(false);
-            var power = Get<Text>(Find<OfflineProgressHUD>(), "power");
-            power.transform.SetParent(status, false);
-            TextAt(power.name, status, 14, 106, 222, 22, "전투력 0   오프라인 0%", 12);
-            Transform powerPanel = Find<OfflineProgressHUD>().transform.Find("PowerPanel");
-            if (powerPanel) powerPanel.gameObject.SetActive(false);
         }
 
         private static void ConfigureStage()
@@ -372,7 +361,6 @@ namespace SpartaPlanet.Editor
             Place(detail, Vector2.zero, Vector2.zero, new Vector2(278, 18), new Vector2(430, 142));
             Frame(detail, UIFrameKind.Panel);
             TextAt("Stats", detail, 18, 12, 394, 48, "선택한 포탑 정보", 16);
-            ButtonAt("Upgrade", detail, 18, 76, 190, 44, "강화 · 광물", UIFrameKind.Amber);
             ButtonAt("Recall", detail, 220, 76, 192, 44, "보관함으로 회수", UIFrameKind.Cyan);
             Frame(hud.transform.Find("TurretTooltip"), UIFrameKind.Panel, false);
             Frame(hud.transform.Find("DragPreview"), UIFrameKind.Cyan, false);
@@ -394,7 +382,7 @@ namespace SpartaPlanet.Editor
             Frame(panel, UIFrameKind.Panel);
             TextAt("Summary", panel, 22, 14, 510, 56, "기지 강화\n광물 0    돌연변이 0", 19);
             ButtonAt("Close", panel, 548, 18, 32, 32, "×", UIFrameKind.Slot);
-            Ref(hud, "runTab", ButtonAt("RunTab", panel, 22, 76, 274, 38, "행성 강화", UIFrameKind.Cyan));
+            Ref(hud, "runTab", ButtonAt("RunTab", panel, 22, 76, 274, 38, "기지 강화", UIFrameKind.Cyan));
             Ref(hud, "mutationTab", ButtonAt("MutationTab", panel, 304, 76, 274, 38, "돌연변이", UIFrameKind.Violet));
             var viewport = Rect("Viewport", panel, 22, 126, 556, 292);
             var content = Rect("Content", viewport, 0, 0, 548, 288);
@@ -406,8 +394,7 @@ namespace SpartaPlanet.Editor
                 rect.anchoredPosition = new Vector2(0, -i * 96);
                 previews[i].gameObject.SetActive(i < 3);
             }
-            TextAt("Message", panel, 22, 426, 556, 22, "행성 강화 · 행성 이동 시 초기화됩니다.", 12);
-            ButtonAt("ManageTurret", panel, 22, 456, 556, 32, "기지 포탑 선택", UIFrameKind.Cyan);
+            TextAt("Message", panel, 22, 426, 556, 22, "", 12);
             var toggle = ButtonAt("UpgradeToggle", hud.transform, 0, 0, 180, 56, "기지 강화", UIFrameKind.Cyan);
             Place((RectTransform)toggle.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-246, 18), new Vector2(180, 56));
             Ref(hud, "toggleButton", toggle);
@@ -426,25 +413,10 @@ namespace SpartaPlanet.Editor
             Ref(foldout, "toggle", settingsButton);
             Ref(foldout, "panel", controls.gameObject);
             controls.gameObject.SetActive(false);
-            var confirm = save.transform.Find("ResetConfirmation/Panel");
-            Frame(confirm, UIFrameKind.Panel);
-            TextAt("Title", confirm, 20, 15, 430, 30, "새 게임을 시작할까요?", 20);
-            TextAt("Warning", confirm, 20, 55, 430, 90, "보유 포탑·재화·영구 강화·스테이지를 모두 초기화합니다.\n이 작업은 되돌릴 수 없습니다.\n포탑과 영구 강화를 유지하려면 ‘다음 행성’을 이용하세요.", 14);
-            ButtonAt("Confirm", confirm, 245, 162, 205, 34, "모든 진행 초기화", UIFrameKind.Amber);
-            ButtonAt("Cancel", confirm, 20, 162, 205, 34, "취소 · 계속 플레이", UIFrameKind.Cyan);
             var offline = Find<OfflineProgressHUD>().transform.Find("OfflineResult/Panel");
             Frame(offline, UIFrameKind.Panel);
             TextAt("Title", offline, 24, 18, 490, 36, "오프라인 탐사 결과", 24);
             ButtonAt("Continue", offline, 24, 354, 492, 36, "계속하기", UIFrameKind.Cyan);
-            // Keep the optional debug module usable; no production code references its type.
-            var debug = GameObject.Find("DebugResourceCanvas");
-            if (debug)
-            {
-                var root = (RectTransform)debug.transform.Find("DebugRoot");
-                Place(root, Vector2.right, Vector2.right, new Vector2(-12, 110), new Vector2(260, 190));
-                ButtonAt("Toggle", root, 0, 166, 94, 24, "DEV 자원", UIFrameKind.Slot);
-                Frame(root.Find("Panel"), UIFrameKind.Panel);
-            }
         }
 
         private static void ConfigureLabels()
@@ -469,3 +441,5 @@ namespace SpartaPlanet.Editor
         }
     }
 }
+
+

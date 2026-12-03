@@ -213,11 +213,6 @@ namespace SpartaPlanet.Editor
             }
             content.sizeDelta = new Vector2(content.sizeDelta.x, 108 * (run.Length + mutations.Length));
             ((Button)settings.FindProperty("attackMode").objectReferenceValue).gameObject.SetActive(false);
-            var manage = (Button)settings.FindProperty("manageTurret").objectReferenceValue;
-            var rect = (RectTransform)manage.transform;
-            rect.anchoredPosition = new Vector2(20, -478);
-            rect.sizeDelta = new Vector2(520, 34);
-            manage.GetComponentInChildren<Text>().text = "SELECT BASE TURRET";
             ((Text)settings.FindProperty("summary").objectReferenceValue).text = "BASE UPGRADES / MINERALS\nMUTATION UPGRADES / MP";
             ((Text)settings.FindProperty("message").objectReferenceValue).text = "RUN: resets each planet / MUTATION: permanent. Scroll for more.";
             var notice = Find<StageHUD>().transform.Find("StagePanel/ResetNotice");
@@ -262,3 +257,4 @@ namespace SpartaPlanet.Editor
         }
     }
 }
+

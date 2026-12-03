@@ -14,25 +14,16 @@ public sealed class CStoredTurret : MonoBehaviour
 
     public void Bind(TurretInventoryManager owner, string id)
     {
-        if (turret)
-            turret.LevelChanged -= OnLevelChanged;
         inventory = owner;
         ItemId = id;
         turret = GetComponent<BaseTurret>();
-        turret.LevelChanged += OnLevelChanged;
-    }
 
-    private void OnLevelChanged(BaseTurret changed)
-    {
-        if (inventory)
-            inventory.RecordLevel(ItemId, changed);
     }
 
     private void OnDestroy()
     {
-        if (turret)
-            turret.LevelChanged -= OnLevelChanged;
         if (inventory)
             inventory.ReleaseDeployment(ItemId, turret);
     }
 }
+

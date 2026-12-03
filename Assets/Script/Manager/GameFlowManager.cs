@@ -6,7 +6,7 @@ using UnityEngine;
 
 public enum GameFlowState
 {
-    Title, Loading, Playing, Travelling, Defeat
+    Title, Loading, Playing, Travelling, Defeat, TravelConfirmation, RestartConfirmation, ExitConfirmation
 }
 
 /// <summary>Owns session entry and screen transitions. SaveManager alone owns persistent data.</summary>
@@ -23,7 +23,16 @@ public sealed class GameFlowManager : MonoBehaviour
     [SerializeField] private TurretConstructionManager construction;
     [SerializeField, Min(0f)] private float travelSeconds = 3f;
     public GameFlowState State { get; private set; } = GameFlowState.Title;
-    public bool IsPlaying => State == GameFlowState.Playing;
+    private GameFlowState returnState;
+    private bool overlayPaused;
+    private float playbackSpeed = 1f;
+    public bool IsPlaying => State == GameFlowState.Playing && !overlayPaused;
+    public float PlaybackSpeed => playbackSpeed;
+    public bool RestartFromTitle => returnState == GameFlowState.Title;
+    public int TravelReward
+    {
+        get; private set;
+    }
     public bool IsBypassed
     {
         get; private set;
@@ -78,7 +87,7 @@ public sealed class GameFlowManager : MonoBehaviour
 
     public void NewGame()
     {
-        if (State != GameFlowState.Title && State != GameFlowState.Defeat)
+        if (State != GameFlowState.Title && State != GameFlowState.Defeat && State != GameFlowState.RestartConfirmation)
             return;
         var previous = State;
         SetState(GameFlowState.Loading);
@@ -89,6 +98,72 @@ public sealed class GameFlowManager : MonoBehaviour
             return;
         }
         StartCoroutine(WaitForSession());
+    }
+
+    public void RequestRestart()
+    {
+        if (State != GameFlowState.Title && !IsPlaying)
+            return;
+        if (State == GameFlowState.Title && !saves.HasProgressData)
+        {
+            NewGame();
+            return;
+        }
+        returnState = State;
+        construction.Cancel();
+        SetState(GameFlowState.RestartConfirmation);
+    }
+
+    public void CancelRestart()
+    {
+        if (State == GameFlowState.RestartConfirmation)
+            SetState(returnState);
+    }
+
+    public void CycleSpeed()
+    {
+        playbackSpeed = playbackSpeed < 1.5f ? 1.5f : playbackSpeed < 2f ? 2f : 1f;
+        ApplyTimeScale();
+        Changed?.Invoke();
+    }
+
+    public void SetOverlayPaused(bool paused)
+    {
+        overlayPaused = paused;
+        ApplyTimeScale();
+    }
+
+    private void ApplyTimeScale() => Time.timeScale = IsPlaying ? playbackSpeed : 0f;
+
+    public void RequestExit()
+    {
+        if (!IsPlaying)
+            return;
+        construction.Cancel();
+        SetState(GameFlowState.ExitConfirmation);
+    }
+
+    public void CancelExit()
+    {
+        if (State == GameFlowState.ExitConfirmation)
+            SetState(GameFlowState.Playing);
+    }
+
+    public void ConfirmExit()
+    {
+        if (State != GameFlowState.ExitConfirmation)
+            return;
+        if (!saves.SaveNow())
+        {
+            Message = saves.LastError;
+            Changed?.Invoke();
+            return;
+        }
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private IEnumerator WaitForSession()
@@ -108,8 +183,22 @@ public sealed class GameFlowManager : MonoBehaviour
     {
         if (!IsPlaying || !stages.Ready || station.IsDestroyed)
             return;
-        saves.SaveNow();
         construction.Cancel();
+        TravelReward = stages.MutationReward;
+        SetState(GameFlowState.TravelConfirmation);
+    }
+
+    public void DeferTravel()
+    {
+        if (State == GameFlowState.TravelConfirmation)
+            SetState(GameFlowState.Playing);
+    }
+
+    public void ConfirmTravel()
+    {
+        if (State != GameFlowState.TravelConfirmation)
+            return;
+        saves.SaveNow();
         SetState(GameFlowState.Travelling);
         StartCoroutine(TravelRoutine());
     }
@@ -136,7 +225,7 @@ public sealed class GameFlowManager : MonoBehaviour
     private void SetState(GameFlowState next)
     {
         State = next;
-        Time.timeScale = IsPlaying ? 1f : 0f;
+        ApplyTimeScale();
         Changed?.Invoke();
     }
 }

@@ -37,6 +37,7 @@ namespace SpartaPlanet.Combat
         private CClone cloning;
         private CPointerInput pointer;
         private string pendingItemId;
+        private int placementStartedFrame;
 
         public BaseTurret Selected
         {
@@ -114,6 +115,7 @@ namespace SpartaPlanet.Combat
                 researchHUD.Close();
             Selected = null;
             pendingItemId = id;
+            placementStartedFrame = Time.frameCount;
             ConfigurePreview(plans[PlanIndex(item.Kind)]);
             Say("Place " + item.Kind + " G" + item.Grade + " on green ground. Right-click / Esc cancels.");
             return true;
@@ -293,7 +295,7 @@ namespace SpartaPlanet.Combat
                 }
                 point = Snap(point);
                 RefreshPreview(point, overUI);
-                if (!overUI && Mouse.current.leftButton.wasPressedThisFrame)
+                if (!overUI && Time.frameCount > placementStartedFrame && Mouse.current.leftButton.wasPressedThisFrame)
                     TryDeploy(item.Id, point, out _);
                 return;
             }

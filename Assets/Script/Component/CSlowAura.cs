@@ -12,7 +12,7 @@ public sealed class CSlowAura : MonoBehaviour
     private float nextPulse;
     public float Radius => PreviewRadius(turret ? turret.Grade : 1, turret ? turret.Level : 1);
     public float Reduction => reduction;
-    public float PreviewRadius(int grade, int level) => (radius + .15f * Mathf.Max(0, level - 1)) * (1 + .15f * Mathf.Max(0, grade - 1));
+    public float PreviewRadius(int grade, int level) => radius * (1 + .15f * Mathf.Max(0, grade - 1));
     private void Awake()
     {
         turret = GetComponent<BaseTurret>();

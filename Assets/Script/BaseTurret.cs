@@ -22,11 +22,11 @@ namespace SpartaPlanet.Combat
         [SerializeField, Min(0.1f)] private float range = 6f;
         [SerializeField, Min(0.05f)] private float fireInterval = 0.5f;
         [SerializeField, Min(1)] private int baseDamage = 10;
-        [SerializeField, Min(1)] private int level = 1;
+
         [SerializeField, Range(1, 10)] private int grade = 1;
         [SerializeField] private bool isBaseTurret;
-        [SerializeField, Min(1)] private int upgradeBaseCost = 20;
-        [SerializeField, Min(1)] private int maximumLevel = 20;
+
+
 
         private CWeaponSlot equipment;
 
@@ -36,14 +36,14 @@ namespace SpartaPlanet.Combat
         }
         public bool IsBaseTurret => isBaseTurret;
         public bool CanOperate => defendedBase && !defendedBase.IsDestroyed;
-        public int Level => level;
+        public int Level => 1;
         public int Grade => grade;
-        public event System.Action<BaseTurret> LevelChanged;
+
         public static float GradeMultiplier(int value) => Mathf.Pow(1.5f, Mathf.Clamp(value, 1, 10) - 1);
-        public int MaximumLevel => maximumLevel;
-        public int UpgradeCost => (int)System.Math.Min(int.MaxValue, (long)upgradeBaseCost * level);
-        public int Damage => DamageAtLevel(level);
-        public int NextDamage => DamageAtLevel(Mathf.Min(level + 1, maximumLevel));
+        public int MaximumLevel => 1;
+        public int UpgradeCost => 0;
+        public int Damage => PreviewDamage(grade, 1);
+        public int NextDamage => Damage;
         public float EffectiveRange => range + ResearchBonus(ResearchEffectKind.BaseRange);
         public float EffectiveInterval => Mathf.Max(0.02f,
             fireInterval / (Equipment.FireRateMultiplier + ResearchBonus(ResearchEffectKind.BaseFireRate))
@@ -90,6 +90,8 @@ namespace SpartaPlanet.Combat
 
         protected void Update()
         {
+            if (Time.deltaTime <= 0f)
+                return;
             if (!CanOperate || (SaveManager.Instance && SaveManager.Instance.IsRestoring))
             {
                 CurrentTarget = null;
@@ -112,12 +114,12 @@ namespace SpartaPlanet.Combat
         public void Initialize(DefenseBase station) => defendedBase = station;
         public void SetLevel(int value)
         {
-            level = Mathf.Clamp(value, 1, maximumLevel);
-            LevelChanged?.Invoke(this);
+            // Legacy save/editor API: per-turret levels are retired.
+
         }
         public void SetGrade(int value) => grade = Mathf.Clamp(value, 1, 10);
         public int PreviewDamage(int itemGrade, int itemLevel) => Mathf.Max(1,
-            Mathf.RoundToInt(baseDamage * itemLevel * GradeMultiplier(itemGrade) * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))
+            Mathf.RoundToInt(baseDamage * GradeMultiplier(itemGrade) * (1 + ResearchBonus(ResearchEffectKind.BaseDamage))
                 * (RunUpgradeManager.Instance ? RunUpgradeManager.Instance.DamageMultiplier : 1f)));
 
         public void ResetForStage()
@@ -129,16 +131,8 @@ namespace SpartaPlanet.Combat
             ResetAttackState();
         }
 
-        public bool TryUpgrade(CurrencyManager wallet)
-        {
-            if (!wallet || !CanOperate || level >= maximumLevel)
-                return false;
-            if (!wallet.TrySpend(CurrencyType.Iron, UpgradeCost))
-                return false;
-
-            SetLevel(level + 1);
-            return true;
-        }
+        // Compatibility for older Editor tools; no resource spending or individual upgrades.
+        public bool TryUpgrade(CurrencyManager wallet) => false;
 
         public Monster FindNearest()
         {
@@ -162,7 +156,7 @@ namespace SpartaPlanet.Combat
         private float ResearchBonus(ResearchEffectKind effect) => isBaseTurret && PermanentUpgradeManager.Instance
             ? PermanentUpgradeManager.Instance.Effect(effect) : 0f;
 
-        private int DamageAtLevel(int targetLevel) => PreviewDamage(grade, targetLevel);
+
 
         protected void OnDrawGizmosSelected()
         {
@@ -171,3 +165,5 @@ namespace SpartaPlanet.Combat
         }
     }
 }
+
+

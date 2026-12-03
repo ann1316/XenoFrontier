@@ -52,14 +52,6 @@ namespace SpartaPlanet.Economy
             }
             minedTotal.text = "누적 채굴 " + total.ToString("N0");
         }
-        private void Update()
-        {
-            if (!collector)
-                return;
-            progressFill.fillAmount = collector.Progress;
-            collectorStatus.text = collector.IsProducing
-                ? "채굴 중   " + collector.Interval.ToString("0.0") + "초 / 주기"
-                : "채굴 정지";
-        }
     }
 }
+

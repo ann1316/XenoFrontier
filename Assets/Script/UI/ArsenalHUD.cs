@@ -12,7 +12,7 @@ namespace SpartaPlanet.Combat
         [SerializeField] private TurretInventoryManager inventory;
         [SerializeField] private CurrencyManager wallet;
         [SerializeField] private ResearchHUD researchHUD;
-        [SerializeField] private Button toggleButton, supplyButton, closeButton, upgradeButton, recallButton;
+        [SerializeField] private Button toggleButton, supplyButton, closeButton, recallButton;
         [SerializeField] private GameObject inventoryPanel;
         [SerializeField] private RectTransform slotRoot, tooltip, dragGhost, detailPanel;
         [SerializeField] private TurretInventorySlot slotPrefab;
@@ -38,7 +38,7 @@ namespace SpartaPlanet.Combat
             toggleButton.onClick.AddListener(Toggle);
             closeButton.onClick.AddListener(Close);
             supplyButton.onClick.AddListener(RequestSupply);
-            upgradeButton.onClick.AddListener(UpgradeSelected);
+
             recallButton.onClick.AddListener(RecallSelected);
             EnsureSlots();
             toggleLabel = toggleButton.GetComponentInChildren<Text>();
@@ -79,12 +79,22 @@ namespace SpartaPlanet.Combat
 
         private void OnWalletChanged(CurrencyType type) => Refresh();
 
+        private void OnDestroy()
+        {
+            toggleButton.onClick.RemoveListener(Toggle);
+            closeButton.onClick.RemoveListener(Close);
+            supplyButton.onClick.RemoveListener(RequestSupply);
+            recallButton.onClick.RemoveListener(RecallSelected);
+        }
+
         public void Toggle()
         {
             if (IsOpen)
                 Close();
             else
             {
+                if (construction.IsBuilding)
+                    construction.Cancel();
                 if (researchHUD)
                     researchHUD.Close();
                 inventoryPanel.SetActive(true);
@@ -94,10 +104,15 @@ namespace SpartaPlanet.Combat
 
         public void Close()
         {
+            HideInventory();
+            construction.Cancel();
+        }
+
+        private void HideInventory()
+        {
             inventoryPanel.SetActive(false);
             EndItemDrag();
             HideTooltip();
-            construction.Cancel();
         }
 
         public void ResetForStage()
@@ -110,14 +125,6 @@ namespace SpartaPlanet.Combat
         private void RequestSupply()
         {
             inventory.TryRequestSupply(out _);
-            Refresh();
-        }
-
-        private void UpgradeSelected()
-        {
-            var turret = construction.Selected;
-            if (construction.CanAct && turret)
-                construction.Say(turret.TryUpgrade(wallet) ? "Upgrade complete." : "Not enough minerals or maximum level.");
             Refresh();
         }
 
@@ -238,7 +245,7 @@ namespace SpartaPlanet.Combat
             string action = item.IsDeployed ? "배치 중 · 클릭하여 선택\n합성하려면 먼저 회수하세요."
                 : item.Grade >= inventory.MaximumGrade ? "최대 등급 · 클릭하여 배치"
                 : "클릭: 맵에 배치\n드래그: 같은 종류·등급 2개를 합성";
-            return UITheme.TurretName(item.Kind) + " / G" + item.Grade + " / Lv." + item.UpgradeLevel
+            return UITheme.TurretName(item.Kind) + " / G" + item.Grade
                 + "\n\n" + stats + "\n" + effect + "\n\n" + action;
         }
 
@@ -272,6 +279,8 @@ namespace SpartaPlanet.Combat
         {
             if (!inventory || !construction || !wallet || !inventoryPanel)
                 return;
+            if (construction.IsBuilding)
+                HideInventory();
             EnsureSlots();
             for (int i = 0; i < slots.Count; i++)
             {
@@ -304,13 +313,9 @@ namespace SpartaPlanet.Combat
             if (!turret)
                 return;
             var item = inventory.FindDeployed(turret);
-            detailText.text = UITheme.TurretName(turret.Kind) + " · G" + turret.Grade + " · Lv." + turret.Level
+            detailText.text = UITheme.TurretName(turret.Kind) + " · G" + turret.Grade
                 + (turret.Kind == TurretKind.Slow ? "\n감속 범위 " + turret.GetComponent<CSlowAura>().Radius.ToString("0.00")
                     : "\n공격력 " + turret.Damage + " · 공격 간격 " + turret.EffectiveInterval.ToString("0.00") + "초");
-            upgradeButton.GetComponentInChildren<Text>().text = turret.Level >= turret.MaximumLevel
-                ? "최대 레벨" : "강화 · " + turret.UpgradeCost + " 광물";
-            upgradeButton.interactable = construction.CanAct && turret.Level < turret.MaximumLevel
-                && wallet.CanAfford(CurrencyType.Iron, turret.UpgradeCost);
             recallButton.interactable = construction.CanAct && item != null;
             recallButton.GetComponentInChildren<Text>().text = item != null ? "보관함으로 회수" : "기지 기본 포탑";
         }
@@ -357,3 +362,4 @@ namespace SpartaPlanet.Combat
             : kind == TurretKind.Chain ? new Color(0.8f, 0.45f, 1f) : new Color(0.3f, 1f, 0.7f);
     }
 }
+

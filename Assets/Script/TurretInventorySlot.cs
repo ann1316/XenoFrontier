@@ -99,7 +99,7 @@ namespace SpartaPlanet.Combat
             ItemId = item?.Id;
             title.text = item == null ? "+" : UITheme.TurretName(item.Kind);
             grade.text = item == null ? "" : "G" + item.Grade;
-            status.text = item == null ? "" : item.IsDeployed ? "배치 중" : placing ? "배치 선택" : "Lv." + item.UpgradeLevel;
+            status.text = item == null ? "" : item.IsDeployed ? "배치 중" : placing ? "배치 선택" : "보관 중";
             status.color = item != null && item.IsDeployed ? new Color(0.3f, 1f, 0.6f) : placing ? Color.yellow : Color.white;
             Color tint = item == null ? new Color(0.7f, 0.74f, 0.8f) : Color.Lerp(Color.white, ArsenalHUD.GradeColor(item.Grade), 0.3f);
             if (theme)

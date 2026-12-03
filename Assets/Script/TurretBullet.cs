@@ -80,7 +80,7 @@ namespace SpartaPlanet.Combat
 
         protected void Update()
         {
-            if (!launched || hit)
+            if (!launched || hit || Time.deltaTime <= 0f)
                 return;
 
             age += Time.deltaTime;

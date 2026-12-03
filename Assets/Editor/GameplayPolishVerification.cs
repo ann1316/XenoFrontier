@@ -138,13 +138,10 @@ namespace SpartaPlanet.Editor
             collector.RestoreProgress(collector.Interval * 0.25f);
             var bar = Get<Image>(Find<CurrencyHUD>(), "progressFill");
             yield return null;
-            float beforeFill = bar.fillAmount;
             double until = EditorApplication.timeSinceStartup + 0.6;
             while (EditorApplication.timeSinceStartup < until)
                 yield return null;
-            Check(bar.type == Image.Type.Filled && bar.fillAmount > beforeFill, "Mining bar visually uses horizontal fill and advances while collecting");
-            bar.GetComponent<CUIFrame>()?.Refresh();
-            Check(bar.type == Image.Type.Filled, "Theme refresh cannot replace fill mode with sliced mode");
+            Check(!bar, "Mining progress bar remains removed after UI revision");
             collector.enabled = false;
             Time.timeScale = 0;
             Check(inventory.ImportProgress("{\"version\":1,\"items\":[{\"id\":\"first\",\"kind\":0,\"grade\":1,\"upgradeLevel\":1},{\"id\":\"second\",\"kind\":0,\"grade\":1,\"upgradeLevel\":1},{\"id\":\"third\",\"kind\":2,\"grade\":2,\"upgradeLevel\":1}]}"), "Old inventory save migrates to stable slot positions");
@@ -170,8 +167,20 @@ namespace SpartaPlanet.Editor
             string savedInventory = inventory.ExportProgress();
             inventory.ClearProgress();
             Check(inventory.ImportProgress(savedInventory) && inventory.AtSlot(8)?.Id == "third", "Slot positions survive a save round trip");
-            hud.Close();
-            Check(build.BeginPlacement("third"), "Stored turret begins placement");
+            Check(hud.IsOpen, "Inventory remains open while rearranging and merging turrets");
+            hud.ClickItem("third");
+            Check(!hud.IsOpen && build.IsBuilding && build.PendingItemId == "third",
+                "Selecting a stored turret hides inventory without cancelling placement");
+            Check(!hud.TooltipVisible && !hud.IsDragging,
+                "Placement hides inventory tooltip and drag overlay");
+            hud.Toggle();
+            Check(hud.IsOpen && !build.IsBuilding,
+                "Reopening inventory cancels placement so another turret can be selected");
+            hud.ClickItem("missing-turret");
+            Check(hud.IsOpen && !build.IsBuilding,
+                "Invalid turret selection keeps inventory open");
+            hud.ClickItem("third");
+            Check(!hud.IsOpen && build.IsBuilding, "Selecting another turret restarts placement with inventory closed");
             Vector2? valid = null;
             for (float y = -12; y <= 12 && !valid.HasValue; y += 0.5f)
                 for (float x = -12; x <= 12 && !valid.HasValue; x += 0.5f)
@@ -236,6 +245,7 @@ namespace SpartaPlanet.Editor
             int previousLevel = stages.StageLevel;
             double travelStart = EditorApplication.timeSinceStartup;
             flow.Travel();
+            flow.ConfirmTravel();
             Check(flow.State == GameFlowState.Travelling && !build.CanAct, "Travel blocks gameplay and displays the transition screen");
             capture = Capture("04-travel");
             while (capture.MoveNext())
@@ -290,3 +300,4 @@ namespace SpartaPlanet.Editor
         }
     }
 }
+

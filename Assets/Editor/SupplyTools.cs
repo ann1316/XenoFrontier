@@ -266,7 +266,6 @@ namespace SpartaPlanet.Editor
             detail.anchoredPosition = new Vector2(20, 158);
             Ref(hud, "detailPanel", detail);
             Ref(hud, "detailText", Label("Stats", detail, 12, 8, 276, 48, "SELECTED TURRET", 14));
-            Ref(hud, "upgradeButton", Button("Upgrade", detail, 12, 62, 276, 30, "UPGRADE / MINERALS"));
             Ref(hud, "recallButton", Button("Recall", detail, 12, 100, 276, 30, "RECALL TO STORAGE"));
 
             var tooltip = Panel("TurretTooltip", hud.transform, 0, 0, 310, 218);
@@ -297,3 +296,4 @@ namespace SpartaPlanet.Editor
         }
     }
 }
+

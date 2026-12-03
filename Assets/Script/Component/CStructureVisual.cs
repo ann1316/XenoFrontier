@@ -14,6 +14,7 @@ public sealed class CStructureVisual : MonoBehaviour
     private CSpriteAnimation animationPlayer;
     private BaseTurret turret;
     private DefenseBase station;
+    private MonsterBeacon beacon;
     private int previousHealth;
     private float nextPulse;
     public CSpriteAnimation Animation => animationPlayer ? animationPlayer : GetComponent<CSpriteAnimation>();
@@ -37,19 +38,35 @@ public sealed class CStructureVisual : MonoBehaviour
         animationPlayer = GetComponent<CSpriteAnimation>();
         turret = GetComponent<BaseTurret>();
         station = GetComponent<DefenseBase>();
+        beacon = GetComponent<MonsterBeacon>();
     }
 
     private void OnEnable()
     {
         nextPulse = 0f;
         previousHealth = station ? station.CurrentHP : 0;
+        if (beacon)
+            beacon.Spawned += OnMonsterSpawned;
+    }
+
+    private void OnDisable()
+    {
+        if (beacon)
+            beacon.Spawned -= OnMonsterSpawned;
+    }
+
+    private void OnMonsterSpawned(Monster monster)
+    {
+        if (IsReady)
+            Animation.PlayAction(Mathf.Min(0.65f, beacon.SpawnInterval * 0.8f));
     }
 
     private void Update()
     {
         if (!IsReady)
             return;
-        bool operational = turret ? turret.isActiveAndEnabled && turret.CanOperate : station && !station.IsDestroyed;
+        bool operational = beacon ? beacon.isActiveAndEnabled
+            : turret ? turret.isActiveAndEnabled && turret.CanOperate : station && !station.IsDestroyed;
         if (SaveManager.Instance && SaveManager.Instance.IsRestoring)
             operational = false;
         if (animationPlayer.enabled != operational)

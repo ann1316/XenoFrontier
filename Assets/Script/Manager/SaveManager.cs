@@ -54,6 +54,7 @@ public sealed class SaveManager : MonoBehaviour
     }
     public bool SavingBlocked => blocked;
     public bool HasSavedProgress => TryRead(SavePath, out _) || TryRead(BackupPath, out _);
+    public bool HasProgressData => File.Exists(SavePath) || File.Exists(BackupPath);
     public event Action Changed;
     public string SavePath => Path.Combine(Application.persistentDataPath, "SpartaPlanet.Progress.v1" + (Verification ? ".Verification" : "") + ".json");
     public string BackupPath => SavePath + ".bak";

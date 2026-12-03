@@ -17,7 +17,7 @@ public sealed class ResearchHUD : MonoBehaviour
     [SerializeField] private RectTransform content;
     [SerializeField] private ResearchRow rowPrefab;
     [SerializeField] private Text summary, message;
-    [SerializeField] private Button close, manageTurret, attackMode;
+    [SerializeField] private Button close, attackMode;
     [SerializeField] private Button toggleButton, runTab, mutationTab;
     [SerializeField, Min(50)] private float rowSpacing = 108;
     private bool showPermanent;
@@ -28,7 +28,7 @@ public sealed class ResearchHUD : MonoBehaviour
     private void Awake()
     {
         close.onClick.AddListener(Close);
-        manageTurret.onClick.AddListener(SelectBaseTurret);
+
         attackMode.onClick.AddListener(manager.ToggleBaseAttack);
         if (toggleButton)
             toggleButton.onClick.AddListener(Toggle);
@@ -48,18 +48,24 @@ public sealed class ResearchHUD : MonoBehaviour
         construction.Changed += OnConstructionChanged;
     }
 
+    private void OnDestroy()
+    {
+        close.onClick.RemoveListener(Close);
+        attackMode.onClick.RemoveListener(manager.ToggleBaseAttack);
+        if (toggleButton)
+            toggleButton.onClick.RemoveListener(Toggle);
+        if (runTab)
+            runTab.onClick.RemoveListener(ShowRunUpgrades);
+        if (mutationTab)
+            mutationTab.onClick.RemoveListener(ShowMutations);
+    }
+
     private void OnDisable()
     {
         manager.Changed -= Refresh;
         if (runManager)
             runManager.Changed -= Refresh;
         construction.Changed -= OnConstructionChanged;
-    }
-
-    private void SelectBaseTurret()
-    {
-        Close();
-        construction.Select(baseTurret);
     }
 
     private void OnConstructionChanged()
@@ -188,11 +194,10 @@ public sealed class ResearchHUD : MonoBehaviour
             RebuildRows();
         summary.text = "기지 강화\n광물 " + wallet.GetBalance(CurrencyType.Iron).ToString("N0")
             + "    돌연변이 " + wallet.GetBalance(CurrencyType.MutationPoints).ToString("N0");
-        message.text = showPermanent ? "영구 강화 · 행성 이동 후에도 유지됩니다." : "행성 강화 · 다음 행성으로 이동하면 초기화됩니다.";
         attackMode.interactable = construction.CanAct && manager.Effect(SpartaPlanet.Research.ResearchEffectKind.BaseExplosive) > 0;
-        attackMode.GetComponentInChildren<Text>().text = "BASE ATTACK: " + (manager.BaseExplosiveEnabled ? "EXPLOSIVE" : "SINGLE") + " / SWITCH";
         foreach (var row in rows)
             row.Refresh();
         ArrangeRows();
     }
 }
+

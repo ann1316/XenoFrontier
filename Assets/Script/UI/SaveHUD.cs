@@ -1,41 +1,44 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Scene-authored save status and a separate, explicit full-progress reset confirmation.</summary>
+/// <summary>Settings forward restart and speed requests to the single game-flow owner.</summary>
 public sealed class SaveHUD : MonoBehaviour
 {
     [SerializeField] private SaveManager manager;
-    [SerializeField] private Button newGameButton, confirmButton, cancelButton;
+    [SerializeField] private GameFlowManager flow;
+    [SerializeField] private Button newGameButton, confirmButton, cancelButton, speedButton, exitButton;
     [SerializeField] private GameObject confirmation;
-    [SerializeField] private Text status;
-    public bool ConfirmationOpen => confirmation.activeSelf;
+    [SerializeField] private Text status, speedLabel;
+    public bool ConfirmationOpen => confirmation && confirmation.activeSelf;
     public Button NewGameButton => newGameButton;
     public Button ConfirmButton => confirmButton;
     public Button CancelButton => cancelButton;
-    private void Awake()
-    {
-        newGameButton.onClick.AddListener(() => confirmation.SetActive(true));
-        cancelButton.onClick.AddListener(() => confirmation.SetActive(false));
-        confirmButton.onClick.AddListener(() => { if (manager.ResetAllProgress()) confirmation.SetActive(false); });
-        confirmation.SetActive(false);
-    }
+
     private void OnEnable()
     {
-        if (manager)
-            manager.Changed += Refresh;
+        manager.Changed += Refresh;
+        flow.Changed += Refresh;
+        newGameButton.onClick.AddListener(flow.RequestRestart);
+        speedButton.onClick.AddListener(flow.CycleSpeed);
+        exitButton.onClick.AddListener(flow.RequestExit);
         Refresh();
     }
+
     private void OnDisable()
     {
-        if (manager)
-            manager.Changed -= Refresh;
+        manager.Changed -= Refresh;
+        flow.Changed -= Refresh;
+        newGameButton.onClick.RemoveListener(flow.RequestRestart);
+        speedButton.onClick.RemoveListener(flow.CycleSpeed);
+        exitButton.onClick.RemoveListener(flow.RequestExit);
     }
+
     private void Refresh()
     {
-        if (!manager)
-            return;
         status.text = manager.Status;
-        newGameButton.interactable = !manager.IsRestoring;
-        confirmButton.interactable = !manager.IsRestoring;
+        newGameButton.interactable = flow.IsPlaying && !manager.IsRestoring;
+        speedButton.interactable = flow.IsPlaying;
+        exitButton.interactable = flow.IsPlaying;
+        speedLabel.text = "배속  " + flow.PlaybackSpeed.ToString("0.#") + "배";
     }
 }

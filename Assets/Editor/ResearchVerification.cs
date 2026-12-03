@@ -36,19 +36,12 @@ namespace SpartaPlanet.Editor
             var collector=UnityEngine.Object.FindAnyObjectByType<ResourceCollector>();collector.enabled=false;
             var research=PermanentUpgradeManager.Instance;var wallet=CurrencyManager.Instance;var build=UnityEngine.Object.FindAnyObjectByType<TurretConstructionManager>();
             var hud=UnityEngine.Object.FindAnyObjectByType<ResearchHUD>();
-            var debug=UnityEngine.Object.FindObjectsByType<MonoBehaviour>().FirstOrDefault(x=>x && x.GetType().Name=="DebugResourceHUD");
             Check(research && hud,"Scene setup missing");
             if(phase==2)
             {
                 Check(research.ExportProgress()==SessionState.GetString("ResearchExpected",""),"Research save did not survive Play Mode restart");
                 Check(research.RepeatLevels==10 && research.BaseExplosiveEnabled && build.IsPlanUnlocked(3),"Unlocks/mode not restored");
                 Check(hud.TryToggleAt(station.transform.position) && hud.IsOpen,"Base click did not open research");
-                if(debug)
-                {
-                    var debugSettings=new SerializedObject(debug);
-                    ((Button)debugSettings.FindProperty("toggle").objectReferenceValue).onClick.Invoke();
-                    for(int i=0;i<4;i++)((Button)debugSettings.FindProperty("next").objectReferenceValue).onClick.Invoke();
-                }
                 Canvas.ForceUpdateCanvases();float renderUntil=Time.time+2;while(Time.time<renderUntil)yield return null;
                 ScreenCapture.CaptureScreenshot(ResearchTools.Output+"/ResearchUI.png");
                 int f=Time.frameCount;while(Time.frameCount<f+3)yield return null;
@@ -103,22 +96,6 @@ namespace SpartaPlanet.Editor
             var settings=new SerializedObject(research);var catalog=settings.FindProperty("catalog");catalog.GetArrayElementAtIndex(0).objectReferenceValue=null;settings.ApplyModifiedPropertiesWithoutUndo();research.RebuildCatalog();
             Check(hud.Rows.Count==5 && Mathf.Abs(collector.Interval-interval)<.001f,"Removing research left effect/UI behind");
             catalog.GetArrayElementAtIndex(0).objectReferenceValue=defs[0];settings.ApplyModifiedPropertiesWithoutUndo();research.RebuildCatalog();Check(hud.Rows.Count==6 && research.Level(defs[0])==3,"Re-adding ID lost progress");
-            // Optional debug panel can be removed without impacting the underlying wallet/research.
-            if(debug)
-            {
-            var ds=new SerializedObject(debug);var amount=(InputField)ds.FindProperty("amount").objectReferenceValue;amount.text="17";int iron=wallet.GetBalance(CurrencyType.Iron);
-            debug.SendMessage("Adjust",true);Check(wallet.GetBalance(CurrencyType.Iron)==iron+17,"Debug add failed");debug.SendMessage("Adjust",false);Check(wallet.GetBalance(CurrencyType.Iron)==iron,"Debug remove failed");
-            var next=(Button)ds.FindProperty("next").objectReferenceValue;
-            for(int index=1;index<wallet.AccountCount;index++)
-            {
-                next.onClick.Invoke();var account=wallet.GetAccount(index);int balance=account.Balance;
-                debug.SendMessage("Adjust",true);Check(account.Balance==balance+17,"Debug add failed: "+account.type);
-                debug.SendMessage("Adjust",false);Check(account.Balance==balance,"Debug remove failed: "+account.type);
-            }
-            amount.text="-5";debug.SendMessage("Adjust",true);Check(wallet.GetBalance(CurrencyType.Iron)==iron,"Debug accepts negative amounts");
-            UnityEngine.Object.Destroy(debug.gameObject);yield return null;Check(wallet.TryAdd(CurrencyType.Iron,1),"Debug removal broke wallet");
-            }
-            checks.Add("Catalog removal/re-add updates UI/effects while preserving IDs; isolated debug add/remove validates amounts and can be deleted.");
             int points=wallet.GetBalance(CurrencyType.MutationPoints);stage.NextStage();while(stage.IsTransitioning)yield return null;
             foreach(var beacon in stage.Map.Beacons)beacon.enabled=false;
             Check(research.RepeatLevels==10 && wallet.GetBalance(CurrencyType.MutationPoints)==points && research.BaseExplosiveEnabled && !slow && turret.Level==1,"Stage reset lost research or retained built turret");
@@ -142,3 +119,5 @@ namespace SpartaPlanet.Editor
         [Serializable]private sealed class Result{public bool passed;public string error;public string[] checks;}
     }
 }
+
+

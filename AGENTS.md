@@ -26,7 +26,7 @@
 ## 적용된 전투 상속 구조
 
 - Monster는 공통 체력·난이도 계산·이동·풀 생명주기를 관리한다. MeleeMonster는 근접 공격, SplitterMonster는 사망 시 분열을 구현한다. 일반·중형·조각의 수치 차이는 기존 프리팹 설정으로 유지한다.
-- BaseTurret는 공통 레벨·강화·장비·기지 참조를 관리한다. ProjectileTurret가 조준·발사 주기·CClone 생성 흐름을 관리하고 BasicTurret, ExplosiveTurret, ChainTurret가 공격 설정을 확장한다. SlowTurret는 CSlowAura를 조합한다.
+- BaseTurret는 공통 등급·전역 강화 효과·장비·기지 참조를 관리한다. 개별 포탑 레벨 강화는 제거되었다. ProjectileTurret가 조준·발사 주기·CClone 생성 흐름을 관리하고 BasicTurret, ExplosiveTurret, ChainTurret가 공격 설정을 확장한다. SlowTurret는 CSlowAura를 조합한다.
 - TurretBullet는 공통 이동·수명·타겟 생성 세대 검사·피해·풀 반환을 관리한다. SingleTargetBullet, ExplosiveBullet, ChainBullet가 피격 행동을 구현하며, 종류별 프리팹과 풀을 사용한다. 새로운 공격 방식은 이 구조와 기존 공통 컴포넌트를 먼저 확인하고 확장한다.
 - abstract 부모를 직접 AddComponent하지 않는다. 런타임 참조는 부모 타입을 유지하고, 프리팹 및 Editor 생성 도구는 구체적인 자식 타입을 연결한다.
 - 자식 클래스에서 Unity의 Awake/OnEnable/OnDisable/Update/FixedUpdate를 숨기지 않는다. 부모가 제공하는 OnSpawned/OnDespawned/OnDeath/AttackBase, ConfigureProjectile, ResetImpactState/ConfigureImpact/ResolveImpact 등의 확장 지점을 사용한다.
@@ -36,9 +36,9 @@
 ## 보급 및 포탑 보관함 규칙
 
 - 현재 경제는 채굴 광물(Iron ID 유지), 몬스터 처치 연구표본(ResearchSpecimens, 기존 ID 5 유지), 행성 이동 보상 돌연변이 포인트(MutationPoints, 기존 ID 4 유지)로 구성한다. 사용하지 않는 과거 자원 enum ID는 직렬화 호환 때문에 재배정하지 않는다.
-- 포탑 획득은 연구표본로만 요청한다. TurretInventoryManager가 고유 ID, 종류, 등급, 회차 강화 레벨 및 배치 상태를 관리한다. 건설 관리자는 보유 포탑을 배치하며 광물로 새 포탑을 구매하지 않는다.
-- 배치 중인 포탑도 보관 한도에 포함한다. 동일 종류·등급의 미배치 포탑 2개를 드래그 합성하며 최대 등급을 넘길 수 없다. 배치 중인 포탑은 먼저 회수해야 한다. 합성은 높은 쪽 회차 강화 레벨을 유지한다.
-- 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·회차 강화·광물·연구표본는 초기화한다. 돌연변이 강화와 포인트는 유지하고 스테이지 레벨·포인트와 일시 강화는 초기화한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
+- 포탑 획득은 연구표본로만 요청한다. TurretInventoryManager가 고유 ID, 종류, 등급, 슬롯 위치 및 배치 상태를 관리한다. 이전 upgradeLevel은 저장 호환용이며 1로 정규화한다. 건설 관리자는 보유 포탑을 배치하며 광물로 새 포탑을 구매하지 않는다.
+- 배치 중인 포탑도 보관 한도에 포함한다. 동일 종류·등급의 미배치 포탑 2개를 드래그 합성하며 최대 등급을 넘길 수 없다. 배치 중인 포탑은 먼저 회수해야 한다. 합성은 등급을 높이며 개별 레벨 강화는 제공하지 않는다.
+- 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·광물·연구표본은 초기화한다. 돌연변이 강화와 포인트는 유지하고 스테이지 레벨·포인트와 일시 강화는 초기화한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
 - 공유 UI 포인터 이벤트는 CUIItemPointer, 배치 객체와 보관 정보 연결은 CStoredTurret를 재사용한다. 추가 UI 슬롯의 런타임 생성도 CClone을 사용한다.
 - 현재 보급·배치·합성·재화·행성 이동·저장 검증은 Tools/SpartaPlanet/Verify Supply and Turret Storage를 실행한다. 이전 무기 보관함 및 직접 구매를 전제로 한 검증은 현재 경제 규칙 검증으로 사용하지 않는다. 검증 저장은 실제 플레이어 저장과 분리한다.
 - UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자는 비활성화되어 있으며 자동으로 다시 연결하지 않는다.
@@ -47,8 +47,8 @@
 
 - SaveManager가 존재하는 플레이에서는 전체 진행 JSON을 단일 저장 원본으로 사용한다. 연구/포탑 매니저는 개별 PlayerPrefs 저장 대신 SaveManager.RequestSave를 호출한다. 기존 연구·포탑 저장은 전체 저장 파일이 없는 첫 실행에만 가져온다.
 - 저장 위치는 Application.persistentDataPath/SpartaPlanet.Progress.v1.json이다. 임시 파일 작성 후 교체하며 .bak 파일을 유지한다. 종료·일시정지·포커스 상실 시 저장하고, 기본 10초 주기 및 중요한 변경 후에도 자동 저장한다. 복원·맵 전환 중의 불완전한 상태를 저장하지 않는다.
-- 재실행은 다음 행성 이동과 다르다. 재실행에서는 같은 행성/시드, 재화와 누적 획득량, 연구, 포탑 소유/등급/강화/배치, 기지 체력, 채굴 진행, 몬스터 상태/경로, 비콘 생성 진행, 카메라를 복원한다. 오프라인 정산으로 스테이지 레벨·포인트·재화를 먼저 갱신한다. 비행 중 투사체 및 선택/드래그/UI 열림 상태는 일시 상태로 간주한다.
-- NEXT PLANET은 기존 환생/행성 이동 규칙을 유지한다. SaveCanvas의 NEW GAME / RESET ALL은 별도 확인 후 연구와 보유 포탑까지 초기화한다. PlayerPrefs.DeleteAll을 사용하지 않는다. 초기화한 기본 저장과 백업 및 초기화 의도 표식을 함께 처리해 이전 저장이 되살아나지 않게 한다.
+- 재실행은 다음 행성 이동과 다르다. 재실행에서는 같은 행성/시드, 재화와 누적 획득량, 연구, 포탑 소유/등급/슬롯/배치, 기지 체력, 채굴 진행, 몬스터 상태/경로, 비콘 생성 진행, 카메라를 복원한다. 오프라인 정산으로 스테이지 레벨·포인트·재화를 먼저 갱신한다. 비행 중 투사체 및 선택/드래그/UI 열림 상태는 일시 상태로 간주한다.
+- 행성 이동은 확인 UI를 거친 뒤 기존 환생 규칙을 적용한다. 설정의 게임 재시작은 별도 확인 후 영구 강화와 보유 포탑까지 초기화한다. PlayerPrefs.DeleteAll을 사용하지 않는다. 초기화한 기본 저장과 백업 및 초기화 의도 표식을 함께 처리해 이전 저장이 되살아나지 않게 한다.
 - 자동 복원은 기본 저장이 손상된 경우 백업을 시도한다. 둘 다 손상되면 자동 저장으로 덮어쓰지 않고 명시적인 새 게임을 기다린다.
 - 저장/초기화 변경은 Tools/SpartaPlanet/Verify Progress Save and Reset으로 검증한다. 검증 파일과 레거시 저장 키는 .Verification으로 실제 진행과 분리한다. 기존 개별 기능 검증에서는 전체 진행 자동 복원을 끄고 각 검증의 독립된 초기 상태를 유지한다.
 
@@ -125,3 +125,15 @@
 - 몬스터 처치 재화는 연구표본이다. CurrencyType.ResearchSpecimens(5), ResearchSpecimenCost, ResearchSpecimenMultiplier, researchSpecimensPerKill을 사용한다. 포탑 뽑기 행동은 보급 요청으로 유지하고 비용에는 연구표본을 표시한다.
 - 화석 아이콘은 Assets/Sprites/UI_ResearchSpecimen.png이며 UITheme의 두 번째 아이콘이다. 이전 아이콘 GUID를 유지한다.
 - 이전 저장 호환을 위해 supplyCost는 FormerlySerializedAs로 읽고 JSON의 supplyPerKill은 원본 체크섬 검증 후 SaveManager에서 키를 변환하며, 강화의 영속 ID mutation_supply_reward는 유지한다. 화면 이름·새 코드 변수와 영속 저장 ID를 혼동하여 저장 내역을 초기화하지 않는다.
+
+## UI 확인 흐름 및 종료 검증 (2026-12-03)
+
+- GameFlowManager가 행성 이동·재시작·종료 확인 상태와 일시정지, 선택한 1/1.5/2배속을 관리한다. 확인 취소 및 오프라인 결과창 닫기에서 이전 배속을 복원한다. 개별 UI에서 임의로 Time.timeScale=1을 설정하지 않는다.
+- 행성 이동은 보상 돌연변이 수량과 질문을 표시하고 이동/보류로 결정한다. 이동 확정 후 3초는 실제 시간이며 배속에 영향을 받지 않는다.
+- 종료 확인은 먼저 SaveManager.SaveNow에 성공한 후 Application.Quit를 호출한다. Editor에서는 Play Mode를 종료한다. 저장 실패 시 종료하지 않는다.
+- 저장이 없으면 타이틀 불러오기는 비활성화하고 새 게임은 확인 없이 시작한다. 기존 저장이 있으면 초기화 경고를 표시한다.
+- 좌측 하단은 기지 체력, 실제 채굴 간격, 전역 추가 공격력/공격속도 비율을 표시한다. 채굴 프로그레스바와 DEV 자원 UI/DebugResourceHUD는 제거되어 다시 연결하지 않는다.
+- 개별 포탑 강화 UI·재화 지출·능력치 효과는 제거한다. 기존 Level/SetLevel/TryUpgrade API와 직렬화 값은 이전 데이터 및 Editor 코드 호환용으로만 유지하며 Level=1, TryUpgrade=false다. 등급 합성과 전역 광물 강화는 유지한다.
+- 현행 UI/종료 검증은 Tools/SpartaPlanet/Verify UI Revision and Shutdown으로 실행한다. 검증용 JSON으로 두 번의 Play 세션, 최초 실행/불러오기, 확인 UI, 배속, 이동, 재시작, 종료 전 저장 및 종료 후 객체 해제를 확인한다. 실제 저장과 백업의 바이트가 변경되지 않아야 한다.
+- 종료 검사는 매니저 정적 참조, 전투/건설 등록 목록, 런타임 풀 객체, 생성된 지형 Texture2D/Material을 확인한다. 이 검사 통과를 장시간 실행의 모든 메모리 누수 부재 보장으로 표현하지 않는다.
+- 스폰 비콘은 Assets/Sprites/Beacon_Burrow_Animation.png의 4개 대기/4개 생성 프레임과 Assets/Settings/Beacon_Burrow.controller를 사용한다. CSpriteAnimation과 CStructureVisual을 재사용하고 MonsterBeacon.Spawned 이벤트는 시각 반응만 실행한다. 애니메이션에서 몬스터를 추가 생성하거나 스폰 타이머/루트 Transform을 변경하지 않는다. 프레임은 하단 뿌리 기준 피벗으로 정렬한다. 애니메이션 수동 편집 후 Apply Burrow Beacon Animation을 의도 없이 재실행하지 않는다.
