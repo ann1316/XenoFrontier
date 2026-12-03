@@ -58,7 +58,7 @@ namespace SpartaPlanet.Editor
             Ref(manager,"collector",Find<ResourceCollector>());Ref(manager,"cameraControl",Find<CameraController>());
             var so=new SerializedObject(manager);var prefabs=so.FindProperty("monsterPrefabs");prefabs.arraySize=4;
             var names=new[]{"Normal","Heavy","Splitter","Fragment"};
-            for(int i=0;i<4;i++)prefabs.GetArrayElementAtIndex(i).objectReferenceValue=AssetDatabase.LoadAssetAtPath<Monster>(ArsenalSetup.PrefabPath("Monster_"+names[i]));
+            for(int i=0;i<4;i++)prefabs.GetArrayElementAtIndex(i).objectReferenceValue=AssetDatabase.LoadAssetAtPath<Monster>(CombatEditorTypes.PrefabPath("Monster_"+names[i]));
             so.ApplyModifiedPropertiesWithoutUndo();
             var root=new GameObject("SaveCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=90;

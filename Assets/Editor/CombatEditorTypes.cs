@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using SpartaPlanet.Combat;
 using UnityEditor;
 using UnityEngine;
@@ -8,6 +10,15 @@ namespace SpartaPlanet.Editor
     /// <summary>Editor creation uses concrete components; runtime code keeps the common contracts.</summary>
     internal static class CombatEditorTypes
     {
+        internal static string PrefabPath(string name)
+        {
+            var paths = AssetDatabase.FindAssets(name + " t:Prefab", new[] { "Assets" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => Path.GetFileNameWithoutExtension(path) == name).ToArray();
+            if (paths.Length != 1)
+                throw new InvalidOperationException("Expected exactly one prefab: " + name);
+            return paths[0];
+        }
         internal static Monster AddMonster(GameObject owner, MonsterKind kind, bool fragment)
         {
             return kind == MonsterKind.Splitter && !fragment
@@ -36,7 +47,7 @@ namespace SpartaPlanet.Editor
                 case TurretKind.Chain: name = "ChainBullet"; break;
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
-            return AssetDatabase.LoadAssetAtPath<TurretBullet>(ArsenalSetup.PrefabPath(name));
+            return AssetDatabase.LoadAssetAtPath<TurretBullet>(CombatEditorTypes.PrefabPath(name));
         }
 
         internal static void EnsureBulletPrefabs()
@@ -48,7 +59,7 @@ namespace SpartaPlanet.Editor
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path))
                     continue;
 
-                var root = PrefabUtility.LoadPrefabContents(ArsenalSetup.PrefabPath("TurretBullet"));
+                var root = PrefabUtility.LoadPrefabContents(CombatEditorTypes.PrefabPath("TurretBullet"));
                 try
                 {
                     UnityEngine.Object.DestroyImmediate(root.GetComponent<TurretBullet>());

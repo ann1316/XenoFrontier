@@ -19,7 +19,7 @@ namespace SpartaPlanet.Combat
         public override float AttackCooldown => cooldown;
         public override void RestoreCooldown(float seconds) => cooldown = Mathf.Clamp(seconds, 0, EffectiveInterval);
 
-        public override float EffectiveBlastRadius => blastRadius * Equipment.BlastMultiplier;
+        public override float EffectiveBlastRadius => blastRadius;
         protected virtual TurretBullet ProjectilePrefab => bulletPrefab;
 
         protected sealed override void OnInitialized()

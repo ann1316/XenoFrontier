@@ -85,7 +85,7 @@ namespace SpartaPlanet.Editor
                 Check(build.TryDeploy("deployed",Free(build,0),out var turret),"Prepare a real deployed turret");
                 turret.enabled=false;turret.RestoreCooldown(.35f);
                 starter.SetLevel(5);starter.RestoreCooldown(.4f);station.RestoreSnapshot(743);collector.RestoreProgress(1.25f);
-                var monsterPrefab=AssetDatabase.LoadAssetAtPath<Monster>(ArsenalSetup.PrefabPath("Monster_Heavy"));
+                var monsterPrefab=AssetDatabase.LoadAssetAtPath<Monster>(CombatEditorTypes.PrefabPath("Monster_Heavy"));
                 var route=stage.Map.Layout.Routes[0];
                 var monster=build.GetComponent<CClone>().Create(monsterPrefab,route[2],Quaternion.identity);
                 monster.Initialize(station);monster.ConfigureRoute(route,3);monster.Path.SetRoute(route,2);monster.TakeDamage(7);

@@ -93,7 +93,7 @@ namespace SpartaPlanet.Editor
 
         private static Monster Spawn(string name, Vector3 position)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<Monster>(ArsenalSetup.PrefabPath("Monster_" + name));
+            var prefab = AssetDatabase.LoadAssetAtPath<Monster>(CombatEditorTypes.PrefabPath("Monster_" + name));
             var clone = Find<TurretConstructionManager>().GetComponent<CClone>();
             var instance = clone.Create(prefab, position, Quaternion.identity);
             instance.Initialize(null);

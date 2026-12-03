@@ -161,7 +161,7 @@ namespace SpartaPlanet.Editor
             int[] points = { 10, 25, 15, 3 };
             for (int i = 0; i < monsters.Length; i++)
             {
-                string path = ArsenalSetup.PrefabPath("Monster_" + monsters[i]);
+                string path = CombatEditorTypes.PrefabPath("Monster_" + monsters[i]);
                 var root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {

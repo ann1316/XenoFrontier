@@ -6,7 +6,7 @@ namespace SpartaPlanet.Combat
 
         protected override void ConfigureProjectile(TurretBullet bullet)
         {
-            bullet.Configure(Kind, EffectiveBlastRadius, 0f, 1, 1f, Equipment.PoisonDamage);
+            bullet.Configure(Kind, EffectiveBlastRadius, 0f, 1, 1f, 0);
         }
     }
 }

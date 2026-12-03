@@ -9,7 +9,7 @@
 - 기존 Assets/Script, Editor, Prefabs, Sprites, Materials, Scenes 구조를 재사용한다. 작업별 최상위 묶음 폴더를 불필요하게 추가하지 않는다.
 - Android 빌드 테스트는 사용자 요청에 따라 제외한다.
 
-- 매니저 클래스와 파일은 역할을 나타내는 이름 + Manager 형식으로 통일하고 Assets/Script/Manager에 배치한다. 클래스명과 파일명을 일치시킨다(예: CurrencyManager, WeaponInventoryManager, TurretConstructionManager). 새 매니저 추가 시에도 이 규약을 적용한다.
+- 매니저 클래스와 파일은 역할을 나타내는 이름 + Manager 형식으로 통일하고 Assets/Script/Manager에 배치한다. 클래스명과 파일명을 일치시킨다(예: CurrencyManager, TurretInventoryManager, TurretConstructionManager). 새 매니저 추가 시에도 이 규약을 적용한다.
 - 매니저 이름이나 경로 변경 시 기존 .meta GUID를 보존하고 런타임 코드, Editor 도구, 씬·프리팹 참조를 함께 갱신한다.
 
 ## 객체 상속 및 공통 기능 설계 원칙
@@ -26,7 +26,7 @@
 ## 적용된 전투 상속 구조
 
 - Monster는 공통 체력·난이도 계산·이동·풀 생명주기를 관리한다. MeleeMonster는 근접 공격, SplitterMonster는 사망 시 분열을 구현한다. 일반·중형·조각의 수치 차이는 기존 프리팹 설정으로 유지한다.
-- BaseTurret는 공통 등급·전역 강화 효과·장비·기지 참조를 관리한다. 개별 포탑 레벨 강화는 제거되었다. ProjectileTurret가 조준·발사 주기·CClone 생성 흐름을 관리하고 BasicTurret, ExplosiveTurret, ChainTurret가 공격 설정을 확장한다. SlowTurret는 CSlowAura를 조합한다.
+- BaseTurret는 공통 등급·전역 강화 효과·기지 참조를 관리한다. 개별 포탑 레벨 강화는 제거되었다. ProjectileTurret가 조준·발사 주기·CClone 생성 흐름을 관리하고 BasicTurret, ExplosiveTurret, ChainTurret가 공격 설정을 확장한다. SlowTurret는 CSlowAura를 조합한다.
 - TurretBullet는 공통 이동·수명·타겟 생성 세대 검사·피해·풀 반환을 관리한다. SingleTargetBullet, ExplosiveBullet, ChainBullet가 피격 행동을 구현하며, 종류별 프리팹과 풀을 사용한다. 새로운 공격 방식은 이 구조와 기존 공통 컴포넌트를 먼저 확인하고 확장한다.
 - abstract 부모를 직접 AddComponent하지 않는다. 런타임 참조는 부모 타입을 유지하고, 프리팹 및 Editor 생성 도구는 구체적인 자식 타입을 연결한다.
 - 자식 클래스에서 Unity의 Awake/OnEnable/OnDisable/Update/FixedUpdate를 숨기지 않는다. 부모가 제공하는 OnSpawned/OnDespawned/OnDeath/AttackBase, ConfigureProjectile, ResetImpactState/ConfigureImpact/ResolveImpact 등의 확장 지점을 사용한다.
@@ -41,7 +41,7 @@
 - 행성 이동 시 보유 포탑 종류·등급은 유지하고 배치·광물·연구표본은 초기화한다. 돌연변이 강화와 포인트는 유지하고 스테이지 레벨·포인트와 일시 강화는 초기화한다. 포탑 저장은 SpartaPlanet.Turrets.v1 키를 사용한다.
 - 공유 UI 포인터 이벤트는 CUIItemPointer, 배치 객체와 보관 정보 연결은 CStoredTurret를 재사용한다. 추가 UI 슬롯의 런타임 생성도 CClone을 사용한다.
 - 현재 보급·배치·합성·재화·행성 이동·저장 검증은 Tools/SpartaPlanet/Verify Supply and Turret Storage를 실행한다. 이전 무기 보관함 및 직접 구매를 전제로 한 검증은 현재 경제 규칙 검증으로 사용하지 않는다. 검증 저장은 실제 플레이어 저장과 분리한다.
-- UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자는 비활성화되어 있으며 자동으로 다시 연결하지 않는다.
+- UI는 SampleScene의 ArsenalCanvas 및 Assets/Prefabs/TurretInventorySlot.prefab에서 편집한다. 기존 무기 드랍/관리자/장착 컴포넌트는 제거되었으며 자동으로 다시 연결하지 않는다.
 
 ## 전체 진행 저장 및 새 게임
 
@@ -144,3 +144,11 @@
 - 터치 선택은 드래그가 아닌 손 떼기, 배치는 미리보기를 이동한 뒤 손 떼기로 확정한다. UI에서 시작한 제스처, 취소된 터치, 두 손가락 조작은 월드 선택·배치로 연결하지 않는다. 두 손가락 조작 후에는 모든 손가락을 뗀 다음 새 제스처를 시작한다.
 - 보관함 입력은 CUIItemPointer의 짧게 누르기·길게 누르기·드래그를 재사용한다. 길게 누르기와 드래그 뒤에 클릭을 중복 실행하지 않는다. 배치 중 기존 보관함 토글은 취소 동작을 제공한다.
 - Tools/SpartaPlanet/Verify Mobile Touch Input은 검증용 저장과 가상 터치 입력을 사용하는 Editor 검사다. APK/실기기 테스트로 표현하지 않는다. 2026-12-03 이번 터치 변경의 PC 조작 재검증은 사용자 요청으로 생략했다.
+
+## 미사용 코드 및 자산 정리 (2026-12-03)
+
+- 구형 Enemy 이동, WeaponPickup, WeaponInventoryManager, CWeaponDrop, CWeaponSlot과 연결된 비활성 씬 객체·무기 프리팹을 제거했다. 현재 보급 포탑 보관함·합성 시스템과 StageBeacon 프리팹 기반 스폰을 사용한다.
+- 사용되지 않는 Research_*.asset 6개는 제거했다. 현재 Run_*.asset, Mutation_*.asset, ResearchDefinition과 영속 enum/저장 ID는 유지한다. 런타임에서 생성되는 컴포넌트와 추상 부모는 씬 참조가 없다는 이유만으로 제거하지 않는다.
+- 위에 역사적으로 기록된 Verify Combat Inheritance, Verify Supply and Turret Storage 메뉴는 구형 규칙을 전제하여 제거되었다. 현행 Monster Sprite Art, Stage Growth and Mutations, Gameplay Polish, UI Revision and Shutdown, Offline Progress 검증을 변경 범위에 맞게 사용한다.
+- ResearchTools는 공용 UI 작성 도우미와 격리 검증 키만, SupplyTools는 공용 직렬화 참조 도우미만 유지한다. 구 연구/무기 설치 및 요청 자동 실행 기능은 제거했다. 프리팹 경로 검색은 CombatEditorTypes.PrefabPath를 사용한다.
+- 향후 미사용 정리는 코드 참조와 씬·프리팹 GUID, 런타임 생성, 저장 호환을 함께 확인하고 프로젝트 외부에 원본을 보존한 뒤 수행한다. Editor 파일 전체를 일괄 삭제하지 않는다.

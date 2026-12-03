@@ -220,8 +220,6 @@ namespace SpartaPlanet.World
                 CPooledObject.Release(bullet.gameObject);
             foreach (var effect in FindObjectsByType<CImpactEffect>())
                 CPooledObject.Release(effect.gameObject);
-            foreach (var pickup in FindObjectsByType<WeaponPickup>(FindObjectsInactive.Include))
-                Remove(pickup.gameObject);
             foreach (var turret in FindObjectsByType<BaseTurret>(FindObjectsInactive.Include))
                 if (turret != starterTurret)
                     Remove(turret.gameObject);

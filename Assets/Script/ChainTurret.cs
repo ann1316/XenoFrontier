@@ -14,7 +14,7 @@ namespace SpartaPlanet.Combat
 
         protected override void ConfigureProjectile(TurretBullet bullet)
         {
-            bullet.Configure(Kind, 0f, chainRange, chainTargets, chainMultiplier, Equipment.PoisonDamage);
+            bullet.Configure(Kind, 0f, chainRange, chainTargets, chainMultiplier, 0);
         }
     }
 }

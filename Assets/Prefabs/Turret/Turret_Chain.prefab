@@ -317,7 +317,6 @@ GameObject:
   m_Component:
   - component: {fileID: 275657383281644343}
   - component: {fileID: 2045725207344815376}
-  - component: {fileID: 6536075160558670640}
   - component: {fileID: 1818295671661649261}
   - component: {fileID: 7683153104626108029}
   - component: {fileID: 7965596521240747730}
@@ -363,28 +362,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5992fcb8790a57b41813b757bd3df480, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CClone
---- !u!114 &6536075160558670640
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7097820704203654075}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62dd73cab9197914fa77f2d144de197b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CWeaponSlot
-  slots:
-  - equipped: 0
-    kind: 0
-    grade: 1
-  - equipped: 0
-    kind: 0
-    grade: 1
-  - equipped: 0
-    kind: 0
-    grade: 1
 --- !u!114 &1818295671661649261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -401,11 +378,8 @@ MonoBehaviour:
   range: 6
   fireInterval: 1
   baseDamage: 10
-  level: 1
   grade: 1
   isBaseTurret: 0
-  upgradeBaseCost: 20
-  maximumLevel: 20
   head: {fileID: 8270728556961244234}
   muzzle: {fileID: 6729051861836461312}
   bulletPrefab: {fileID: 3649612405253404179, guid: e4333edf9a1b466cae4024bfedeab27f, type: 3}

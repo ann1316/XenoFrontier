@@ -11,7 +11,7 @@ namespace SpartaPlanet.Combat
 
     /// <summary>Shared ownership, upgrades and targeting contract for all turrets.</summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(CWeaponSlot), typeof(CCombatPower))]
+    [RequireComponent(typeof(CCombatPower))]
     public abstract class BaseTurret : MonoBehaviour
     {
         private static readonly System.Collections.Generic.HashSet<BaseTurret> active = new System.Collections.Generic.HashSet<BaseTurret>();
@@ -25,10 +25,6 @@ namespace SpartaPlanet.Combat
 
         [SerializeField, Range(1, 10)] private int grade = 1;
         [SerializeField] private bool isBaseTurret;
-
-
-
-        private CWeaponSlot equipment;
 
         public abstract TurretKind Kind
         {
@@ -46,10 +42,9 @@ namespace SpartaPlanet.Combat
         public int NextDamage => Damage;
         public float EffectiveRange => range + ResearchBonus(ResearchEffectKind.BaseRange);
         public float EffectiveInterval => Mathf.Max(0.02f,
-            fireInterval / (Equipment.FireRateMultiplier + ResearchBonus(ResearchEffectKind.BaseFireRate))
+            fireInterval / (1f + ResearchBonus(ResearchEffectKind.BaseFireRate))
                 / (RunUpgradeManager.Instance ? RunUpgradeManager.Instance.FireRateMultiplier : 1f));
         public virtual float EffectiveBlastRadius => 0f;
-        public CWeaponSlot Equipment => equipment ? equipment : GetComponent<CWeaponSlot>();
         public Monster CurrentTarget
         {
             get; protected set;
@@ -71,7 +66,6 @@ namespace SpartaPlanet.Combat
         // Keep Unity lifecycle handling here; subclasses extend the named hooks below.
         protected void Awake()
         {
-            equipment = GetComponent<CWeaponSlot>();
             OnInitialized();
         }
 
@@ -125,7 +119,6 @@ namespace SpartaPlanet.Combat
         public void ResetForStage()
         {
             SetLevel(1);
-            Equipment.Clear();
             CurrentTarget = null;
             ShotsFired = 0;
             ResetAttackState();

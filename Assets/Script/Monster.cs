@@ -19,7 +19,7 @@ namespace SpartaPlanet.Combat
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CClone), typeof(CPathFollower), typeof(CPooledObject))]
     [RequireComponent(typeof(CReward), typeof(CSlowEffect))]
-    [RequireComponent(typeof(CWeaponDrop), typeof(CDamageOverTime))]
+    [RequireComponent(typeof(CDamageOverTime))]
     [RequireComponent(typeof(CTransform), typeof(Rigidbody2D))]
     [RequireComponent(typeof(CHealthBar))]
     public abstract class Monster : MonoBehaviour
@@ -53,7 +53,6 @@ namespace SpartaPlanet.Combat
         private CDamageOverTime damageOverTime;
         private CReward reward;
         private CStagePointReward stageReward;
-        private CWeaponDrop weaponDrop;
         private bool simulateBody;
         private Collider2D[] hitColliders;
         private bool[] colliderStates;
@@ -134,7 +133,6 @@ namespace SpartaPlanet.Combat
             damageOverTime = GetComponent<CDamageOverTime>();
             reward = GetComponent<CReward>();
             stageReward = GetComponent<CStagePointReward>();
-            weaponDrop = GetComponent<CWeaponDrop>();
             simulateBody = body.simulated;
             hitColliders = GetComponentsInChildren<Collider2D>(true);
             colliderStates = new bool[hitColliders.Length];
@@ -310,7 +308,6 @@ namespace SpartaPlanet.Combat
             {
                 reward.Grant();
                 stageReward?.Grant();
-                weaponDrop.Roll();
                 OnDeath();
             }
             finally
