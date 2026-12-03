@@ -85,7 +85,8 @@ namespace SpartaPlanet.Editor
             {
                 if (EditorApplication.timeSinceStartup > deadline)
                     throw new Exception("Gameplay verification timed out.");
-                if (!routine.MoveNext())
+                var activeRoutine = routine;
+                if (!activeRoutine.MoveNext() && ReferenceEquals(routine, activeRoutine))
                     routine = null;
             }
             catch (Exception error) { Finish(false, error.ToString()); }
@@ -229,8 +230,8 @@ namespace SpartaPlanet.Editor
                 Check(!bullet.gameObject.activeSelf && monster.CurrentHP < monster.MaxHP, name + " hits with a sprite and returns to pool");
                 var effect = UnityEngine.Object.FindAnyObjectByType<CImpactEffect>();
                 Check(effect && effect.GetComponent<CPooledObject>().Owner == pool, name + " creates a pooled impact");
-                until = EditorApplication.timeSinceStartup + 0.75;
-                while (EditorApplication.timeSinceStartup < until)
+                float impactEnd = Time.time + 0.75f;
+                while (Time.time < impactEnd)
                     yield return null;
                 Check(!effect.gameObject.activeSelf, name + " impact returns after Animator playback");
                 CPooledObject.Release(monster.gameObject);

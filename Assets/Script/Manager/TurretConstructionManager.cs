@@ -1,7 +1,7 @@
 using System;
 using SpartaPlanet.Economy;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 
 namespace SpartaPlanet.Combat
 {
@@ -117,7 +117,7 @@ namespace SpartaPlanet.Combat
             pendingItemId = id;
             placementStartedFrame = Time.frameCount;
             ConfigurePreview(plans[PlanIndex(item.Kind)]);
-            Say("Place " + item.Kind + " G" + item.Grade + " on green ground. Right-click / Esc cancels.");
+            Say("포탑을 놓을 위치를 선택하세요. 터치: 이동 후 손을 떼면 배치 · 보관함 버튼: 취소");
             return true;
         }
 
@@ -263,20 +263,27 @@ namespace SpartaPlanet.Combat
             }
             if (!CanAct)
             {
+                pointer.SuppressTouchGesture();
                 if (preview)
                     preview.enabled = false;
                 return;
             }
-            if (Mouse.current == null || !worldCamera || InventoryDragging)
+            var input = pointer.Read();
+            if (!worldCamera || InventoryDragging)
                 return;
-            if (Mouse.current.rightButton.wasPressedThisFrame
-                || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame))
+            if (input.CancelPressed)
             {
                 Cancel();
                 return;
             }
 
-            Vector2 screen = Mouse.current.position.ReadValue();
+            if (!input.HasPointer || (input.IsTouch && (input.Blocked || input.MultiTouch || input.Cancelled)))
+            {
+                if (preview)
+                    preview.enabled = false;
+                return;
+            }
+            Vector2 screen = input.Position;
             if (!pointer.IsInsideView(worldCamera, screen))
             {
                 if (preview)
@@ -295,12 +302,14 @@ namespace SpartaPlanet.Combat
                 }
                 point = Snap(point);
                 RefreshPreview(point, overUI);
-                if (!overUI && Time.frameCount > placementStartedFrame && Mouse.current.leftButton.wasPressedThisFrame)
+                bool confirm = input.IsTouch ? input.Released : input.Pressed;
+                if (!overUI && Time.frameCount > placementStartedFrame && confirm)
                     TryDeploy(item.Id, point, out _);
                 return;
             }
 
-            if (overUI || !Mouse.current.leftButton.wasPressedThisFrame)
+            bool select = input.IsTouch ? input.Tap : input.Pressed;
+            if (overUI || !select)
                 return;
             if (researchHUD && researchHUD.TryToggleAt(point))
                 return;

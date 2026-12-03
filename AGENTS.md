@@ -137,3 +137,10 @@
 - 현행 UI/종료 검증은 Tools/SpartaPlanet/Verify UI Revision and Shutdown으로 실행한다. 검증용 JSON으로 두 번의 Play 세션, 최초 실행/불러오기, 확인 UI, 배속, 이동, 재시작, 종료 전 저장 및 종료 후 객체 해제를 확인한다. 실제 저장과 백업의 바이트가 변경되지 않아야 한다.
 - 종료 검사는 매니저 정적 참조, 전투/건설 등록 목록, 런타임 풀 객체, 생성된 지형 Texture2D/Material을 확인한다. 이 검사 통과를 장시간 실행의 모든 메모리 누수 부재 보장으로 표현하지 않는다.
 - 스폰 비콘은 Assets/Sprites/Beacon_Burrow_Animation.png의 4개 대기/4개 생성 프레임과 Assets/Settings/Beacon_Burrow.controller를 사용한다. CSpriteAnimation과 CStructureVisual을 재사용하고 MonsterBeacon.Spawned 이벤트는 시각 반응만 실행한다. 애니메이션에서 몬스터를 추가 생성하거나 스폰 타이머/루트 Transform을 변경하지 않는다. 프레임은 하단 뿌리 기준 피벗으로 정렬한다. 애니메이션 수동 편집 후 Apply Burrow Beacon Animation을 의도 없이 재실행하지 않는다.
+
+## PC·Android 공통 입력
+
+- 월드 선택·배치·카메라 입력은 기존 CPointerInput.Read의 공통 프레임을 사용한다. 개별 호출부에서 Mouse.current만 읽는 구조를 새로 추가하지 않는다. 터치는 EnhancedTouch를 사용하고 활성화·해제를 대칭으로 유지한다.
+- 터치 선택은 드래그가 아닌 손 떼기, 배치는 미리보기를 이동한 뒤 손 떼기로 확정한다. UI에서 시작한 제스처, 취소된 터치, 두 손가락 조작은 월드 선택·배치로 연결하지 않는다. 두 손가락 조작 후에는 모든 손가락을 뗀 다음 새 제스처를 시작한다.
+- 보관함 입력은 CUIItemPointer의 짧게 누르기·길게 누르기·드래그를 재사용한다. 길게 누르기와 드래그 뒤에 클릭을 중복 실행하지 않는다. 배치 중 기존 보관함 토글은 취소 동작을 제공한다.
+- Tools/SpartaPlanet/Verify Mobile Touch Input은 검증용 저장과 가상 터치 입력을 사용하는 Editor 검사다. APK/실기기 테스트로 표현하지 않는다. 2026-12-03 이번 터치 변경의 PC 조작 재검증은 사용자 요청으로 생략했다.

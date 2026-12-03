@@ -30,6 +30,7 @@ namespace SpartaPlanet.Combat
         {
             input.Clicked += Click;
             input.Entered += ShowTooltip;
+            input.LongPressed += ShowTooltip;
             input.Moved += ShowTooltip;
             input.Exited += HideTooltip;
             input.DragStarted += BeginDrag;
@@ -42,6 +43,7 @@ namespace SpartaPlanet.Combat
         {
             input.Clicked -= Click;
             input.Entered -= ShowTooltip;
+            input.LongPressed -= ShowTooltip;
             input.Moved -= ShowTooltip;
             input.Exited -= HideTooltip;
             input.DragStarted -= BeginDrag;

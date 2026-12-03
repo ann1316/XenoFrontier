@@ -143,6 +143,8 @@ namespace SpartaPlanet.Editor
                 if (File.Exists(path + suffix)) File.Delete(path + suffix);
             PlayerPrefs.DeleteKey("SpartaPlanet.Turrets.v1.Verification");
             PlayerPrefs.DeleteKey("SpartaPlanet.Research.v1.Verification");
+            SessionState.SetInt("SpartaPlanet.GameplayPolish.Phase", 0);
+            SessionState.SetBool("SpartaPlanet.GameplayPolish.FlowTest", false);
             SessionState.SetInt(ProgressionTools.PhaseKey, 0);
             SessionState.SetInt(ResearchTools.PhaseKey, 0);
             SessionState.SetInt(SaveTools.PhaseKey, 0);

@@ -159,7 +159,7 @@ namespace SpartaPlanet.Editor
             double baseline = offline.CombatPower;
             Check(baseline > 0, "Base turret contributes initial combat power");
             starter.SetLevel(2);
-            Check(Math.Abs(offline.CombatPower - baseline * 2) < .001, "Final turret damage includes its level exactly once");
+            Check(Math.Abs(offline.CombatPower - baseline) < .001, "Retired individual turret level cannot inflate combat power");
             starter.SetLevel(1);
             double storedPower = offline.CombatPower;
             inventory.ImportProgress("{\"version\":1,\"items\":[{\"id\":\"reserve\",\"kind\":0,\"grade\":5,\"upgradeLevel\":20}]}");
@@ -254,7 +254,10 @@ namespace SpartaPlanet.Editor
                 && OfflineProgressSettings.Efficiency(1) == 1 && OfflineProgressSettings.Efficiency(20) == 2,
                 "Power efficiency curve has the configured floor, normal rate and 200 percent ceiling");
 
-            starter.SetLevel(5);
+            var run = Find<RunUpgradeManager>();
+            wallet.TryAdd(CurrencyType.Iron, 100000);
+            for (int i = 0; i < 30; i++)
+                Check(run.TryPurchase(run.Catalog[0]), "Purchase a current global damage upgrade for restart fixture");
             collector.enabled = true;
             Check(save.SaveNow() && save.Capture().offline.combatPower > baseline, "Save records current deployed power and production profile");
             Next(2);

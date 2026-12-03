@@ -242,9 +242,9 @@ namespace SpartaPlanet.Combat
                 : item.Kind == TurretKind.Explosive ? "타겟 주변의 적에게 범위 피해를 줍니다."
                 : item.Kind == TurretKind.Chain ? "적 사이를 튕기며 피해량이 증가합니다."
                 : "주변 적의 이동속도를 감소시킵니다.";
-            string action = item.IsDeployed ? "배치 중 · 클릭하여 선택\n합성하려면 먼저 회수하세요."
-                : item.Grade >= inventory.MaximumGrade ? "최대 등급 · 클릭하여 배치"
-                : "클릭: 맵에 배치\n드래그: 같은 종류·등급 2개를 합성";
+            string action = item.IsDeployed ? "배치 중 · 눌러서 선택\n합성하려면 먼저 회수하세요."
+                : item.Grade >= inventory.MaximumGrade ? "최대 등급 · 눌러서 배치"
+                : "누르기: 맵에 배치\n드래그: 같은 종류·등급 2개를 합성";
             return UITheme.TurretName(item.Kind) + " / G" + item.Grade
                 + "\n\n" + stats + "\n" + effect + "\n\n" + action;
         }
@@ -292,7 +292,8 @@ namespace SpartaPlanet.Combat
             capacityLabel.text = "보급 · 보관함   " + inventory.Count + " / " + inventory.Capacity;
             supplyLabel.text = "보급 요청 · 연구표본 " + inventory.ResearchSpecimenCost + "개";
             if (toggleLabel)
-                toggleLabel.text = "보급 · 보관함   " + inventory.Count + "/" + inventory.Capacity;
+                toggleLabel.text = construction.IsBuilding ? "배치 취소 · 보관함"
+                    : "보급 · 보관함   " + inventory.Count + "/" + inventory.Capacity;
             supplyButton.interactable = inventory.CanRequestSupply(out string reason);
             messageLabel.text = inventory.Count >= inventory.Capacity ? reason
                 : construction.IsBuilding ? construction.Message : inventory.LastMessage;

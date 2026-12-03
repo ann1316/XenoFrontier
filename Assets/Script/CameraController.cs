@@ -1,6 +1,6 @@
 using SpartaPlanet.Combat;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 
 /// <summary>Orthographic camera gestures; all scene selection runs in Update before this LateUpdate.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(Camera))]
@@ -16,6 +16,8 @@ public sealed class CameraController : MonoBehaviour
     [SerializeField] private SpartaPlanet.World.MapManager map; private Camera view;
     private bool tracking, dragging;
     private Vector2 pressPoint, previousPoint;
+    private float pinchDistance;
+    private int pinchFirstId, pinchSecondId;
     public bool IsDragging => dragging;
     public float MinimumSize => minimumSize;
     public float MaximumSize => maximumSize;
@@ -44,23 +46,67 @@ public sealed class CameraController : MonoBehaviour
     {
         tracking = false;
         dragging = false;
+        pinchDistance = 0;
     }
     private void LateUpdate()
     {
-        if (Mouse.current == null)
+        if (!pointer)
         {
             ResetGesture();
             return;
         }
-        var mouse = Mouse.current;
-        float wheel = mouse.scroll.ReadValue().y;
-        // Input System 1.19 defaults to normalized wheel steps. Only legacy Windows
-        // input uses +/-120; dividing normalized values would make zoom imperceptible.
-        if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange &&
-            (Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.WindowsPlayer))
-            wheel /= 120f;
-        ProcessPointer(mouse.position.ReadValue(), wheel,
-            mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame);
+        var input = pointer.Read();
+        if (!input.HasPointer)
+        {
+            ResetGesture();
+            return;
+        }
+        if (input.IsTouch)
+        {
+            ProcessTouch(input);
+            return;
+        }
+        ProcessPointer(input.Position, input.Scroll, input.Pressed, input.Held, input.Released);
+    }
+
+    private void ProcessTouch(CPointerInput.PointerFrame input)
+    {
+        if (!construction || !construction.CanAct || input.Blocked || input.Cancelled
+            || construction.IsBuilding || construction.InventoryDragging || construction.Selected || construction.ResearchOpen)
+        {
+            ResetGesture();
+            return;
+        }
+        if (input.TouchCount >= 2)
+        {
+            tracking = false;
+            dragging = false;
+            if (!pointer.IsInsideView(view, input.Position) || !pointer.IsInsideView(view, input.SecondPosition))
+            {
+                pinchDistance = 0;
+                return;
+            }
+            float distance = Vector2.Distance(input.Position, input.SecondPosition);
+            if (pinchDistance > 1f && distance > 1f && pinchFirstId == input.FirstId && pinchSecondId == input.SecondId)
+            {
+                float steps = Mathf.Log(distance / pinchDistance) / zoomSensitivity;
+                ZoomAt((input.Position + input.SecondPosition) * .5f, steps);
+            }
+            pinchDistance = distance;
+            pinchFirstId = input.FirstId;
+            pinchSecondId = input.SecondId;
+            return;
+        }
+        pinchDistance = 0;
+        // Do not start a new drag or tap with the finger left behind by a pinch.
+        if (input.MultiTouch)
+        {
+            ResetGesture();
+            return;
+        }
+        if (input.Held && !input.Pressed && !input.Dragged)
+            return;
+        ProcessPointer(input.Position, 0, input.Pressed, input.Held, input.Released);
     }
     // Public entry point also permits deterministic gesture verification without synthetic OS input.
     public void ProcessPointer(Vector2 screen, float wheelSteps, bool pressed, bool held, bool released)
