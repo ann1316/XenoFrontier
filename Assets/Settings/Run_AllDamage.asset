@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Run_AllDamage
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Research.ResearchDefinition
   id: run_all_damage
-  displayName: All turret damage
-  description: +10% damage per level for every turret. Resets on planet travel.
+  displayName: "\uD3EC\uD0D1 \uACF5\uACA9\uB825"
+  description: "\uBAA8\uB4E0 \uD3EC\uD0D1\uC758 \uD53C\uD574\uB7C9 \uC99D\uAC00"
   maxLevel: 0
   initialCost: 20
   costPerLevel: 10

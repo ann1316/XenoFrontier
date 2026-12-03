@@ -21,3 +21,19 @@ MonoBehaviour:
   clusterRadius: 3
   decorationCount: 40
   obstacleSprite: {fileID: 21300000, guid: c4b9eefd4c86c89449f6dab7b970f6e0, type: 3}
+  surfaceMaterial: {fileID: 2100000, guid: 1dd528f4ba6d5c1418917297c78e4c6e, type: 2}
+  groundTexture: {fileID: 2800000, guid: 3603aa3d09db1cf4eaca9bbe1a95f649, type: 3}
+  roadTexture: {fileID: 2800000, guid: f236c147865e352499135a77234a0dfc, type: 3}
+  obstacleSprites:
+  - {fileID: 21300000, guid: 25d9ad60d05356d499960a45ecdd3a31, type: 3}
+  - {fileID: 21300000, guid: 6cb3537ea9accc445827119d32767809, type: 3}
+  - {fileID: 21300000, guid: ac87172f48b5d19438572da5b9440745, type: 3}
+  - {fileID: 21300000, guid: 79316bfc538b1cd4781fd9858655f527, type: 3}
+  decorationSprites:
+  - {fileID: 21300000, guid: 8b4b6072a0a209e42b8c8272d2913d0f, type: 3}
+  - {fileID: 21300000, guid: 97bddcc5bb67b7741b37761bcff54fcb, type: 3}
+  - {fileID: 21300000, guid: 6544c4a370b85b14f90f46aac7151436, type: 3}
+  - {fileID: 21300000, guid: 6d957d3f1c31e18448f7d47e22484f59, type: 3}
+  roadWidthCells: 2.5
+  roadFeatherCells: 0.16
+  textureSizeCells: 4

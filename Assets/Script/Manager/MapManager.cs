@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SpartaPlanet.World
 {
-    [DisallowMultipleComponent,RequireComponent(typeof(CClone))]
+    [DisallowMultipleComponent,RequireComponent(typeof(CClone), typeof(CMapSurface))]
     public sealed class MapManager : MonoBehaviour
     {
         [SerializeField] private EnvironmentData[] environments;
@@ -60,18 +60,37 @@ namespace SpartaPlanet.World
             var spriteSize=terrain.sprite.bounds.size;
             terrain.transform.localScale=new Vector3(layout.Width*layout.CellSize/spriteSize.x,layout.Height*layout.CellSize/spriteSize.y,1);
             terrain.color=layout.Environment.groundColor;terrain.sortingOrder=-30;
-            for(int x=0;x<layout.Width;x++)for(int y=0;y<layout.Height;y++)
+            var surface = GetComponent<CMapSurface>();
+            bool textured = surface && surface.Apply(terrain, layout);
+            var artworkRandom = new System.Random(layout.Seed ^ 8191);
+            for (int x = 0; x < layout.Width; x++)
             {
-                Vector2 p=layout.World(x,y);
-                if(layout.Roads[x,y])Visual("Route",p,Vector2.one*layout.CellSize,layout.Environment.roadColor,-20);
-                if(layout.Blocked[x,y])Visual(layout.Environment.kind+"Obstacle",p,Vector2.one*layout.CellSize,layout.Environment.obstacleColor,-10,layout.Environment.obstacleSprite);
+                for (int y = 0; y < layout.Height; y++)
+                {
+                    Vector2 position = layout.World(x, y);
+                    if (layout.Roads[x, y] && !textured)
+                    {
+                        Visual("Route", position, Vector2.one * layout.CellSize, layout.Environment.roadColor, -20);
+                    }
+                    if (layout.Blocked[x, y])
+                    {
+                        Sprite sprite = layout.Environment.PickObstacle(artworkRandom);
+                        float size = textured ? Mathf.Lerp(0.92f, 1.08f, (float)artworkRandom.NextDouble()) : 1f;
+                        var visual = Visual(layout.Environment.kind + "Obstacle", position, Vector2.one * layout.CellSize * size,
+                            textured ? Color.white : layout.Environment.obstacleColor, -10, sprite);
+                        visual.flipX = textured && artworkRandom.Next(2) == 0;
+                    }
+                }
             }
             var rng=new System.Random(layout.Seed^14531);
             for(int i=0;i<layout.Environment.decorationCount;i++)
             {
                 int x=rng.Next(layout.Width),y=rng.Next(layout.Height);
                 if(layout.Safe[x,y] || layout.Roads[x,y] || layout.Blocked[x,y])continue;
-                Visual("GroundDetail",layout.World(x,y),new Vector2(.2f,.08f),layout.Environment.decorationColor,-25);
+                Sprite decoration = textured ? layout.Environment.PickDecoration(artworkRandom) : null;
+                Vector2 size = decoration ? Vector2.one * layout.CellSize * Mathf.Lerp(0.65f, 1f, (float)artworkRandom.NextDouble()) : new Vector2(.2f, .08f);
+                var visual = Visual("GroundDetail", layout.World(x, y), size, decoration ? Color.white : layout.Environment.decorationColor, -25, decoration);
+                visual.flipX = decoration && artworkRandom.Next(2) == 0;
             }
             for(int i=0;i<layout.Beacons.Count;i++)
             {

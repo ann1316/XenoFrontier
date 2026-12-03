@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f5447a93c796fa498593c8d04b2803e, type: 3}
+  m_Name: FrontierUI
+  m_EditorClassIdentifier: Assembly-CSharp::UITheme
+  font: {fileID: 12800000, guid: aba1a2bfc61259f4ca8e2923c82a27b2, type: 3}
+  frames:
+  - {fileID: 21300000, guid: 67c3303bc87e8d04392ffe5c770f174f, type: 3}
+  - {fileID: 21300000, guid: 23cdf75a99abed24bbef3c2dd1c9dc4b, type: 3}
+  - {fileID: 21300000, guid: 900967fc1eaec684384f39a8ca081a52, type: 3}
+  - {fileID: 21300000, guid: 62d40328fb3ba114280acc407b636da4, type: 3}
+  - {fileID: 21300000, guid: 959afc9fe1449f5489c4b7cee453421d, type: 3}
+  - {fileID: 21300000, guid: dd57c1df0f7c3b54290e841cfc1536ac, type: 3}
+  - {fileID: 21300000, guid: 998d44135d9e6f346a455c62feedb5b1, type: 3}
+  - {fileID: 21300000, guid: 6634d236a307544408bf3787967376a2, type: 3}
+  icons:
+  - {fileID: 21300000, guid: f3a0ea78235bc0148b29b83e54b4e336, type: 3}
+  - {fileID: 21300000, guid: 187385726db55ca43b0fef717dc10a03, type: 3}
+  - {fileID: 21300000, guid: bf49f1ab5c43d174289810aad4200cbb, type: 3}
+  - {fileID: 21300000, guid: e3941117bd922624683aebcba6d59a97, type: 3}
+  - {fileID: 21300000, guid: c0e25bba34d4ddf4ea1ba1262531c412, type: 3}
+  - {fileID: 21300000, guid: e04bbb4604aa17a4b90c5a97da3158db, type: 3}
+  - {fileID: 21300000, guid: 5cb7872b5ab991647bc8583cc827bd29, type: 3}
+  - {fileID: 21300000, guid: 1685c93699c346b43bba092ddebc65a3, type: 3}
+  - {fileID: 21300000, guid: 06a5b287a4a0f2e42bf5ee31c6a577dc, type: 3}
+  - {fileID: 21300000, guid: 3d1f7dcb3df564e4ea932b5727237429, type: 3}
+  - {fileID: 21300000, guid: b531a97fa26e19841947e07c4f80bab7, type: 3}
+  - {fileID: 21300000, guid: 6deba6e8353b6c94cb7da5b71a5777a0, type: 3}

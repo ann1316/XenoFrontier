@@ -83,3 +83,27 @@
 - 로컬 UTC 시각으로 경과 시간을 계산한다. 역행은 보상 없이 미래 기준 시각을 유지한다. 서버 인증 시간이나 조작 방지 기능으로 간주하지 않는다. 현재는 프로그램 재실행 시 정산하며 실행 중 포커스 변경은 별도 오프라인 정산을 하지 않는다.
 - SaveManager는 정산 결과와 새 시각을 함께 커밋한 뒤 플레이 상태를 복원한다. 정산 후 백업도 갱신해 이전 구간이 재지급되지 않게 한다. OfflineProgressHUD는 지급 버튼이 아닌 영수증이며 결과창을 닫는 동작에서 재화를 지급하지 않는다.
 - 오프라인 포인트 및 재화의 소수 잔여량은 저장한다. 행성 이동과 전체 초기화에서 일시 진행 잔여량도 초기화한다. Tools/SpartaPlanet/Verify Offline Progress로 실제 재실행·시간 상한·역행·중복 정산·전체 초기화를 검증한다. 기존 Stage Growth 테스트에서는 자동 오프라인 정산을 제외해 정확한 재실행 조건을 유지한다.
+
+## 몬스터 스프라이트 애니메이션
+
+- 일반·중형 몬스터는 Assets/Sprites/Monster_Normal.png, Monster_Heavy.png의 각 18프레임을 사용한다. Assets/Settings/Monster_*.anim과 .controller에서 프레임, 재생 시간, 상태 전환을 편집한다. CSpriteAnimation은 Animator 입력과 재생 완료 통지만 담당하며 프레임을 직접 교체하지 않는다. 이동 방향에 따른 좌우 반전은 SpriteRenderer에만 적용한다.
+- Monster는 이동·공격·사망 상태를 공통 CSpriteAnimation에 전달한다. 처치 시 전투 목록 제외와 보상 지급은 즉시, 풀 반환은 사망 재생 종료 후 처리한다. 살아 있는지 판단할 때 GameObject 활성 여부 대신 IsDead를 사용한다.
+- 행성 전환 등 강제 풀 반환은 사망 재생 완료 콜백을 취소한다. 재사용 시 이미지·방향·물리·체력바를 복원한다. 분열형과 조각은 스프라이트 컴포넌트가 없으면 기존 즉시 반환 동작을 유지한다.
+- Tools/SpartaPlanet/Verify Monster Sprite Art는 빈 임시 씬에서 검사하고 원래 씬을 복원한다. 미저장 씬이 있으면 중단하며 실제 플레이어 저장을 사용하지 않는다. 결과는 Logs/MonsterSprites/verification.json에 기록한다.
+
+## Animator 애니메이션 지침
+
+- 사용자의 지침에 따라 기존·신규 스프라이트 애니메이션은 Unity Animator와 Animation Clip을 사용한다. 별도 Update 루프에서 Sprite 배열을 순회하는 재생기를 다시 추가하지 않는다.
+- CSpriteAnimation은 공통 Animator 어댑터로 유지한다. Moving, Alive, Attack, Death, AttackSpeed 파라미터를 사용하며 공격 판정·보상은 기존 게임 로직이 담당한다.
+- Animator는 applyRootMotion=false, AlwaysAnimate로 설정한다. 몬스터가 화면 밖에 있어도 Death 재생과 풀 반환이 완료되어야 한다. 풀 반환/재사용 시 트리거와 완료 콜백을 정리하고 Idle로 복원한다.
+- Assets/Settings/Structure_*.controller와 .anim은 기지·기본·폭발·전달·감속 포탑용이다. Assets/Sprites/Structure_*.png는 월드 애니메이션이며 기존 UI_*.png 보관함 아이콘과 구분한다.
+- CStructureVisual은 기지 피격 반응, 구조물 작동 상태, 좌우 반전과 발사 위치를 공유한다. 루트 Transform, 충돌 범위, 공격 간격·피해량을 시각 효과 때문에 변경하지 않는다.
+- Tools/SpartaPlanet/Install Structure Sprite Art는 초기 자산 연결 도구다. 이후 수동으로 편집한 클립을 다시 초기화할 의도가 없으면 재실행하지 않는다. 일반 편집은 Animation/Animator 창과 프리팹에서 한다.
+- 변경 후 Verify Structure Sprite Art와 Verify Monster Sprite Art로 실제 발사·감속·사망·풀 재사용을 검증한다. 저장은 검증용으로 분리한다.
+
+## 지형 아트와 경로 표시
+
+- EnvironmentData의 Terrain artwork에서 바닥·길 텍스처, 장애물·장식 스프라이트, 길 폭과 가장자리 흐림을 관리한다. 기존 색상·obstacleSprite는 아트 미연결 시 대체 표시용으로 유지한다.
+- CMapSurface는 MapLayout.Routes로 연속된 길 마스크를 만들고 TerrainSurface 머티리얼로 바닥과 길을 섞는다. 이미지 타일마다 길을 개별 배치하지 않는다. 길 폭은 기존 3칸 통행 예약 영역 안에 제한한다.
+- 맵 아트 변경으로 MapLayout.Roads/Blocked/Safe, 시드 생성, 건설 판정을 수정하지 않는다. 외형 선택은 별도 난수열을 사용하고 런타임 오브젝트는 CClone으로 생성한다.
+- 생성된 마스크와 머티리얼은 맵 교체·종료 시 CMapSurface가 해제한다. Tools/SpartaPlanet/Verify Terrain Artwork로 실제 플레이어 저장과 분리하여 행성 전환, 길 폭·연결, 시드, 자원 해제를 검사한다.

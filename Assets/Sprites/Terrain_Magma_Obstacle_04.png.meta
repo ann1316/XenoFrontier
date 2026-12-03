@@ -1,0 +1,754 @@
+fileFormatVersion: 2
+guid: 79316bfc538b1cd4781fd9858655f527
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -846451705149752428
+    second: Terrain_Magma_Obstacle_04_0
+  - first:
+      213: 3946729166820568562
+    second: Terrain_Magma_Obstacle_04_1
+  - first:
+      213: -4425470372431672935
+    second: Terrain_Magma_Obstacle_04_2
+  - first:
+      213: -8325831075859590198
+    second: Terrain_Magma_Obstacle_04_3
+  - first:
+      213: -2642624242174960610
+    second: Terrain_Magma_Obstacle_04_4
+  - first:
+      213: -7520982675517198903
+    second: Terrain_Magma_Obstacle_04_5
+  - first:
+      213: -5518280839514629958
+    second: Terrain_Magma_Obstacle_04_6
+  - first:
+      213: 3222350477648686758
+    second: Terrain_Magma_Obstacle_04_7
+  - first:
+      213: 7352890302933805917
+    second: Terrain_Magma_Obstacle_04_8
+  - first:
+      213: 3044837644852720051
+    second: Terrain_Magma_Obstacle_04_9
+  - first:
+      213: -5671733371074043789
+    second: Terrain_Magma_Obstacle_04_10
+  - first:
+      213: -6497858300489669794
+    second: Terrain_Magma_Obstacle_04_11
+  - first:
+      213: 1578224814330226181
+    second: Terrain_Magma_Obstacle_04_12
+  - first:
+      213: 9050216891966495605
+    second: Terrain_Magma_Obstacle_04_13
+  - first:
+      213: -8334229563670504897
+    second: Terrain_Magma_Obstacle_04_14
+  - first:
+      213: 7823221818850477527
+    second: Terrain_Magma_Obstacle_04_15
+  - first:
+      213: 7205281661965361203
+    second: Terrain_Magma_Obstacle_04_16
+  - first:
+      213: 5926944720423782643
+    second: Terrain_Magma_Obstacle_04_17
+  - first:
+      213: 9015543947177594241
+    second: Terrain_Magma_Obstacle_04_18
+  - first:
+      213: -3807671581731742519
+    second: Terrain_Magma_Obstacle_04_19
+  - first:
+      213: 5144318466499677146
+    second: Terrain_Magma_Obstacle_04_20
+  - first:
+      213: -8214873094689255612
+    second: Terrain_Magma_Obstacle_04_21
+  - first:
+      213: 8080604592320035070
+    second: Terrain_Magma_Obstacle_04_22
+  - first:
+      213: 4936558868619330530
+    second: Terrain_Magma_Obstacle_04_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 444
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 382
+        width: 77
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49b760ba8acc044f0800000000000000
+      internalID: -846451705149752428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_1
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 314
+        width: 106
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fd630d344995c630800000000000000
+      internalID: 3946729166820568562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_2
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 411
+        width: 27
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 999c137b4229592c0800000000000000
+      internalID: -4425470372431672935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_3
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 395
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac31b77afb4b47c80800000000000000
+      internalID: -8325831075859590198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_4
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 431
+        width: 38
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1c5352c043835bd0800000000000000
+      internalID: -2642624242174960610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_5
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 411
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cd2eefba1a10a790800000000000000
+      internalID: -7520982675517198903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_6
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 405
+        width: 57
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab8d2e540d02b63b0800000000000000
+      internalID: -5518280839514629958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_7
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 322
+        width: 72
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ae6f0acfa618bc20800000000000000
+      internalID: 3222350477648686758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_8
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 386
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5ba8c2f5c6ba0660800000000000000
+      internalID: 7352890302933805917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_9
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 378
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b1fe2ca4bf614a20800000000000000
+      internalID: 3044837644852720051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 302
+        width: 23
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37027649c84f941b0800000000000000
+      internalID: -5671733371074043789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_11
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 346
+        width: 59
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e536d768d48f2d5a0800000000000000
+      internalID: -6497858300489669794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_12
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 330
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5062cd95b1bf6e510800000000000000
+      internalID: 1578224814330226181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_13
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 298
+        width: 13
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57b17e92054d89d70800000000000000
+      internalID: 9050216891966495605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_14
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 289
+        width: 34
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3a5cd45e5ed65c80800000000000000
+      internalID: -8334229563670504897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_15
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 325
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d50ba78bcaa19c60800000000000000
+      internalID: 7823221818850477527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_16
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 298
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 330e4101f7d4ef360800000000000000
+      internalID: 7205281661965361203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_17
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 298
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f88c3822dcb04250800000000000000
+      internalID: 5926944720423782643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_18
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 277
+        width: 69
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d817c1475ad1d70800000000000000
+      internalID: 9015543947177594241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_19
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 297
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cc978dcede682bc0800000000000000
+      internalID: -3807671581731742519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_20
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 276
+        width: 28
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adb0237b36a446740800000000000000
+      internalID: 5144318466499677146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 7
+        width: 414
+        height: 276
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44f0224d178eefd80800000000000000
+      internalID: -8214873094689255612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_22
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 255
+        width: 24
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef830a75013142070800000000000000
+      internalID: 8080604592320035070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Obstacle_04_23
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 266
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e30cd0d22e228440800000000000000
+      internalID: 4936558868619330530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Terrain_Magma_Obstacle_04_0: -846451705149752428
+      Terrain_Magma_Obstacle_04_1: 3946729166820568562
+      Terrain_Magma_Obstacle_04_10: -5671733371074043789
+      Terrain_Magma_Obstacle_04_11: -6497858300489669794
+      Terrain_Magma_Obstacle_04_12: 1578224814330226181
+      Terrain_Magma_Obstacle_04_13: 9050216891966495605
+      Terrain_Magma_Obstacle_04_14: -8334229563670504897
+      Terrain_Magma_Obstacle_04_15: 7823221818850477527
+      Terrain_Magma_Obstacle_04_16: 7205281661965361203
+      Terrain_Magma_Obstacle_04_17: 5926944720423782643
+      Terrain_Magma_Obstacle_04_18: 9015543947177594241
+      Terrain_Magma_Obstacle_04_19: -3807671581731742519
+      Terrain_Magma_Obstacle_04_2: -4425470372431672935
+      Terrain_Magma_Obstacle_04_20: 5144318466499677146
+      Terrain_Magma_Obstacle_04_21: -8214873094689255612
+      Terrain_Magma_Obstacle_04_22: 8080604592320035070
+      Terrain_Magma_Obstacle_04_23: 4936558868619330530
+      Terrain_Magma_Obstacle_04_3: -8325831075859590198
+      Terrain_Magma_Obstacle_04_4: -2642624242174960610
+      Terrain_Magma_Obstacle_04_5: -7520982675517198903
+      Terrain_Magma_Obstacle_04_6: -5518280839514629958
+      Terrain_Magma_Obstacle_04_7: 3222350477648686758
+      Terrain_Magma_Obstacle_04_8: 7352890302933805917
+      Terrain_Magma_Obstacle_04_9: 3044837644852720051
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Run_MiningSpeed
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Research.ResearchDefinition
   id: run_mining_speed
-  displayName: Mining speed
-  description: +10% mining speed per level. Resets on planet travel.
+  displayName: "\uCC44\uAD74 \uC18D\uB3C4"
+  description: "\uC790\uC6D0 \uC0DD\uC0B0 \uC8FC\uAE30 \uB2E8\uCD95"
   maxLevel: 0
   initialCost: 20
   costPerLevel: 10

@@ -1,0 +1,572 @@
+fileFormatVersion: 2
+guid: 8b4b6072a0a209e42b8c8272d2913d0f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7294929885430757286
+    second: Terrain_Magma_Detail_Pebbles_0
+  - first:
+      213: 4983078108364486875
+    second: Terrain_Magma_Detail_Pebbles_1
+  - first:
+      213: 5818325380785593309
+    second: Terrain_Magma_Detail_Pebbles_2
+  - first:
+      213: 3346310701452084678
+    second: Terrain_Magma_Detail_Pebbles_3
+  - first:
+      213: 8193733040352767711
+    second: Terrain_Magma_Detail_Pebbles_4
+  - first:
+      213: -6969942435663444441
+    second: Terrain_Magma_Detail_Pebbles_5
+  - first:
+      213: 5281244118959372538
+    second: Terrain_Magma_Detail_Pebbles_6
+  - first:
+      213: -8664030090821257155
+    second: Terrain_Magma_Detail_Pebbles_7
+  - first:
+      213: -214398497756677735
+    second: Terrain_Magma_Detail_Pebbles_8
+  - first:
+      213: 6533271807673975853
+    second: Terrain_Magma_Detail_Pebbles_9
+  - first:
+      213: -9099835174288925813
+    second: Terrain_Magma_Detail_Pebbles_10
+  - first:
+      213: 549077756174721575
+    second: Terrain_Magma_Detail_Pebbles_11
+  - first:
+      213: -3670285905333266413
+    second: Terrain_Magma_Detail_Pebbles_12
+  - first:
+      213: -8280222334946910209
+    second: Terrain_Magma_Detail_Pebbles_13
+  - first:
+      213: 7983794576221049362
+    second: Terrain_Magma_Detail_Pebbles_14
+  - first:
+      213: -3938930353606221301
+    second: Terrain_Magma_Detail_Pebbles_15
+  - first:
+      213: 3982847967350384256
+    second: Terrain_Magma_Detail_Pebbles_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 444
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 366
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a58c48d5be333ca90800000000000000
+      internalID: -7294929885430757286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_1
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 282
+        width: 245
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd837195323772540800000000000000
+      internalID: 4983078108364486875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_2
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 292
+        width: 38
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb5d556b18deb050800000000000000
+      internalID: 5818325380785593309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 339
+        width: 72
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c5c32c7adb707e20800000000000000
+      internalID: 3346310701452084678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_4
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 272
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdeab96b9ccf5b170800000000000000
+      internalID: 8193733040352767711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_5
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 258
+        width: 11
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7260c59784ac54f90800000000000000
+      internalID: -6969942435663444441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_6
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 286
+        width: 91
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af8b1b28b8fba4940800000000000000
+      internalID: 5281244118959372538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_7
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 169
+        width: 25
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d38bd41598e23c780800000000000000
+      internalID: -8664030090821257155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_8
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 339
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 999f5d4c3bd460df0800000000000000
+      internalID: -214398497756677735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_9
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 258
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d244b752818daaa50800000000000000
+      internalID: 6533271807673975853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_10
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 224
+        width: 33
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8b57e93f14e6b180800000000000000
+      internalID: -9099835174288925813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_11
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 133
+        width: 23
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 722ecd26f47be9700800000000000000
+      internalID: 549077756174721575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_12
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 66
+        width: 31
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 318dc744a66801dc0800000000000000
+      internalID: -3670285905333266413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_13
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 70
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fffdb3828adb61d80800000000000000
+      internalID: -8280222334946910209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_14
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 32
+        width: 27
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 212985bfdd22cce60800000000000000
+      internalID: 7983794576221049362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_15
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 50
+        width: 49
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b022c4676bb1659c0800000000000000
+      internalID: -3938930353606221301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Terrain_Magma_Detail_Pebbles_16
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 18
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0866e40df1be54730800000000000000
+      internalID: 3982847967350384256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Terrain_Magma_Detail_Pebbles_0: -7294929885430757286
+      Terrain_Magma_Detail_Pebbles_1: 4983078108364486875
+      Terrain_Magma_Detail_Pebbles_10: -9099835174288925813
+      Terrain_Magma_Detail_Pebbles_11: 549077756174721575
+      Terrain_Magma_Detail_Pebbles_12: -3670285905333266413
+      Terrain_Magma_Detail_Pebbles_13: -8280222334946910209
+      Terrain_Magma_Detail_Pebbles_14: 7983794576221049362
+      Terrain_Magma_Detail_Pebbles_15: -3938930353606221301
+      Terrain_Magma_Detail_Pebbles_16: 3982847967350384256
+      Terrain_Magma_Detail_Pebbles_2: 5818325380785593309
+      Terrain_Magma_Detail_Pebbles_3: 3346310701452084678
+      Terrain_Magma_Detail_Pebbles_4: 8193733040352767711
+      Terrain_Magma_Detail_Pebbles_5: -6969942435663444441
+      Terrain_Magma_Detail_Pebbles_6: 5281244118959372538
+      Terrain_Magma_Detail_Pebbles_7: -8664030090821257155
+      Terrain_Magma_Detail_Pebbles_8: -214398497756677735
+      Terrain_Magma_Detail_Pebbles_9: 6533271807673975853
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

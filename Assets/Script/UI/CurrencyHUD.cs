@@ -42,15 +42,15 @@ namespace SpartaPlanet.Economy
                     if (account.type == CurrencyType.Iron) total += account.TotalEarned;
                 }
             }
-            minedTotal.text = "TOTAL MINED   " + total.ToString("N0");
+            minedTotal.text = "누적 채굴 " + total.ToString("N0");
         }
         private void Update()
         {
             if (!collector) return;
             progressFill.fillAmount = collector.Progress;
             collectorStatus.text = collector.IsProducing
-                ? "EXTRACTOR  /  " + collector.Interval.ToString("0.0") + "s CYCLE"
-                : "EXTRACTOR  /  STOPPED";
+                ? "채굴 중   " + collector.Interval.ToString("0.0") + "초 / 주기"
+                : "채굴 정지";
         }
     }
 }

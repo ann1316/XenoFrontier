@@ -30,8 +30,7 @@ public sealed class OfflineProgressHUD : MonoBehaviour
         nextPowerRefresh = Time.unscaledTime + .5f;
         double value = manager.CombatPower;
         double required = manager.CurrentRequiredPower;
-        power.text = "COMBAT POWER  " + value.ToString("N1")
-            + "\nRequired  " + required.ToString("N1") + " / Offline "
+        power.text = "전투력 " + value.ToString("N1") + "   오프라인 "
             + (100 * OfflineProgressSettings.Efficiency(value / required)).ToString("0") + "%";
     }
 
@@ -46,25 +45,12 @@ public sealed class OfflineProgressHUD : MonoBehaviour
         var result = manager.LastResult;
         if (result == null || result.elapsedSeconds < manager.Settings.resultPopupSeconds || IsOpen)
             return;
-
-        string reason = result.reason switch
-        {
-            OfflineStopReason.DefenseLimit => "Defense limit reached. Upgrade turrets to progress further.",
-            OfflineStopReason.BaseDestroyed => "Base was destroyed. No offline progress.",
-            OfflineStopReason.LegacySave => "Offline tracking starts with this save.",
-            OfflineStopReason.InvalidClock => "Saved time was invalid. A new checkpoint was created.",
-            OfflineStopReason.ClockRollback => "Clock moved backwards. No offline rewards.",
-            _ => "Offline progress complete."
-        };
-        summary.text = "Away: " + Duration(result.elapsedSeconds)
-            + " / Counted: " + Duration(result.acceptedSeconds)
-            + (result.capped ? " (time cap)" : "")
-            + "\nProgressed: " + Duration(result.progressedSeconds)
-            + "\n\nCombat power: " + result.combatPower.ToString("N1")
-            + "\nSTAGE " + result.startLevel + "  ->  " + result.endLevel
-            + "\nMinerals  +" + result.minerals.ToString("N0")
-            + "\nSupply Points  +" + result.supplyPoints.ToString("N0")
-            + "\n\n" + reason + "\nRewards saved automatically.";
+        summary.text = "자동 탐사시간: " + Duration(result.elapsedSeconds)
+            + " / 보상 인정시간: " + Duration(result.acceptedSeconds)
+            + (result.capped ? " (보상 누적한도)" : "")
+            + "\n스테이지 " + result.startLevel + "  ->  " + result.endLevel
+            + "\n광물  +" + result.minerals.ToString("N0")
+            + "\n연구 표본 +" + result.supplyPoints.ToString("N0");
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0;
         panel.SetActive(true);

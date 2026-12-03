@@ -11,6 +11,7 @@ namespace SpartaPlanet.Combat
         [SerializeField] private TurretConstructionManager construction;
         [SerializeField] private TurretInventoryManager inventory;
         [SerializeField] private CurrencyManager wallet;
+        [SerializeField] private ResearchHUD researchHUD;
         [SerializeField] private Button toggleButton, supplyButton, closeButton, upgradeButton, recallButton;
         [SerializeField] private GameObject inventoryPanel;
         [SerializeField] private RectTransform slotRoot, tooltip, dragGhost, detailPanel;
@@ -68,7 +69,12 @@ namespace SpartaPlanet.Combat
         public void Toggle()
         {
             if (IsOpen) Close();
-            else { inventoryPanel.SetActive(true); Refresh(); }
+            else
+            {
+                if (researchHUD) researchHUD.Close();
+                inventoryPanel.SetActive(true);
+                Refresh();
+            }
         }
 
         public void Close()
@@ -171,22 +177,22 @@ namespace SpartaPlanet.Combat
             var item = inventory.Find(id);
             if (item == null) return "";
             int index = construction.PlanIndex(item.Kind);
-            if (index < 0) return "Turret definition missing.";
+            if (index < 0) return "포탑 정보를 찾을 수 없습니다.";
             var prefab = construction.Plan(index).prefab;
             string stats = item.Kind == TurretKind.Slow
-                ? "Aura radius: " + prefab.GetComponent<CSlowAura>().PreviewRadius(item.Grade, item.UpgradeLevel).ToString("0.00")
-                    + "\nSlow: " + (prefab.GetComponent<CSlowAura>().Reduction * 100).ToString("0") + "%"
-                : "Damage: " + prefab.PreviewDamage(item.Grade, item.UpgradeLevel)
-                    + "\nShot interval: " + prefab.EffectiveInterval.ToString("0.00") + "s"
-                    + "\nRange: " + prefab.EffectiveRange.ToString("0.0");
-            string effect = item.Kind == TurretKind.Basic ? "Hits one enemy."
-                : item.Kind == TurretKind.Explosive ? "Damages enemies around the target."
-                : item.Kind == TurretKind.Chain ? "Bounces between enemies; damage grows."
-                : "Slows nearby enemies continuously.";
-            string action = item.IsDeployed ? "DEPLOYED / Click to select. Recall to merge."
-                : item.Grade >= inventory.MaximumGrade ? "MAX GRADE / Click to place."
-                : "Click: place on map\nDrag: merge with same type + grade (2 -> 1)";
-            return item.Kind.ToString().ToUpper() + " / G" + item.Grade + " / Lv." + item.UpgradeLevel
+                ? "감속 범위: " + prefab.GetComponent<CSlowAura>().PreviewRadius(item.Grade, item.UpgradeLevel).ToString("0.00")
+                    + "\n감속: " + (prefab.GetComponent<CSlowAura>().Reduction * 100).ToString("0") + "%"
+                : "공격력: " + prefab.PreviewDamage(item.Grade, item.UpgradeLevel)
+                    + "\n공격 간격: " + prefab.EffectiveInterval.ToString("0.00") + "초"
+                    + "\n사거리: " + prefab.EffectiveRange.ToString("0.0");
+            string effect = item.Kind == TurretKind.Basic ? "한 명의 적을 공격합니다."
+                : item.Kind == TurretKind.Explosive ? "타겟 주변의 적에게 범위 피해를 줍니다."
+                : item.Kind == TurretKind.Chain ? "적 사이를 튕기며 피해량이 증가합니다."
+                : "주변 적의 이동속도를 감소시킵니다.";
+            string action = item.IsDeployed ? "배치 중 · 클릭하여 선택\n합성하려면 먼저 회수하세요."
+                : item.Grade >= inventory.MaximumGrade ? "최대 등급 · 클릭하여 배치"
+                : "클릭: 맵에 배치\n드래그: 같은 종류·등급 2개를 합성";
+            return UITheme.TurretName(item.Kind) + " / G" + item.Grade + " / Lv." + item.UpgradeLevel
                 + "\n\n" + stats + "\n" + effect + "\n\n" + action;
         }
 
@@ -226,8 +232,9 @@ namespace SpartaPlanet.Combat
                 slots[i].Bind(this, item, index >= 0 ? construction.Plan(index) : null,
                     item != null && construction.PendingItemId == item.Id);
             }
-            capacityLabel.text = "TURRET STORAGE   " + inventory.Count + " / " + inventory.Capacity;
-            supplyLabel.text = "REQUEST SUPPLY  /  " + inventory.SupplyCost + " SP";
+            capacityLabel.text = "보급 · 보관함   " + inventory.Count + " / " + inventory.Capacity;
+            supplyLabel.text = "보급 요청 · " + inventory.SupplyCost + " SP";
+            toggleButton.GetComponentInChildren<Text>().text = "보급 · 보관함   " + inventory.Count + "/" + inventory.Capacity;
             supplyButton.interactable = inventory.CanRequestSupply(out string reason);
             messageLabel.text = inventory.Count >= inventory.Capacity ? reason
                 : construction.IsBuilding ? construction.Message : inventory.LastMessage;
@@ -245,15 +252,15 @@ namespace SpartaPlanet.Combat
             detailPanel.gameObject.SetActive(turret && !construction.IsBuilding);
             if (!turret) return;
             var item = inventory.FindDeployed(turret);
-            detailText.text = turret.Kind.ToString().ToUpper() + " / G" + turret.Grade + " / Lv." + turret.Level
-                + (turret.Kind == TurretKind.Slow ? "\nAura: " + turret.GetComponent<CSlowAura>().Radius.ToString("0.00")
-                    : "\nDamage: " + turret.Damage + " / Interval: " + turret.EffectiveInterval.ToString("0.00") + "s");
+            detailText.text = UITheme.TurretName(turret.Kind) + " · G" + turret.Grade + " · Lv." + turret.Level
+                + (turret.Kind == TurretKind.Slow ? "\n감속 범위 " + turret.GetComponent<CSlowAura>().Radius.ToString("0.00")
+                    : "\n공격력 " + turret.Damage + " · 공격 간격 " + turret.EffectiveInterval.ToString("0.00") + "초");
             upgradeButton.GetComponentInChildren<Text>().text = turret.Level >= turret.MaximumLevel
-                ? "MAX LEVEL" : "UPGRADE / " + turret.UpgradeCost + " MINERALS";
+                ? "최대 레벨" : "강화 · " + turret.UpgradeCost + " 광물";
             upgradeButton.interactable = construction.CanAct && turret.Level < turret.MaximumLevel
                 && wallet.CanAfford(CurrencyType.Iron, turret.UpgradeCost);
             recallButton.interactable = construction.CanAct && item != null;
-            recallButton.GetComponentInChildren<Text>().text = item != null ? "RECALL TO STORAGE" : "BASE TURRET";
+            recallButton.GetComponentInChildren<Text>().text = item != null ? "보관함으로 회수" : "기지 기본 포탑";
         }
 
         private void Update()

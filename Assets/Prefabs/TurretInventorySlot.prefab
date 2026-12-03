@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1, y: -44}
-  m_SizeDelta: {x: 56, y: 14}
+  m_AnchoredPosition: {x: 7, y: -3}
+  m_SizeDelta: {x: 64, y: 16}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6462247713904720581
 CanvasRenderer:
@@ -58,7 +58,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.92, g: 0.96, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -66,13 +66,13 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: aba1a2bfc61259f4ca8e2923c82a27b2, type: 3}
+    m_FontSize: 11
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
-    m_Alignment: 4
+    m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
@@ -92,6 +92,7 @@ GameObject:
   - component: {fileID: 1343555170508460913}
   - component: {fileID: 1190705111667541038}
   - component: {fileID: 3823607727561417584}
+  - component: {fileID: 2311134678577756822}
   m_Layer: 0
   m_Name: TurretInventorySlot
   m_TagString: Untagged
@@ -120,7 +121,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 58, y: 76}
+  m_SizeDelta: {x: 78, y: 88}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4603140435479550282
 CanvasRenderer:
@@ -150,8 +151,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 959afc9fe1449f5489c4b7cee453421d, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -159,7 +160,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 4
 --- !u!114 &1190705111667541038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,6 +190,23 @@ MonoBehaviour:
   title: {fileID: 3671903872761389226}
   grade: {fileID: 8472006300911631845}
   status: {fileID: 9006616276932393054}
+  theme: {fileID: 11400000, guid: 57e22e594ac79c7468b6f89970525c6d, type: 2}
+--- !u!114 &2311134678577756822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3775206630027265622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a438103eb3b8374cafe9e8b37fe1097, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CUIFrame
+  theme: {fileID: 11400000, guid: 57e22e594ac79c7468b6f89970525c6d, type: 2}
+  style: 4
+  borderScale: 4
+  tint: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &4113481397283641532
 GameObject:
   m_ObjectHideFlags: 0
@@ -223,8 +241,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1, y: -59}
-  m_SizeDelta: {x: 56, y: 14}
+  m_AnchoredPosition: {x: 4, y: -69}
+  m_SizeDelta: {x: 70, y: 13}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3749127772640062684
 CanvasRenderer:
@@ -247,7 +265,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.92, g: 0.96, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -255,8 +273,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 8
+    m_Font: {fileID: 12800000, guid: aba1a2bfc61259f4ca8e2923c82a27b2, type: 3}
+    m_FontSize: 10
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 8
@@ -302,8 +320,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1, y: -30}
-  m_SizeDelta: {x: 56, y: 14}
+  m_AnchoredPosition: {x: 5, y: -56}
+  m_SizeDelta: {x: 68, y: 14}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7987737637106322450
 CanvasRenderer:
@@ -326,7 +344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.92, g: 0.96, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -334,8 +352,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 9
+    m_Font: {fileID: 12800000, guid: aba1a2bfc61259f4ca8e2923c82a27b2, type: 3}
+    m_FontSize: 10
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 9
@@ -346,7 +364,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: EMPTY
+  m_Text: +
 --- !u!1 &7549194513294284715
 GameObject:
   m_ObjectHideFlags: 0
@@ -381,8 +399,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 17, y: -5}
-  m_SizeDelta: {x: 24, y: 24}
+  m_AnchoredPosition: {x: 15, y: -14}
+  m_SizeDelta: {x: 48, y: 42}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5218954302972519264
 CanvasRenderer:
@@ -414,7 +432,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Mutation_AdditionalProjectile
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Research.ResearchDefinition
   id: mutation_additional_projectile
-  displayName: Additional projectile
-  description: 'Each turret fires an extra single-target shot. Damage: 25% per level.'
+  displayName: "\uCD94\uAC00 \uD22C\uC0AC\uCCB4"
+  description: "\uCD94\uAC00 \uD0C4\uD658\uC758 \uD53C\uD574 \uBC30\uC728 \uC99D\uAC00"
   maxLevel: 0
   initialCost: 3
   costPerLevel: 2

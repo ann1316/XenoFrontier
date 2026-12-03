@@ -7,10 +7,13 @@ public sealed class ResearchRow : MonoBehaviour
     [SerializeField] private ResearchDefinition definition;
     [SerializeField] private Text title, description, status;
     [SerializeField] private Button purchase;
+    [SerializeField] private UITheme theme;
+    [SerializeField] private Image icon;
     private UpgradeManager manager;
 
     public ResearchDefinition Definition => definition;
     public Button PurchaseButton => purchase;
+    public bool IsPermanent => manager && manager.IsPermanent;
 
     public void Bind(UpgradeManager owner, ResearchDefinition item)
     {
@@ -41,19 +44,24 @@ public sealed class ResearchRow : MonoBehaviour
         int level = manager.Level(definition);
         bool done = definition.maxLevel > 0 && level >= definition.maxLevel;
         bool available = manager.CanPurchase(definition, out string reason);
-        string category = manager.IsPermanent ? "[MUTATION] " : "[RUN] ";
-        title.text = category + definition.displayName + "   " + (definition.IsUnique ? "[UNIQUE]" : "Lv. " + level);
+        title.text = definition.displayName + "   " + (definition.IsUnique ? "[고유]" : "Lv. " + level);
         description.text = definition.description;
+        if (theme && icon)
+        {
+            icon.sprite = theme.UpgradeIcon(definition);
+            icon.color = Color.white;
+        }
+        GetComponent<CUIFrame>()?.SetStyle(manager.IsPermanent ? UIFrameKind.Violet : UIFrameKind.Slot, Color.white);
 
         if (done)
-            status.text = "COMPLETED";
+            status.text = "완료";
         else if (manager.RepeatLevels < definition.requiredRepeatLevels)
             status.text = reason;
         else
-            status.text = "Cost: " + definition.Cost(level) + " " + manager.CurrencyLabel
-                + (available ? "" : "  /  " + reason);
+            status.text = manager.IsPermanent ? "영구 유지" : "행성 이동 시 초기화";
 
         purchase.interactable = available;
-        purchase.GetComponentInChildren<Text>().text = done ? "DONE" : "UPGRADE";
+        purchase.GetComponentInChildren<Text>().text = done ? "완료"
+            : "강화 · " + definition.Cost(level) + (manager.IsPermanent ? " MP" : " 광물");
     }
 }

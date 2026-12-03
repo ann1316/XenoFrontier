@@ -44,6 +44,10 @@ namespace SpartaPlanet.Combat
         private CTransform movement;
         private CSlowEffect slow;
         private Rigidbody2D body;
+        private CSpriteAnimation spriteAnimation;
+        private bool simulateBody;
+        private Collider2D[] hitColliders;
+        private bool[] colliderStates;
         private int difficulty = 1;
         private float attackTimer;
         private bool dead;
@@ -98,6 +102,12 @@ namespace SpartaPlanet.Combat
             movement = GetComponent<CTransform>();
             slow = GetComponent<CSlowEffect>();
             body = GetComponent<Rigidbody2D>();
+            spriteAnimation = GetComponent<CSpriteAnimation>();
+            simulateBody = body.simulated;
+            hitColliders = GetComponentsInChildren<Collider2D>(true);
+            colliderStates = new bool[hitColliders.Length];
+            for (int i = 0; i < hitColliders.Length; i++)
+                colliderStates[i] = hitColliders[i].enabled;
             CalculateStats(1, default);
             currentHP = finalMaxHP;
             RefreshBar();
@@ -122,6 +132,12 @@ namespace SpartaPlanet.Combat
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
             body.position = transform.position;
+            body.simulated = simulateBody;
+            for (int i = 0; i < hitColliders.Length; i++)
+                hitColliders[i].enabled = colliderStates[i];
+            if (healthFill)
+                healthFill.parent.gameObject.SetActive(true);
+            spriteAnimation?.ResetPlayback();
             RefreshBar();
             active.Add(this);
             OnSpawned();
@@ -134,6 +150,7 @@ namespace SpartaPlanet.Combat
             targetBase = null;
             if (path)
                 path.SetRoute(null);
+            spriteAnimation?.ResetPlayback();
             OnDespawned();
         }
 
@@ -174,8 +191,14 @@ namespace SpartaPlanet.Combat
 
         protected void FixedUpdate()
         {
-            if (IsDead || !targetBase || targetBase.IsDestroyed || (SaveManager.Instance && SaveManager.Instance.IsRestoring))
+            if (IsDead)
                 return;
+
+            if (!targetBase || targetBase.IsDestroyed || (SaveManager.Instance && SaveManager.Instance.IsRestoring))
+            {
+                spriteAnimation?.SetLocomotion(Vector2.zero, false);
+                return;
+            }
 
             float distance = Vector2.Distance(body.position, targetBase.transform.position);
             if (distance > finalAttackRange + 0.001f)
@@ -186,6 +209,8 @@ namespace SpartaPlanet.Combat
             }
 
             attackTimer += Time.fixedDeltaTime;
+            spriteAnimation?.PrepareAttack((Vector2)targetBase.transform.position - body.position,
+                finalAttackInterval - attackTimer, finalAttackInterval);
             if (attackTimer >= finalAttackInterval)
             {
                 attackTimer -= finalAttackInterval;
@@ -195,6 +220,9 @@ namespace SpartaPlanet.Combat
 
         public void ApplyStageLevel(int level)
         {
+            if (IsDead)
+                return;
+
             float remainingHealth = finalMaxHP > 0 ? currentHP / (float)finalMaxHP : 1f;
             difficulty = Mathf.Max(1, level);
             CalculateStats(difficulty, statBonus);
@@ -209,6 +237,7 @@ namespace SpartaPlanet.Combat
             {
                 Vector2 toPoint = waypoint - body.position;
                 float travel = Mathf.Min(toPoint.magnitude, Mathf.Max(0f, baseDistance - finalAttackRange));
+                spriteAnimation?.SetLocomotion(toPoint, travel > 0f);
                 movement.Move(toPoint, Mathf.Min(MoveSpeed, travel / Time.fixedDeltaTime));
                 return;
             }
@@ -216,6 +245,7 @@ namespace SpartaPlanet.Combat
             Vector2 direction = (Vector2)targetBase.transform.position - body.position;
             // CTransform applies fixedDeltaTime; clamp speed to stop at the attack boundary.
             float stepSpeed = Mathf.Min(MoveSpeed, (baseDistance - finalAttackRange) / Time.fixedDeltaTime);
+            spriteAnimation?.SetLocomotion(direction, stepSpeed > 0f);
             movement.Move(direction, stepSpeed);
         }
 
@@ -231,6 +261,12 @@ namespace SpartaPlanet.Combat
 
             dead = true;
             active.Remove(this);
+            body.linearVelocity = Vector2.zero;
+            body.simulated = false;
+            foreach (var hitCollider in hitColliders)
+                hitCollider.enabled = false;
+            if (healthFill)
+                healthFill.parent.gameObject.SetActive(false);
             // Only a lethal hit grants rewards. Pool return/stage cleanup never calls OnDeath.
             try
             {
@@ -241,8 +277,15 @@ namespace SpartaPlanet.Combat
             }
             finally
             {
-                CPooledObject.Release(gameObject);
+                // Rewards and target removal happen now; only the visual corpse waits for playback.
+                if (!spriteAnimation || !spriteAnimation.PlayDeath(ReturnToPool))
+                    ReturnToPool();
             }
+        }
+
+        private void ReturnToPool()
+        {
+            CPooledObject.Release(gameObject);
         }
 
         /// <summary>Spawn a child with this monster's target, difficulty and remaining route.</summary>

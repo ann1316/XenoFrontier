@@ -18,6 +18,9 @@ public sealed class ResearchHUD : MonoBehaviour
     [SerializeField] private ResearchRow rowPrefab;
     [SerializeField] private Text summary, message;
     [SerializeField] private Button close, manageTurret, attackMode;
+    [SerializeField] private Button toggleButton, runTab, mutationTab;
+    [SerializeField, Min(50)] private float rowSpacing = 108;
+    private bool showPermanent;
     private readonly List<ResearchRow> rows = new List<ResearchRow>();
     public bool IsOpen => panel && panel.activeSelf;
     public IReadOnlyList<ResearchRow> Rows => rows;
@@ -27,6 +30,9 @@ public sealed class ResearchHUD : MonoBehaviour
         close.onClick.AddListener(Close);
         manageTurret.onClick.AddListener(SelectBaseTurret);
         attackMode.onClick.AddListener(manager.ToggleBaseAttack);
+        if (toggleButton) toggleButton.onClick.AddListener(Toggle);
+        if (runTab) runTab.onClick.AddListener(ShowRunUpgrades);
+        if (mutationTab) mutationTab.onClick.AddListener(ShowMutations);
         RebuildRows();
         Close();
     }
@@ -68,15 +74,52 @@ public sealed class ResearchHUD : MonoBehaviour
         float radius = footprint ? footprint.Radius : 1;
         if (Vector2.Distance(point, station.transform.position) > radius)
             return false;
-        if (IsOpen)
-            Close();
-        else
-        {
-            construction.Cancel();
-            panel.SetActive(true);
-            Refresh();
-        }
+        Toggle();
         return true;
+    }
+
+    public void Toggle()
+    {
+        if (IsOpen)
+        {
+            Close();
+            return;
+        }
+        if (!construction.CanAct)
+            return;
+        construction.Cancel();
+        panel.SetActive(true);
+        Refresh();
+    }
+
+    public void ShowRunUpgrades()
+    {
+        showPermanent = false;
+        Refresh();
+    }
+
+    public void ShowMutations()
+    {
+        showPermanent = true;
+        Refresh();
+    }
+
+    private void ArrangeRows()
+    {
+        int visible = 0;
+        bool tabsEnabled = runTab && mutationTab;
+        foreach (var row in rows)
+        {
+            bool show = !tabsEnabled || row.IsPermanent == showPermanent;
+            row.gameObject.SetActive(show);
+            if (show)
+                ((RectTransform)row.transform).anchoredPosition = new Vector2(0, -visible++ * rowSpacing);
+        }
+        content.sizeDelta = new Vector2(content.sizeDelta.x, visible * rowSpacing);
+        if (runTab)
+            runTab.GetComponent<CUIFrame>()?.SetStyle(showPermanent ? UIFrameKind.Slot : UIFrameKind.Cyan, Color.white);
+        if (mutationTab)
+            mutationTab.GetComponent<CUIFrame>()?.SetStyle(showPermanent ? UIFrameKind.Violet : UIFrameKind.Slot, Color.white);
     }
 
     public void Close()
@@ -101,7 +144,7 @@ public sealed class ResearchHUD : MonoBehaviour
         rows.Clear();
         AddRows(runManager);
         AddRows(manager);
-        content.sizeDelta = new Vector2(content.sizeDelta.x, rows.Count * 108);
+        ArrangeRows();
     }
 
     private void AddRows(UpgradeManager owner)
@@ -114,7 +157,7 @@ public sealed class ResearchHUD : MonoBehaviour
             row.transform.SetParent(content, false);
             var rect = (RectTransform)row.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(0, -rows.Count * 108);
+            rect.anchoredPosition = new Vector2(0, -rows.Count * rowSpacing);
             row.Bind(owner, definition);
             rows.Add(row);
         }
@@ -140,12 +183,13 @@ public sealed class ResearchHUD : MonoBehaviour
             return;
         if (!RowsMatchCatalog())
             RebuildRows();
-        summary.text = "BASE UPGRADES / " + wallet.GetBalance(CurrencyType.Iron) + " MINERALS\n"
-            + "MUTATION / " + wallet.GetBalance(CurrencyType.MutationPoints) + " MP";
-        message.text = "RUN: resets each planet / MUTATION: permanent. Scroll for more.";
+        summary.text = "기지 강화\n광물 " + wallet.GetBalance(CurrencyType.Iron).ToString("N0")
+            + "    돌연변이 " + wallet.GetBalance(CurrencyType.MutationPoints).ToString("N0");
+        message.text = showPermanent ? "영구 강화 · 행성 이동 후에도 유지됩니다." : "행성 강화 · 다음 행성으로 이동하면 초기화됩니다.";
         attackMode.interactable = construction.CanAct && manager.Effect(SpartaPlanet.Research.ResearchEffectKind.BaseExplosive) > 0;
         attackMode.GetComponentInChildren<Text>().text = "BASE ATTACK: " + (manager.BaseExplosiveEnabled ? "EXPLOSIVE" : "SINGLE") + " / SWITCH";
         foreach (var row in rows)
             row.Refresh();
+        ArrangeRows();
     }
 }

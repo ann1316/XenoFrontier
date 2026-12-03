@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Run_AllFireRate
   m_EditorClassIdentifier: Assembly-CSharp::SpartaPlanet.Research.ResearchDefinition
   id: run_all_fire_rate
-  displayName: All turret attack speed
-  description: +10% attack speed per level for every turret. Resets on planet travel.
+  displayName: "\uD3EC\uD0D1 \uACF5\uACA9\uC18D\uB3C4"
+  description: "\uBAA8\uB4E0 \uD3EC\uD0D1\uC758 \uACF5\uACA9\uC18D\uB3C4 \uC99D\uAC00"
   maxLevel: 0
   initialCost: 20
   costPerLevel: 10

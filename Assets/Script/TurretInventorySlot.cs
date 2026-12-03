@@ -8,6 +8,7 @@ namespace SpartaPlanet.Combat
     {
         [SerializeField] private Image background, icon;
         [SerializeField] private Text title, grade, status;
+        [SerializeField] private UITheme theme;
         private ArsenalHUD owner;
         public string ItemId { get; private set; }
         public string StatusText => status.text;
@@ -29,14 +30,21 @@ namespace SpartaPlanet.Combat
         {
             owner = hud;
             ItemId = item?.Id;
-            title.text = item == null ? "EMPTY" : item.Kind.ToString().ToUpper();
-            grade.text = item == null ? "" : "G" + item.Grade + " / Lv." + item.UpgradeLevel;
-            status.text = item == null ? "" : item.IsDeployed ? "DEPLOYED" : placing ? "PLACING" : "STORED";
+            title.text = item == null ? "+" : UITheme.TurretName(item.Kind);
+            grade.text = item == null ? "" : "G" + item.Grade;
+            status.text = item == null ? "" : item.IsDeployed ? "배치 중" : placing ? "배치 선택" : "Lv." + item.UpgradeLevel;
             status.color = item != null && item.IsDeployed ? new Color(0.3f, 1f, 0.6f) : placing ? Color.yellow : Color.white;
-            background.color = item == null ? new Color(0.08f, 0.12f, 0.17f) : ArsenalHUD.GradeColor(item.Grade) * 0.55f;
+            Color tint = item == null ? new Color(0.7f, 0.74f, 0.8f) : Color.Lerp(Color.white, ArsenalHUD.GradeColor(item.Grade), 0.3f);
+            if (theme)
+            {
+                GetComponent<CUIFrame>()?.SetStyle(placing ? UIFrameKind.Selected : UIFrameKind.Slot, tint);
+                grade.color = item == null ? Color.white : ArsenalHUD.GradeColor(item.Grade);
+            }
+            else
+                background.color = tint;
             icon.enabled = item != null;
-            icon.sprite = plan?.icon;
-            icon.color = item == null ? Color.clear : ArsenalHUD.KindColor(item.Kind);
+            icon.sprite = item != null && theme ? theme.TurretIcon(item.Kind) : plan?.icon;
+            icon.color = item == null ? Color.clear : Color.white;
         }
     }
 }
